@@ -17,6 +17,12 @@ Rules:
 - Use label "unclear" when the client mentions the topic but leaves it open
   (for example "upgrade it" names a change without defining one), and say what is unsettled in "ambiguity".
 - Use only field ids from the template. Skip anything that fits no field.
+- Quote everything that settles a field, not just part of it. When a field is settled by a list (pages,
+  features, deliverables), quote the whole list from its first item to its last, or report one requirement
+  per item. Never quote only the last item.
+- One passage can settle more than one field. If some of the same words also answer a second field, report a
+  separate requirement for that field too. Each field's quote must still cover all of that field's own words,
+  even where the two quotes overlap.
 - If the request says nothing about a field, leave that field out entirely."""
 
 

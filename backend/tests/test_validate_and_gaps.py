@@ -48,3 +48,21 @@ def test_unclear_wins_when_a_field_has_mixed_labels():
 def test_every_field_is_missing_when_nothing_verifies():
     template = get_template("web_application")
     assert len(missing_fields(template, set())) == len(template.fields) == 11
+
+
+def test_one_quote_can_fill_two_fields():
+    template = get_template("marketing_website")
+    source = "Pages:\n- Home\n- Contact (with contact form)\nBudget: $90"
+    verified = validate(
+        [
+            req("core_features", "confirmed", "Home\n- Contact (with contact form)"),
+            req("integrations", "confirmed", "Contact (with contact form)"),
+            req("integrations", "confirmed", "Contact (with contact form)"),  # repeated: stored once
+        ],
+        source,
+        template,
+        threshold=90,
+    )
+    assert {"core_features", "integrations"} <= set(verified)
+    assert len(verified["integrations"].evidence) == 1
+    assert "integrations" not in missing_fields(template, set(verified))

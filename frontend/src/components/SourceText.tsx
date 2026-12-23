@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { ViewContradiction, ViewVague } from '../lib/edits'
 import type { BriefItem, Label } from '../types/brief'
+import { covering, pickSpan } from '../lib/spans'
 
 const HIGHLIGHT: Record<Label, string> = {
   confirmed: 'bg-emerald-100 text-emerald-950',
@@ -60,7 +61,7 @@ export function SourceText({
   for (let k = 0; k < points.length - 1; k++) {
     const [from, to] = [points[k], points[k + 1]]
     const piece = text.slice(from, to)
-    const item = itemSpans.find((s) => s.start <= from && to <= s.end)
+    const item = pickSpan(covering(itemSpans, from, to), selectedField)
     const inConflict = conflictSpans.filter((s) => s.start <= from && to <= s.end)
     const inVague = vagueSpans.filter((s) => s.start <= from && to <= s.end)
 
