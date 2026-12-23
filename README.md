@@ -90,7 +90,7 @@ Both are public by design; row-level security in the schema is what keeps each u
 
 **Contradiction detection.** After extraction, the analysis looks for two statements in the request that cannot both stand, and shows each with **both quotes**. Two sources feed it: rules for common cases that need no judgement (today: a deadline next to content the client left undecided), and one extra model call, which only reads the client's text and quotes what it finds. Whatever the source, both statements must pass the same word-for-word check as every other quote, in two separate places in the text, or the conflict is dropped: a conflict can never be an invention. At most five are reported, and if the model call fails the analysis simply has none. Conflicts appear in a panel at the top of the results, underlined and numbered in the client's text, first in the question list and in the clarification email, and in both exports. "Not a conflict" dismisses one (kept with the saved brief). The built-in PDF layout has a "Conflicts to resolve" section: if you already ran `supabase/pdf_templates.sql`, run it again to refresh the built-in layout in your database (it never touches layouts you made).
 
-**Vague-term flagging.** Words that sound like an answer but pin nothing down (*clean*, *simple*, *ASAP*, *cheap*, *etc.*, *ideally*, *fast* …) are flagged in the client's request with a dotted underline and listed in a "Vague wording" panel, each with a question in the client's own words ("You wrote “clean”. Could you share a site you like…"). It is a plain word list in `backend/app/pipeline/vague.py`, not a model: nothing can be invented, it costs nothing, and the same text always gives the same flags. Seven kinds: when, the look, ease of use, cost, what is included, how good, and must-have versus wish. Words are matched whole (so "cleaning" and "breakfast" do not count), a sign-off like "hear from you soon" is not flagged, and a word an open question already asks about says "already asked" instead of asking twice. "Fine as it is" dismisses a word (kept with the saved brief). Vague words appear after the real gaps in the question list and the email, and in both exports; if you already ran `supabase/pdf_templates.sql`, run it again to add the new section to the built-in PDF layout.
+**Vague-term flagging.** Words that sound like an answer but pin nothing down (*clean*, *simple*, *ASAP*, *cheap*, *etc.*, *ideally*, *fast* …) are flagged in the client's request with a dotted underline and listed in a "Vague wording" panel, each with a question in the client's own words ("You wrote “clean”. Could you share a site you like…"). It is a plain word list in `backend/app/pipeline/vague.py`, not a model: nothing can be invented, it costs nothing, and the same text always gives the same flags. Eight kinds: when, which date, the look, ease of use, cost, what is included, how good, and must-have versus wish. Words are matched whole (so "cleaning" and "breakfast" do not count), a sign-off like "hear from you soon" is not flagged, and a word an open question already asks about says "already asked" instead of asking twice. "Fine as it is" dismisses a word (kept with the saved brief). Vague words appear after the real gaps in the question list and the email, and in both exports; if you already ran `supabase/pdf_templates.sql`, run it again to add the new section to the built-in PDF layout.
 
 **Browsers.** BriefReady targets current browsers: Chrome and Edge 111+, Safari 16.4+, Firefox 128+ (the floor Tailwind 4 sets for the styling). It is tested in Chrome only. Copy buttons and template ids work on any page, secure or not, but serve it over https in production anyway: login and the clipboard are built for it.
 
@@ -98,7 +98,7 @@ Both are public by design; row-level security in the schema is what keeps each u
 
 **PDF layouts.** The PDF is made from an HTML layout with `{{placeholders}}` (`{{title}}`, `{{#confirmed}} … {{/confirmed}}` for each item, and so on). The built-in "Standard brief" layout is the file `frontend/src/lib/default-layout.html`, seeded into the `pdf_templates` table by `supabase/pdf_templates.sql`; nobody can change or delete it from the app. There is no page for editing layouts: to change how the PDF looks, edit that file (or the row in the database). If more than one layout is in the table, a **Layout** dropdown appears on the Export card. After editing the built-in file, run `npm run seed:layout` in `frontend/` (a test fails if the SQL falls out of step). Layouts are HTML written outside the app, so three layers keep them harmless: values are HTML-escaped when filled in, a sanitizer strips scripts, frames, forms, event handlers and anything that loads from the network, and the page is shown and printed in a sandboxed frame with scripting off and a content security policy that blocks all network loads. Without the table, the bundled layout is used.
 
-**Page addresses.** Each page has its own address (`/`, `/saved`, `/templates`), and each saved brief has one too (`/brief/<id>`), so a refresh, a bookmark and the back button all land where you were.
+**Page addresses.** Each page has its own address (`/`, `/saved`, `/templates`, `/support`), and each saved brief has one too (`/brief/<id>`), so a refresh, a bookmark and the back button all land where you were.
 
 **Templates in the database.** `templates.sql` creates the tables and the starter set. The first time a user signs in, the starter templates are copied to them; from then on those are their own. They can edit them, delete the ones they do not need, add new ones, duplicate one, or restore the defaults they deleted (templates they still have are never overwritten). Nobody else can see or change them. The one rule: the `general` template can be edited but never deleted, because it is the fallback when nothing else fits; the database enforces this, and a template's id cannot be changed. The files in `backend/app/templates/` stay the source of the starter set: after editing one, run `python -m app.templates.seed` in `backend/` to refresh the seed in `templates.sql` (a test fails if they drift apart). Without the tables, the built-in files are used, read-only. If you ran an earlier version of `templates.sql`, run `drop table if exists public.templates cascade;` first.
 
@@ -234,16 +234,16 @@ BriefReady uses a fixed pipeline rather than an agent, because reproducibility a
 | 3 | Template matching | Backend | Retrieves the requirement checklist for the identified project type (built-in or freelancer-authored). |
 | 4 | Gap analysis | Backend | Template categories minus the categories filled in step 2. Absence is computed, never asked for. |
 | 5 | Priority assignment | Backend | Takes Critical, Important or Optional from the default priority on each template field. (The question wording and the contradiction check are separate model calls.) |
-| 6 | Backend validation | Backend | Checks classifications, evidence spans, relevance, duplicate questions and unsupported assumptions. Rejects anything the client did not say. |
+| 6 | Backend validation | Backend | Drops requirements for fields not in the template and any whose quote fails span verification, and merges several requirements for one field (if any is unclear, the field stays unclear). Rejects anything the client did not say. |
 | 7 | Generate editable brief | Backend | Returns the confirmed requirements, the unresolved decisions and the prioritised question list. |
 
-Steps 1 and 2 only *propose*. Step 4 *computes* absence, and step 6 *refuses* anything uncited. One error survives all of these checks: a correct quote given the wrong label. That is why the review screen puts the source phrase beside every item, so the user can overrule it.
+Steps 1 and 2 only *propose*. Step 4 *computes* absence, and step 6 *refuses* anything uncited. One quote may fill more than one field when it answers both. One error survives all of these checks: a correct quote given the wrong label. That is why the review screen puts the source phrase beside every item, so the user can overrule it.
 
 ### Span verification (step 6)
 
 For each Confirmed or Unclear item:
 
-1. Normalise both the quoted span and the source text (case, whitespace, quote characters and punctuation).
+1. Normalise both the quoted span and the source text (case, whitespace, and curly quotes and dashes).
 2. Accept the span if it appears in the source as an exact substring.
 3. Otherwise compute `rapidfuzz.fuzz.partial_ratio(span, source)` and accept the span if the score is **≥ 90**.
 4. If both checks fail, drop the item's claim and mark its category as **Missing**.
@@ -259,17 +259,18 @@ BriefItem
   field          template category (e.g. "deadline")
   label          confirmed | unclear | missing
   summary        short statement of the requirement (Confirmed/Unclear only)
-  evidence       verbatim span from the client's text (required unless Missing)
-  span_offsets   start/end position in the source, used for highlighting
+  evidence       list of verbatim spans from the client's text (none if Missing), each with
+                 quote, start/end offsets in the source (used for highlighting) and match score
   ambiguity      why the item is Unclear (Unclear only)
   question       question to send to the client (Unclear/Missing)
   priority       critical | important | optional
   settled_at     timestamp when the item became Confirmed
+  relative_dates the client's relative-day words a deadline rests on, if any
   history        list of ProvenanceEvent, append-only
 
 ProvenanceEvent
   at             timestamp
-  kind           found | asked | answered | changed | out_of_scope
+  kind           found | asked | answered | changed | out_of_scope (out_of_scope is defined but not used yet)
   source         which paste, reply or transcript the event came from
   evidence       verbatim span supporting the event, if any
 ```
