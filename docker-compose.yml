@@ -1,0 +1,24 @@
+services:
+  backend:
+    build: ./backend
+    env_file: .env
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        SUPABASE_URL: ${SUPABASE_URL:-}
+        SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+        SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+        SUPPORT_PHONE: ${SUPPORT_PHONE:-}
+        SUPPORT_HOURS: ${SUPPORT_HOURS:-}
+        SUPPORT_URL: ${SUPPORT_URL:-}
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

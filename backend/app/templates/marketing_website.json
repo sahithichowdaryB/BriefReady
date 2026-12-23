@@ -1,0 +1,56 @@
+{
+  "id": "marketing_website",
+  "name": "Marketing website",
+  "description": "A website that presents a business, person, event or offer: landing pages, portfolio, company or brochure sites, and redesigns of them. No online shop or data system.",
+  "fields": [
+    {
+      "id": "project_type",
+      "label": "Project type",
+      "description": "What kind of site is wanted: a single landing page, a multi-page site, or a redesign of an existing one.",
+      "default_priority": "critical",
+      "question": "Is this a single landing page, a site with several pages, or a redesign of a site you already have?"
+    },
+    {
+      "id": "core_features",
+      "label": "Pages and sections",
+      "description": "Which pages or sections the site needs (home, about, services, contact, gallery, blog).",
+      "default_priority": "critical",
+      "question": "Which pages or sections should the site have?"
+    },
+    {
+      "id": "site_goal",
+      "label": "Main visitor action",
+      "description": "The one thing visitors should do: call, book, sign up, request a quote, buy elsewhere.",
+      "default_priority": "important",
+      "question": "What is the main thing you want visitors to do on the site, such as call you, book or sign up?"
+    },
+    {
+      "id": "branding",
+      "label": "Branding and style",
+      "description": "Whether a logo, colours and fonts exist, and the look the client wants.",
+      "default_priority": "important",
+      "question": "Do you already have a logo, colours and fonts, and is there a site whose style you like?"
+    },
+    {
+      "id": "integrations",
+      "label": "Forms and integrations",
+      "description": "Contact or booking forms, newsletter sign-up, analytics, social media or other services the site connects to.",
+      "default_priority": "optional",
+      "question": "Should the site connect to anything, such as a contact form, newsletter, booking tool or analytics?"
+    },
+    {
+      "id": "hosting",
+      "label": "Hosting and domain",
+      "description": "Where the site will run and which domain it uses.",
+      "default_priority": "optional",
+      "question": "Do you already have a domain name or hosting, or should we arrange them?"
+    },
+    {
+      "id": "maintenance",
+      "label": "Updates after launch",
+      "description": "Who changes text and images on the site after launch, and how.",
+      "default_priority": "optional",
+      "question": "After launch, will you update the content yourself, or should we look after it?"
+    }
+  ]
+}

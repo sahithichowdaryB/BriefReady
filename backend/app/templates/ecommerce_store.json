@@ -1,0 +1,56 @@
+{
+  "id": "ecommerce_store",
+  "name": "E-commerce store",
+  "description": "An online shop that sells products or services with checkout and payment, including moving an existing shop to a new platform.",
+  "fields": [
+    {
+      "id": "project_type",
+      "label": "Project type",
+      "description": "What kind of shop is wanted: a new store, an upgrade, or a move from another platform or marketplace.",
+      "default_priority": "critical",
+      "question": "Is this a brand-new shop, or are you moving or upgrading one you already have?"
+    },
+    {
+      "id": "core_features",
+      "label": "Core features",
+      "description": "What the shop must offer beyond browsing and buying: accounts, discounts, reviews, subscriptions, bookings.",
+      "default_priority": "important",
+      "question": "Apart from browsing and buying, what should customers be able to do in the shop?"
+    },
+    {
+      "id": "product_catalogue",
+      "label": "Product catalogue",
+      "description": "What is sold, how many products there are, and whether they come in variants such as size or colour.",
+      "default_priority": "critical",
+      "question": "What will you sell, roughly how many products are there, and do they come in sizes, colours or other variants?"
+    },
+    {
+      "id": "payments",
+      "label": "Payments",
+      "description": "Which payment methods and providers the shop must accept.",
+      "default_priority": "critical",
+      "question": "How should customers pay (card, PayPal, bank transfer, others), and do you already have a payment provider?"
+    },
+    {
+      "id": "shipping",
+      "label": "Shipping and delivery",
+      "description": "Where orders are delivered and how shipping costs are worked out, or whether goods are digital or collected.",
+      "default_priority": "important",
+      "question": "Where will you deliver to, and how should shipping be charged?"
+    },
+    {
+      "id": "shop_platform",
+      "label": "Shop platform",
+      "description": "Which platform the shop runs on (Shopify, WooCommerce, custom) and whether one is already in use.",
+      "default_priority": "important",
+      "question": "Do you have a preferred shop platform such as Shopify or WooCommerce, or are you already using one?"
+    },
+    {
+      "id": "maintenance",
+      "label": "Day-to-day running",
+      "description": "Who adds products, handles orders and updates the shop after launch.",
+      "default_priority": "optional",
+      "question": "After launch, who will add products, process orders and keep the shop up to date?"
+    }
+  ]
+}

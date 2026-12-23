@@ -1,0 +1,49 @@
+{
+  "id": "general",
+  "name": "General project",
+  "description": "Any other client project. Choose this only when no more specific template fits. Its fields are also the base checklist every other template builds on.",
+  "fields": [
+    {
+      "id": "project_type",
+      "label": "Project type",
+      "description": "What kind of thing is being made or delivered.",
+      "default_priority": "critical",
+      "question": "What exactly should we make or deliver for you?"
+    },
+    {
+      "id": "core_features",
+      "label": "Core features",
+      "description": "The specific things the result must do or include.",
+      "default_priority": "critical",
+      "question": "What are the main things it must do or include?"
+    },
+    {
+      "id": "definition_of_done",
+      "label": "Definition of done",
+      "description": "How client and builder will agree that the work is finished.",
+      "default_priority": "important",
+      "question": "How will we know the project is finished? What has to be working on handover day?"
+    },
+    {
+      "id": "content_supplier",
+      "label": "Who supplies content",
+      "description": "Who provides text, images and data, and by when.",
+      "default_priority": "critical",
+      "question": "Who on your side will supply the content and data, and by when?"
+    },
+    {
+      "id": "deadline",
+      "label": "Deadline",
+      "description": "A date, event or deadline the work must be ready for.",
+      "default_priority": "important",
+      "question": "Is there a date or event this needs to be ready for?"
+    },
+    {
+      "id": "budget",
+      "label": "Budget range",
+      "description": "The amount the client expects or is able to spend.",
+      "default_priority": "important",
+      "question": "Do you have a budget range in mind for this?"
+    }
+  ]
+}

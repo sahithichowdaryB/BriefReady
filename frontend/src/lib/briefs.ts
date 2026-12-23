@@ -1,0 +1,172 @@
+import type { AnalyzeResponse, Ask, Reply } from '../types/brief'
+import type { Edits } from './edits'
+import { summarise, type BriefStatus, type Progress } from './status.ts'
+import { supabase } from './supabase'
+
+export interface SavedBriefSummary {
+  id: string
+  title: string
+  created_at: string
+  updated_at: string
+  /** Null only if the saved analysis could not be read. */
+  progress: Progress | null
+  status: BriefStatus | null
+}
+
+export interface SavedBrief {
+  id: string
+  updated_at: string
+  source_text: string
+  analysis: AnalyzeResponse
+  edits: Edits
+  replies: Reply[]
+  asked: Ask[]
+}
+
+/** What is kept with a brief on top of the analysis itself. */
+export interface Kept {
+  edits: Edits
+  replies: Reply[]
+  asked: Ask[]
+}
+
+/** Whether the saved copy already holds replies / recorded asks (so removing the last one can be saved). */
+export interface Had {
+  replies: boolean
+  asked: boolean
+}
+
+// The replies and asked columns come from one-time migrations, so each is only written once there is
+// something to write (or something to clear): saving works before the migrations have been run.
+const optional = (kept: Kept, had: Had, omit: NotStored[] = []) => ({
+  ...(!omit.includes('replies') && (kept.replies.length || had.replies) ? { replies: kept.replies } : {}),
+  ...(!omit.includes('asked') && (kept.asked.length || had.asked) ? { asked: kept.asked } : {}),
+})
+
+/** Parts of a brief that a save could not keep, because the database update for them has not been run. */
+export type NotStored = 'replies' | 'asked'
+
+export interface SaveResult {
+  id: string
+  /** Empty when everything was stored. */
+  notStored: NotStored[]
+}
+
+const isMissingColumn = (error: { message: string }, column: NotStored) =>
+  new RegExp(`'${column}' column|column "${column}"`, 'i').test(error.message)
+
+/**
+ * Runs a save. If the database has no column for the replies or the recorded asks (their one-time
+ * migrations have not been run), the brief itself is still saved, without that part, and the result says
+ * what was left out. One missing optional column never costs you the whole brief.
+ */
+async function saveWithFallback<T>(
+  go: (omit: NotStored[]) => PromiseLike<{ data: T | null; error: { message: string } | null }>,
+): Promise<{ data: T; notStored: NotStored[] }> {
+  const omit: NotStored[] = []
+  for (;;) {
+    const { data, error } = await go(omit)
+    if (!error) return { data: data as T, notStored: omit }
+    const missing = (['replies', 'asked'] as const).find((c) => !omit.includes(c) && isMissingColumn(error, c))
+    if (!missing) fail(error)
+    omit.push(missing as NotStored)
+  }
+}
+
+function client() {
+  if (!supabase) throw new Error('Saving is not set up.')
+  return supabase
+}
+
+function fail(error: { message: string } | null): asserts error is null {
+  if (error) {
+    // The replies column comes from a one-time migration: say so, instead of showing a database error.
+    if (/replies/i.test(error.message)) {
+      throw new Error('Saving replies needs a one-time database update: run supabase/briefs_replies.sql in your Supabase SQL Editor.')
+    }
+    if (/'asked' column/i.test(error.message)) {
+      throw new Error('Recording when you asked needs a one-time database update: run supabase/briefs_asked.sql in your Supabase SQL Editor.')
+    }
+    throw new Error(error.message)
+  }
+}
+
+export function titleFor(brief: AnalyzeResponse): string {
+  const type = brief.project_type.trim() || 'Untitled brief'
+  return (type.charAt(0).toUpperCase() + type.slice(1)).slice(0, 200)
+}
+
+/** Save a new brief. `sourceText` is the REDACTED request: the original never leaves the browser. */
+export async function saveBrief(brief: AnalyzeResponse, sourceText: string, kept: Kept): Promise<SaveResult> {
+  const { data, notStored } = await saveWithFallback<{ id: string }>((omit) =>
+    client()
+      .from('briefs')
+      .insert({ title: titleFor(brief), source_text: sourceText, analysis: brief, edits: kept.edits, ...optional(kept, { replies: false, asked: false }, omit) })
+      .select('id')
+      .single(),
+  )
+  return { id: data.id, notStored }
+}
+
+export async function updateBrief(id: string, kept: Kept, had: Had): Promise<{ notStored: NotStored[] }> {
+  // .single() fails when no row matched, so a brief that is not yours cannot look saved.
+  const { notStored } = await saveWithFallback((omit) =>
+    client()
+      .from('briefs')
+      .update({ edits: kept.edits, ...optional(kept, had, omit), updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .select('id')
+      .single(),
+  )
+  return { notStored }
+}
+
+export async function listBriefs(): Promise<SavedBriefSummary[]> {
+  const { data, error } = await client()
+    .from('briefs')
+    // Every column: the status of each brief is worked out from what is kept with it, and this also
+    // works before the replies and asked columns exist.
+    .select('*')
+    .order('updated_at', { ascending: false })
+  fail(error)
+  return data.map((row): SavedBriefSummary => {
+    const base = { id: row.id, title: row.title, created_at: row.created_at, updated_at: row.updated_at }
+    const analysis = row.analysis as AnalyzeResponse | null
+    if (!analysis || !Array.isArray(analysis.items)) return { ...base, progress: null, status: null }
+    const { progress, status } = summarise(
+      analysis,
+      (row.edits ?? {}) as Edits,
+      Array.isArray(row.replies) ? (row.replies as Reply[]) : [],
+      Array.isArray(row.asked) ? (row.asked as Ask[]) : [],
+    )
+    return { ...base, progress, status }
+  })
+}
+
+export async function loadBrief(id: string): Promise<SavedBrief> {
+  const { data, error } = await client()
+    .from('briefs')
+    .select('*') // every column, so a brief opens even before the replies column exists
+    .eq('id', id)
+    .single()
+  if (error?.code === 'PGRST116') throw new Error('That brief could not be found. It may have been deleted, or it belongs to another account.')
+  fail(error)
+  const analysis = data.analysis as AnalyzeResponse | null
+  if (!analysis || !Array.isArray(analysis.items)) throw new Error('This saved brief is in an unknown format.')
+  const replies = Array.isArray(data.replies) ? (data.replies as Reply[]) : []
+  const asked = Array.isArray(data.asked) ? (data.asked as Ask[]) : []
+  return { id: data.id, updated_at: data.updated_at, source_text: data.source_text, analysis, edits: (data.edits ?? {}) as Edits, replies, asked }
+}
+
+export async function deleteBrief(id: string): Promise<void> {
+  const { error } = await client().from('briefs').delete().eq('id', id)
+  fail(error)
+}
+
+/** Deletes the account and, with it, every saved brief. */
+export async function deleteMyData(): Promise<void> {
+  const db = client()
+  const { error } = await db.rpc('delete_my_account')
+  fail(error)
+  await db.auth.signOut({ scope: 'local' })
+}

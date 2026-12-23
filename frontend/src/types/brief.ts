@@ -1,0 +1,153 @@
+// Mirrors backend/app/schemas/brief.py. Keep the two in step.
+
+export type Label = 'confirmed' | 'unclear' | 'missing'
+export type Priority = 'critical' | 'important' | 'optional'
+export type EventKind = 'found' | 'asked' | 'answered' | 'changed' | 'out_of_scope'
+
+export interface Evidence {
+  quote: string
+  start: number
+  end: number
+  score: number
+}
+
+export interface ProvenanceEvent {
+  /** When it happened (for a client's reply: the day they wrote it). */
+  at: string
+  kind: EventKind
+  source: string
+  evidence: Evidence | null
+  /** When the app recorded it, if that is a different moment from `at`. */
+  recordedAt?: string
+  /** What it did to the decision, for an answer. */
+  change?: { from: string; to: string }
+}
+
+/** What a client's reply says about one decision that was open (proposed, then applied by the user). */
+export interface ReplyAnswer {
+  field: string
+  label: 'confirmed' | 'unclear'
+  summary: string
+  /** Verbatim spans of the REPLY: the offsets index into that reply's text, not the original request. */
+  evidence: Evidence[]
+  ambiguity: string | null
+  /** What the decision was before this answer moved it. Absent on older replies. */
+  from?: 'missing' | 'unclear'
+}
+
+/** A record, made by the user, that they asked the client some questions. BriefReady never sends the email, so this is the user's own note of when. */
+export interface Ask {
+  id: string
+  /** When the app recorded it (ISO). Set automatically. */
+  at: string
+  /** The day the user sent the questions (YYYY-MM-DD). Chosen by the user, today by default. */
+  sent_on: string
+  /** The decisions whose questions were sent. */
+  fields: string[]
+}
+
+/** A client's reply, kept with the brief: redacted like the request, dated, with the answers the user applied. */
+export interface Reply {
+  id: string
+  /** When the app recorded it (ISO). Set automatically, never edited. */
+  at: string
+  /** The day the client wrote it (YYYY-MM-DD). Chosen by the user, today by default. Absent on older replies. */
+  received_on?: string
+  text: string
+  answers: ReplyAnswer[]
+}
+
+/** An answer as one item sees it, with the reply it came from. */
+export interface ItemAnswer extends ReplyAnswer {
+  replyId: string
+  /** When the app recorded the reply. */
+  at: string
+  /** The day the client wrote it (YYYY-MM-DD). */
+  receivedOn: string
+}
+
+/** A decision that is still open, as sent to be matched against a reply. */
+export interface OpenField {
+  field: string
+  label: 'unclear' | 'missing'
+  ambiguity: string | null
+  asked: string | null
+}
+
+export interface BriefItem {
+  field: string
+  field_label: string
+  label: Label
+  summary: string | null
+  evidence: Evidence[]
+  ambiguity: string | null
+  question: string | null
+  priority: Priority
+  settled_at: string | null
+  history: ProvenanceEvent[]
+  /** Answers from client replies, newest last. Absent until a reply has been applied. */
+  answers?: ItemAnswer[]
+  /** The client's own relative-day words this item rests on ("day after tomorrow"), when it has no calendar date. */
+  relative_dates?: string[]
+}
+
+/** Two things the client wrote that cannot both stand. Both are quotes from their text. */
+export interface Contradiction {
+  id: string
+  source: 'rule' | 'model'
+  summary: string
+  /** The two statements, in the order they appear. */
+  evidence: Evidence[]
+  fields: string[]
+  question: string | null
+}
+
+export type VagueCategory = 'time' | 'date' | 'look' | 'ease' | 'cost' | 'scope' | 'quality' | 'hedge'
+
+/** A word the client used that sounds like an answer but pins nothing down ("clean", "ASAP", "etc."). */
+export interface VagueTerm {
+  id: string
+  term: string
+  category: VagueCategory
+  /** Every place the client wrote it, exactly as they wrote it. */
+  spans: Evidence[]
+  /** What to ask the client. Null when an open question already covers it. */
+  question: string | null
+  covered_by: string | null
+  /** Set by the app, never by the analysis: the day it means was worked out from the message date, so nothing needs asking. */
+  resolved?: boolean
+}
+
+export interface Completeness {
+  settled: number
+  total: number
+}
+
+export interface AnalyzeResponse {
+  project_type: string
+  objective: string
+  template_id: string
+  template_name: string
+  /** Absent on briefs saved before this existed. */
+  contradictions?: Contradiction[]
+  /** Absent on briefs saved before this existed. */
+  vague_terms?: VagueTerm[]
+  client_name: string | null
+  items: BriefItem[]
+  completeness: Completeness
+}
+
+export interface TemplateField {
+  id: string
+  label: string
+  description: string
+  default_priority: Priority
+  question: string
+}
+
+export interface Template {
+  id: string
+  name: string
+  description: string
+  fields: TemplateField[]
+}

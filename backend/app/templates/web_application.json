@@ -1,0 +1,56 @@
+{
+  "id": "web_application",
+  "name": "Web application",
+  "description": "A data-driven web app or system: databases, portals, booking or member systems, internal tools, including rebuilds and upgrades of existing systems.",
+  "fields": [
+    {
+      "id": "project_type",
+      "label": "Project type",
+      "description": "What kind of thing is being built: website, web app, portal, upgrade of an existing system.",
+      "default_priority": "critical",
+      "question": "What exactly should we build: a new website, a web application, or an upgrade of something you already have?"
+    },
+    {
+      "id": "core_features",
+      "label": "Core features",
+      "description": "The specific things the product must do for its users.",
+      "default_priority": "critical",
+      "question": "What are the main things people should be able to do with it?"
+    },
+    {
+      "id": "existing_system",
+      "label": "Existing system",
+      "description": "What holds the data or runs the process today (Excel, Access, paper, another app).",
+      "default_priority": "critical",
+      "question": "What do you use for this today, and where is the data kept?"
+    },
+    {
+      "id": "record_volume",
+      "label": "Record volume",
+      "description": "How many records, users or items the system must handle.",
+      "default_priority": "important",
+      "question": "Roughly how many records or users will it need to handle?"
+    },
+    {
+      "id": "user_roles",
+      "label": "User roles",
+      "description": "Who uses the system and what each kind of user is allowed to do.",
+      "default_priority": "important",
+      "question": "Who will use it, and should different people be able to do different things?"
+    },
+    {
+      "id": "hosting",
+      "label": "Hosting and domain",
+      "description": "Where the product will run and which domain it uses.",
+      "default_priority": "optional",
+      "question": "Do you already have a domain name or hosting, or should we arrange them?"
+    },
+    {
+      "id": "maintenance",
+      "label": "Maintenance",
+      "description": "Who looks after the product after launch, and how.",
+      "default_priority": "optional",
+      "question": "After launch, who will look after updates and fixes?"
+    }
+  ]
+}
