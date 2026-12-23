@@ -14,7 +14,7 @@ BriefReady is a project-intake tool for freelance web developers and small studi
 BriefReady/
 ├── backend/            FastAPI app
 │   ├── app/
-│   │   ├── api/        HTTP routes (/api/health, /api/templates, /api/analyze)
+│   │   ├── api/        HTTP routes (/api/health, /api/templates, /api/analyze, /api/reconcile, /api/refine)
 │   │   ├── pipeline/   the seven pipeline steps, span verification, Claude client
 │   │   ├── schemas/    API and model-output schemas
 │   │   └── templates/  requirement templates (one JSON file each)
@@ -168,16 +168,16 @@ Everything below ships in the hackathon build.
 
 ### Intake
 
-- **Paste input with client-side redaction.** Paste a whole thread in one text field: no sign-up, no integrations. Emails, phone numbers and URLs are swapped for placeholders in the browser before anything reaches the model.
-- **Voice input.** Record or upload a call. The audio is transcribed in flight, redacted like pasted text and never kept.
-- **Requirement templates.** Built-in templates for several project types, including the eleven-decision Web application template. Every template can be edited in the review step.
-- **Freelancer-authored templates.** Freelancers can create and save their own templates for the kinds of work they do.
+- **Paste input with client-side redaction.** Paste a whole thread in one text field: no integrations needed. Emails, phone numbers and URLs are swapped for placeholders in the browser before anything reaches the model.
+- **Voice input (planned for Round 3, not built yet).** Upload a recording; it is converted to a transcript, which is stored and treated like pasted text.
+- **Requirement templates.** Starter templates for web applications, e-commerce stores, marketing websites and a general fallback; each has eleven decisions once the general checklist is added. Templates are edited on the Templates page.
+- **Freelancer-authored templates.** Each account gets its own copy of the starter templates and can edit, add, duplicate or delete them.
 
 ### Analysis and review
 
 - **Cited three-state labelling.** Each item is Confirmed, Unclear or Missing and is traceable to the phrase that produced it.
 - **Gap analysis.** Every template category is either confirmed or turned into a question.
-- **Priority assignment.** Each open question is marked Critical, Important or Optional.
+- **Priority assignment.** Each open question is marked Critical, Important or Optional, from the default priority set on its template field.
 - **Cited review screen.** The original request stays beside the draft brief at all times, with click-to-highlight between an item and its source phrase.
 - **Editable brief.** Every field can be edited. The tool proposes and the user decides.
 - **Prioritised question list.** The questions to send to the client, in priority order.
@@ -185,14 +185,14 @@ Everything below ships in the hackathon build.
 - **Client clarification email.** A ready-to-send email containing only the questions that need answers. It opens as a draft and is never sent automatically.
 - **Vague-term flagging.** Words like *simple*, *clean* and *ASAP* are flagged.
 - **Contradiction detection.** Requests that conflict with themselves (for example, "live by Friday" next to "content not decided") are surfaced before a quote goes out.
-- **Copy and export.** Copy the questions, or export the brief as PDF, with no account and nothing locked in.
+- **Copy and export.** Copy the questions, or export the brief as PDF with a choice of layouts and nothing locked in.
 
 ### After the questions are sent
 
 - **Reconcile step.** Paste the client's reply, and the items it answers move from Missing or Unclear to Confirmed, with the same span verification as the first analysis.
 - **Dated provenance record.** Every client answer attaches to its requirement with a timestamp. Nothing is overwritten.
 - **History view.** A timeline for each brief showing when each gap was found, when it was asked about and when it was settled.
-- **Scope creep detection.** New requests are compared against the saved brief, and anything outside the agreed scope is flagged. This needs the brief to be saved (opt-in persistence).
+- **Scope creep detection (planned for Round 3, not built yet).** New requests would be compared against the saved brief, and anything outside the agreed scope flagged.
 
 ---
 
@@ -200,16 +200,16 @@ Everything below ships in the hackathon build.
 
 | Layer | Choice | Why |
 |---|---|---|
-| LLM | **Claude Haiku 5.5** (Sonnet 5.5 as fallback) | The work is extraction and classification over short text, not reasoning, so a small model is the right one. Uses strict JSON schema output. Falls back to Sonnet 5.5 when schema repair runs out of retries. |
+| LLM | **Claude Haiku 5.5** (Sonnet 5.5 as fallback) | The work is extraction and classification over short text, not reasoning, so a small model is the right one. Uses strict JSON schema output. The request is retried once on Sonnet 5.5 if Haiku refuses, is cut off or returns invalid output. |
 | API | **FastAPI (Python)** | Pydantic and rapidfuzz are both Python libraries, and rapidfuzz runs in C++ underneath, so span checks take microseconds. Validation runs where the schema lives, so the check isn't written twice. |
 | Span matching | **rapidfuzz** | Normalised exact match first, then `partial_ratio ≥ 90` as a fallback. |
 | Frontend | **React + Vite + Tailwind CSS** | The brief is one piece of state, edited in two panes with click-to-highlight between them. Updates are fine-grained, without page re-renders. |
-| Voice input | **Speech-to-text API** (provider to be chosen) | Audio is streamed for transcription and discarded. Only the text continues down the pipeline. |
-| Storage (opt-in) | **Supabase** | Auth and row-level security out of the box, so a saved brief cannot leak between users. Also holds saved templates, the provenance record and the history used for scope creep detection. |
-| Hosting | **AWS EC2 t3** | Runs a stateless API that can be rebuilt at any time. |
+| Voice input (Round 3) | **Speech-to-text API** (provider to be chosen) | Planned. The uploaded recording is converted to a transcript, which is stored; only the text continues down the pipeline. |
+| Storage (opt-in) | **Supabase** | Auth and row-level security out of the box, so a saved brief cannot leak between users. Also holds each account's templates, saved briefs, replies and history. |
+| Hosting | **AWS** (Docker) | Runs a stateless API that can be rebuilt at any time. |
 | Integrations | None required | |
 
-**Estimated cost per analysis:** about 8k input and 1.5k output tokens, roughly **$0.0016**, with the prompt, schema and template cached.
+**Estimated cost per analysis:** about 8k input and 1.5k output tokens, roughly **$0.0016** (an estimate, not a measurement; prompt caching is not used).
 
 ---
 
@@ -233,11 +233,11 @@ BriefReady uses a fixed pipeline rather than an agent, because reproducibility a
 | 2 | Requirement extraction | LLM | Pulls out explicitly stated requirements, each with the original phrase that carries it and the template field it fills. |
 | 3 | Template matching | Backend | Retrieves the requirement checklist for the identified project type (built-in or freelancer-authored). |
 | 4 | Gap analysis | Backend | Template categories minus the categories filled in step 2. Absence is computed, never asked for. |
-| 5 | Priority assignment | LLM | Proposes Critical, Important or Optional from predefined developer rules and the project context. |
+| 5 | Priority assignment | Backend | Takes Critical, Important or Optional from the default priority on each template field. (The question wording and the contradiction check are separate model calls.) |
 | 6 | Backend validation | Backend | Checks classifications, evidence spans, relevance, duplicate questions and unsupported assumptions. Rejects anything the client did not say. |
 | 7 | Generate editable brief | Backend | Returns the confirmed requirements, the unresolved decisions and the prioritised question list. |
 
-Steps 1, 2 and 5 only *propose*. Step 4 *computes* absence, and step 6 *refuses* anything uncited. One error survives all of these checks: a correct quote given the wrong label. That is why the review screen puts the source phrase beside every item, so the user can overrule it.
+Steps 1 and 2 only *propose*. Step 4 *computes* absence, and step 6 *refuses* anything uncited. One error survives all of these checks: a correct quote given the wrong label. That is why the review screen puts the source phrase beside every item, so the user can overrule it.
 
 ### Span verification (step 6)
 
@@ -248,7 +248,7 @@ For each Confirmed or Unclear item:
 3. Otherwise compute `rapidfuzz.fuzz.partial_ratio(span, source)` and accept the span if the score is **≥ 90**.
 4. If both checks fail, drop the item's claim and mark its category as **Missing**.
 
-If the model's JSON fails schema validation, the system asks it to repair the output. When those repair attempts run out, the request is retried on Sonnet 5.5.
+If the model refuses, is cut off or returns output that fails schema validation, the request is retried once on Sonnet 5.5. There is no repair step.
 
 ### Data model (outline)
 
@@ -279,14 +279,14 @@ Events are only ever appended, so the brief keeps a full, dated record of how ea
 ### Beyond the first analysis
 
 - **Reconcile:** the client's reply runs through steps 2 and 6 against the saved brief. Only items whose new evidence passes span verification change label, and each change is added as an `answered` event.
-- **Contradiction detection:** after extraction, pairs of Confirmed items are checked for conflicts, using rules for common cases (a tight deadline next to undecided content, say) and the LLM for the rest. Each contradiction is shown with both source quotes.
-- **Scope creep detection:** a new request is extracted the same way, then compared against the saved brief. Requirements that match no Confirmed item are flagged as `out_of_scope`.
-- **Voice input:** the transcript is treated exactly like pasted text, so the same citation rule applies to what was said on a call.
+- **Contradiction detection:** after extraction, the request is checked for two statements that cannot both stand, using rules for common cases (a tight deadline next to undecided content, say) and one extra model call for the rest. Both quotes must pass span verification or the conflict is dropped.
+- **Scope creep detection (Round 3):** a new request would be extracted the same way, then compared against the saved brief. Requirements that match no Confirmed item would be flagged as `out_of_scope`.
+- **Voice input (Round 3):** the transcript would be treated exactly like pasted text, so the same citation rule applies to what was said on a call.
 
 ### Privacy, security and human oversight
 
-- **Nothing is stored by default.** Redaction happens in the browser, and the rest of the request is processed in memory and never written to disk. Saving a brief is an explicit opt-in.
-- **Three named data processors:** Anthropic for extraction (API inputs are not used for training), Supabase for opt-in storage and AWS for hosting. Data is minimised and deleted on request, as GDPR and India's DPDP Act both require.
+- **Redaction first.** Redaction happens in the browser before anything reaches the model. With login on, every analysis is saved automatically to the user's own account (row-level security keeps it private) and can be deleted; with login off, nothing is stored.
+- **Three named data processors:** Anthropic for extraction (API inputs are not used for training), Supabase for storage and AWS for hosting. Data is minimised and deleted on request, as GDPR and India's DPDP Act both require.
 - **Human oversight by construction.** Every field is editable, and nothing is sent to a client automatically.
 - **Transparency.** Each label states its reason and shows the matched phrase.
 - **Limits are stated in the product.** At export, the interface says that a draft brief is not a contract and not legal advice.
@@ -297,15 +297,16 @@ Events are only ever appended, so the brief keeps a full, dated record of how ea
 | Phase | What ships |
 |---|---|
 | Day 1 · AM | Schema with provenance events, span verification, the API |
-| Day 1 · PM | Built-in templates (Web application first), template authoring, opt-in storage on Supabase |
+| Day 1 · PM | Built-in templates (Web application first), template authoring, storage on Supabase |
 | Day 2 · AM | Paste input with client-side redaction, cited review, editable brief, prioritised questions |
-| Day 2 · PM | Contradiction detection, voice input, completeness score |
-| Day 3 · AM | Reconcile step, history view, scope creep detection, clarification email, copy and export |
-| Day 3 · PM | Evaluation against hand-labelled requests, accessibility pass, deploy |
+| Day 2 · PM | Contradiction detection, vague-term flagging, relative dates, completeness score |
+| Day 3 · AM | Reconcile step, dated record, history view, clarification email, copy and PDF export with layouts |
+| Day 3 · PM | Accessibility basics, product tour, support page, Docker packaging, deploy on AWS |
+| Round 3 | Scope creep detection and voice input |
 
 ### Evaluation
 
-The test set is twenty real requests, mostly from public job-board postings. They are hand-labelled before the build and never written by the team. Two metrics:
+Today the test set is 19 realistic requests written for the purpose, with answers known by construction (see the Evaluation paragraph above). Replacing them with about twenty real public job-board postings, labelled by hand, is in progress. Two metrics:
 
 - **Precision on Confirmed:** no claim the client didn't make
 - **Recall on Missing:** no gap left unflagged
