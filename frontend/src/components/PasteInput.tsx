@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, Dropdown } from '../widgets'
 import { getTranscription, startTranscription } from '../lib/api'
 import type { ManagedTemplate } from '../lib/templates'
-import { appendTranscript, AUDIO_FORMATS, MAX_AUDIO_MB, transcribe } from '../lib/voice'
+import { appendTranscript, AUDIO_FORMATS, transcribe } from '../lib/voice'
 
 interface Props {
   templates: ManagedTemplate[]
@@ -79,17 +79,14 @@ export function PasteInput({ templates, loading, onAnalyse, initialText = '', vo
               }}
             />
             <Button variant="secondary" disabled={loading || hearing} onClick={() => fileInput.current?.click()}>
-              {hearing ? 'Transcribing…' : 'Upload a call'}
+              {hearing ? 'Transcribing…' : 'Upload Voice Recording'}
             </Button>
           </>
         )}
       </div>
-      {voice && (
-        <p className="mt-3 text-xs text-neutral-500" role={voiceError ? 'alert' : undefined}>
-          {voiceError ??
-            (hearing
-              ? 'Turning the recording into text. This can take a few minutes; the text will appear in the box above.'
-              : `Upload a recording (up to ${MAX_AUDIO_MB} MB). It is sent to the speech-to-text service as it is, before redaction, and not kept once the text is back. The transcript is redacted when you press Brief.`)}
+      {voiceError && (
+        <p className="mt-3 text-xs text-neutral-500" role="alert">
+          {voiceError}
         </p>
       )}
     </form>
