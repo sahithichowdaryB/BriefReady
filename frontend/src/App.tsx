@@ -335,7 +335,7 @@ function Workspace({ session }: { session: Session | null }) {
 
           <HowItWorks />
 
-          <PasteInput key={newKey} templates={templates} loading={loading} onAnalyse={handleAnalyse} />
+          <PasteInput key={newKey} templates={templates} loading={loading} onAnalyse={handleAnalyse} voice />
         </div>
 
         {savedMode && view && liveStatus && (

@@ -38,6 +38,15 @@ class Settings(BaseSettings):
     # Longest request accepted, in characters.
     max_input_chars: int = 50_000
 
+    # Voice input (Amazon Transcribe). Off unless a bucket is named. The bucket holds a recording
+    # only while its job runs. Credentials come from the usual AWS places (an instance role on AWS).
+    transcribe_bucket: str = ""
+    aws_region: str = ""
+    # "" lets Transcribe detect the language; otherwise a code such as "en-US" or "en-IN".
+    transcribe_language: str = "en-US"
+    # Largest recording accepted, in megabytes.
+    max_audio_mb: int = 25
+
 
 @lru_cache
 def get_settings() -> Settings:

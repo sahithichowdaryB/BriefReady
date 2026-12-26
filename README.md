@@ -68,6 +68,12 @@ Both are public by design; row-level security in the schema is what keeps each u
 
 **History view.** Under every brief, a timeline shows its story in date order: when the request was **analysed** (with how many decisions were settled, unclear or missing), when you **asked** the client, when they **replied** (with what changed and their exact words), and when you **changed or dismissed** something yourself. BriefReady never sends email, so it cannot know when you asked: use **Record that I asked** to enter the date you sent your questions and tick the decisions they covered. Each record also shows in that decision's own History, can be removed, and changes no label. Your own edits are dated from now on, and only the last change per decision is kept, so the timeline shows when it was last changed. Edits made before this existed have no date and are listed under "No date recorded". Recorded asks need a one-time database change: run `supabase/briefs_asked.sql`. Until then the brief itself still saves, with a message saying what was left out; the part that could not be stored stays on screen and is saved by the next **Save changes** once the file has been run.
 
+**Voice input.** With `TRANSCRIBE_BUCKET` set, the paste box gets an **Upload a call** button. The recording (mp3, m4a, mp4, wav, flac, ogg, webm or amr, up to `MAX_AUDIO_MB`, default 25) goes to the backend, which stores it in the S3 bucket and starts an Amazon Transcribe job. The browser checks on the job every few seconds, and when it is done the transcript is added to the paste box for you to read and correct. From there it is exactly pasted text: the browser redacts it when you press **Brief**, every quote is checked against it, and the saved brief keeps the redacted transcript as its source text. Audio cannot be redacted before it is transcribed, so the recording reaches AWS as it is; once the text is back, the backend deletes the audio, the result file and the job. A transcription counts as one of the day's analyses. It is off, and the button does nothing useful, until you set up AWS:
+- Create a private S3 bucket and add a lifecycle rule that expires the `voice/` prefix after 1 day (this catches recordings whose transcript was never collected).
+- Give the backend (an EC2 instance role is simplest) `s3:PutObject`, `s3:GetObject` and `s3:DeleteObject` on `voice/*`, and `transcribe:StartTranscriptionJob`, `transcribe:GetTranscriptionJob` and `transcribe:DeleteTranscriptionJob`.
+- Set `TRANSCRIBE_BUCKET`, `AWS_REGION` and, if your calls are not in US English, `TRANSCRIBE_LANGUAGE` (for example `en-IN`; leave it empty to detect the language).
+The transcript does not say who spoke, and spoken details such as an email address are redacted only where they come out looking like one.
+
 **Examples to test with.** [EXAMPLES.md](EXAMPLES.md) has ready-made client requests (and a client reply) for each feature, with what to expect from each.
 
 **Saved by default.** Every analysis is saved the moment it is made, so there is no Save button to remember: the page becomes the saved brief (its address is `/brief/<id>`) and it is already in **Saved briefs**. If the automatic save fails (no connection, say), the analysis is still shown, with the reason and a **Save brief** button to try again. Later changes (your edits, a pasted reply, a recorded ask) are still saved with **Save changes**, which appears in the bar at the top only when there is something to save. Analysing again always makes a new brief; delete the ones you do not want from the list.
@@ -169,7 +175,7 @@ Everything below ships in the hackathon build.
 ### Intake
 
 - **Paste input with client-side redaction.** Paste a whole thread in one text field: no integrations needed. Emails, phone numbers and URLs are swapped for placeholders in the browser before anything reaches the model.
-- **Voice input (planned for Round 3, not built yet).** Upload a recording; it is converted to a transcript, which is stored and treated like pasted text.
+- **Voice input.** Upload a recording of a call; Amazon Transcribe converts it to a transcript, which goes into the paste box, is redacted like pasted text and is stored with the saved brief.
 - **Requirement templates.** Starter templates for web applications, e-commerce stores, marketing websites and a general fallback; each has eleven decisions once the general checklist is added. Templates are edited on the Templates page.
 - **Freelancer-authored templates.** Each account gets its own copy of the starter templates and can edit, add, duplicate or delete them.
 
@@ -204,7 +210,7 @@ Everything below ships in the hackathon build.
 | API | **FastAPI (Python)** | Pydantic and rapidfuzz are both Python libraries, and rapidfuzz runs in C++ underneath, so span checks take microseconds. Validation runs where the schema lives, so the check isn't written twice. |
 | Span matching | **rapidfuzz** | Normalised exact match first, then `partial_ratio ≥ 90` as a fallback. |
 | Frontend | **React + Vite + Tailwind CSS** | The brief is one piece of state, edited in two panes with click-to-highlight between them. Updates are fine-grained, without page re-renders. |
-| Voice input (Round 3) | **Speech-to-text API** (provider to be chosen) | Planned. The uploaded recording is converted to a transcript, which is stored; only the text continues down the pipeline. |
+| Voice input | **Amazon Transcribe** (via S3) | Already inside the AWS account the app runs in, so no extra vendor. The recording is deleted from S3 once the transcript is back; only the text continues down the pipeline. |
 | Storage (opt-in) | **Supabase** | Auth and row-level security out of the box, so a saved brief cannot leak between users. Also holds each account's templates, saved briefs, replies and history. |
 | Hosting | **AWS** (Docker) | Runs a stateless API that can be rebuilt at any time. |
 | Integrations | None required | |
@@ -282,12 +288,12 @@ Events are only ever appended, so the brief keeps a full, dated record of how ea
 - **Reconcile:** the client's reply runs through steps 2 and 6 against the saved brief. Only items whose new evidence passes span verification change label, and each change is added as an `answered` event.
 - **Contradiction detection:** after extraction, the request is checked for two statements that cannot both stand, using rules for common cases (a tight deadline next to undecided content, say) and one extra model call for the rest. Both quotes must pass span verification or the conflict is dropped.
 - **Scope creep detection (Round 3):** a new request would be extracted the same way, then compared against the saved brief. Requirements that match no Confirmed item would be flagged as `out_of_scope`.
-- **Voice input (Round 3):** the transcript would be treated exactly like pasted text, so the same citation rule applies to what was said on a call.
+- **Voice input:** the transcript is treated exactly like pasted text, so the same citation rule applies to what was said on a call.
 
 ### Privacy, security and human oversight
 
 - **Redaction first.** Redaction happens in the browser before anything reaches the model. With login on, every analysis is saved automatically to the user's own account (row-level security keeps it private) and can be deleted; with login off, nothing is stored.
-- **Three named data processors:** Anthropic for extraction (API inputs are not used for training), Supabase for storage and AWS for hosting. Data is minimised and deleted on request, as GDPR and India's DPDP Act both require.
+- **Three named data processors:** Anthropic for extraction (API inputs are not used for training), Supabase for storage and AWS for hosting and, for voice input, transcription. Data is minimised and deleted on request, as GDPR and India's DPDP Act both require.
 - **Human oversight by construction.** Every field is editable, and nothing is sent to a client automatically.
 - **Transparency.** Each label states its reason and shows the matched phrase.
 - **Limits are stated in the product.** At export, the interface says that a draft brief is not a contract and not legal advice.
@@ -303,7 +309,7 @@ Events are only ever appended, so the brief keeps a full, dated record of how ea
 | Day 2 · PM | Contradiction detection, vague-term flagging, relative dates, completeness score |
 | Day 3 · AM | Reconcile step, dated record, history view, clarification email, copy and PDF export with layouts |
 | Day 3 · PM | Accessibility basics, product tour, support page, Docker packaging, deploy on AWS |
-| Round 3 | Scope creep detection and voice input |
+| Round 3 | Scope creep detection (voice input has been started) |
 
 ### Evaluation
 

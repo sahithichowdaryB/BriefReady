@@ -1,7 +1,8 @@
+import asyncio
 import logging
 
 import anthropic
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.auth import Login, require_login
 from app.config import get_settings
@@ -18,9 +19,12 @@ from app.schemas.brief import (
     RefineRequest,
     RefineResponse,
     Template,
+    TranscriptionJob,
+    TranscriptionProgress,
 )
 from app.templates import load_templates
 from app.templates.store import TemplatesUnavailable, templates_for
+from app.transcribe import FORMATS, Transcriber, TranscriptionError, UnknownJob, get_transcriber
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
@@ -118,3 +122,64 @@ async def refine_email(body: RefineRequest, login: Login | None = Depends(requir
             status_code=502, detail="The rewrite dropped one of your questions, so it was not used. Try rephrasing."
         ) from exc
     return RefineResponse(email=revised)
+
+
+def _voice(transcriber: Transcriber | None) -> Transcriber:
+    if transcriber is None:
+        raise HTTPException(status_code=503, detail="Voice input is not set up on this server")
+    return transcriber
+
+
+@router.post("/transcribe", response_model=TranscriptionJob)
+async def start_transcription(
+    request: Request,
+    format: str,
+    login: Login | None = Depends(require_login),
+    transcriber: Transcriber | None = Depends(get_transcriber),
+) -> TranscriptionJob:
+    """Start turning a call recording (the request body, as raw audio) into text. Poll the job it returns."""
+    voice = _voice(transcriber)
+    extension = format.lower().lstrip(".")
+    if extension not in FORMATS:
+        raise HTTPException(status_code=415, detail="This audio format is not supported. Use mp3, m4a, wav, flac, ogg, webm or amr.")
+    limit = get_settings().max_audio_mb * 1024 * 1024
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > limit:
+        raise HTTPException(status_code=413, detail=f"The recording is too large. The limit is {get_settings().max_audio_mb} MB.")
+    audio = bytearray()
+    async for chunk in request.stream():
+        audio.extend(chunk)
+        if len(audio) > limit:
+            raise HTTPException(status_code=413, detail=f"The recording is too large. The limit is {get_settings().max_audio_mb} MB.")
+    if not audio:
+        raise HTTPException(status_code=400, detail="No audio was received")
+
+    _use_one_analysis(login)  # transcribing costs money, so it counts against the day's limit
+    owner = login.user_id if login else "anonymous"
+    try:
+        job_id = await asyncio.to_thread(voice.start, bytes(audio), extension, owner)
+    except Exception as exc:
+        log.exception("Could not start transcription")
+        raise HTTPException(status_code=502, detail="The transcription service is unavailable") from exc
+    return TranscriptionJob(job_id=job_id)
+
+
+@router.get("/transcribe/{job_id}", response_model=TranscriptionProgress)
+async def transcription_progress(
+    job_id: str,
+    login: Login | None = Depends(require_login),
+    transcriber: Transcriber | None = Depends(get_transcriber),
+) -> TranscriptionProgress:
+    """Where a transcription stands. When it is done, the text comes back once and nothing is kept at AWS."""
+    voice = _voice(transcriber)
+    owner = login.user_id if login else "anonymous"
+    try:
+        progress = await asyncio.to_thread(voice.poll, job_id, owner)
+    except UnknownJob as exc:
+        raise HTTPException(status_code=404, detail="This transcription is no longer available. Upload the recording again.") from exc
+    except TranscriptionError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except Exception as exc:
+        log.exception("Could not read transcription progress")
+        raise HTTPException(status_code=502, detail="The transcription service is unavailable") from exc
+    return TranscriptionProgress(status=progress.status, text=progress.text, detail=progress.detail)

@@ -52,3 +52,22 @@ export async function refineEmail(email: string, instruction: string): Promise<s
   })
   return res.email
 }
+
+export interface TranscriptionProgress {
+  status: 'pending' | 'done' | 'failed'
+  text: string
+  detail: string
+}
+
+/** Upload a call recording. The file is sent as the raw request body; the answer is a job to poll. */
+export async function startTranscription(file: Blob, format: string): Promise<{ job_id: string }> {
+  return request(`/transcribe?format=${encodeURIComponent(format)}`, {
+    method: 'POST',
+    headers: { ...(await loginHeader()), 'Content-Type': 'application/octet-stream' },
+    body: file,
+  })
+}
+
+export async function getTranscription(jobId: string): Promise<TranscriptionProgress> {
+  return request(`/transcribe/${encodeURIComponent(jobId)}`, { headers: await loginHeader() })
+}

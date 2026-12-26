@@ -160,3 +160,14 @@ class RefineRequest(BaseModel):
 
 class RefineResponse(BaseModel):
     email: str
+
+
+class TranscriptionJob(BaseModel):
+    job_id: str
+
+
+class TranscriptionProgress(BaseModel):
+    status: Literal["pending", "done", "failed"]
+    text: str = ""
+    detail: str = ""
+
