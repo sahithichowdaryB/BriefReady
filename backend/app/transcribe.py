@@ -35,6 +35,7 @@ FORMATS: dict[str, str] = {
     "wav": "wav",
     "flac": "flac",
     "ogg": "ogg",
+    "opus": "ogg",  # a .opus file is Opus audio in an Ogg container (WhatsApp voice notes, for one)
     "webm": "webm",
     "amr": "amr",
 }

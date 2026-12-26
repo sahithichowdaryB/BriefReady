@@ -141,7 +141,7 @@ async def start_transcription(
     voice = _voice(transcriber)
     extension = format.lower().lstrip(".")
     if extension not in FORMATS:
-        raise HTTPException(status_code=415, detail="This audio format is not supported. Use mp3, m4a, wav, flac, ogg, webm or amr.")
+        raise HTTPException(status_code=415, detail="This audio format is not supported. Use mp3, m4a, wav, flac, ogg, opus, webm or amr.")
     limit = get_settings().max_audio_mb * 1024 * 1024
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:

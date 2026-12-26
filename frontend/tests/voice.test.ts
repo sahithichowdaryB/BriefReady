@@ -6,6 +6,7 @@ const file = (name: string, size = 10) => ({ name, size, type: '' }) as unknown 
 
 test('only audio formats the server accepts are allowed', () => {
   assert.equal(audioFormat('Call.MP3'), 'mp3')
+  assert.equal(audioFormat('voice note.opus'), 'opus')
   assert.equal(audioFormat('notes.txt'), null)
   assert.equal(audioFormat('noextension'), null)
   assert.match(audioProblem(file('a.exe'))!, /not supported/)

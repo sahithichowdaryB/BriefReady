@@ -53,6 +53,17 @@ def test_upload_starts_a_job_and_progress_returns_the_text(voice):
     assert done == {"status": "done", "text": "We need a website by June.", "detail": ""}
 
 
+def test_opus_files_are_accepted_as_ogg(voice):
+    assert client.post("/api/transcribe?format=opus", content=b"audio").status_code == 200
+    assert voice.started[0][1] == "opus"
+
+
+def test_opus_is_sent_to_amazon_as_ogg():
+    t = aws()
+    t.start(b"audio", "opus", "user-1")
+    assert t.transcribe.started["MediaFormat"] == "ogg"
+
+
 def test_unknown_format_is_refused(voice):
     res = client.post("/api/transcribe?format=exe", content=b"audio")
     assert res.status_code == 415
