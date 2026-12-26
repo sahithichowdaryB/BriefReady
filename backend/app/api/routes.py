@@ -24,7 +24,7 @@ from app.schemas.brief import (
 )
 from app.templates import load_templates
 from app.templates.store import TemplatesUnavailable, templates_for
-from app.transcribe import FORMATS, Transcriber, TranscriptionError, UnknownJob, get_transcriber
+from app.transcribe import Transcriber, TranscriptionError, UnknownJob, get_transcriber
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
@@ -140,8 +140,9 @@ async def start_transcription(
     """Start turning a call recording (the request body, as raw audio) into text. Poll the job it returns."""
     voice = _voice(transcriber)
     extension = format.lower().lstrip(".")
-    if extension not in FORMATS:
-        raise HTTPException(status_code=415, detail="This audio format is not supported. Use mp3, m4a, wav, flac, ogg, opus, webm or amr.")
+    if extension not in voice.extensions:
+        allowed = ", ".join(sorted(voice.extensions))
+        raise HTTPException(status_code=415, detail=f"This audio format is not supported. Use {allowed}.")
     limit = get_settings().max_audio_mb * 1024 * 1024
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:

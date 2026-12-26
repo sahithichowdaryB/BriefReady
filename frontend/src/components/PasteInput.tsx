@@ -89,7 +89,7 @@ export function PasteInput({ templates, loading, onAnalyse, initialText = '', vo
           {voiceError ??
             (hearing
               ? 'Turning the recording into text. This can take a few minutes; the text will appear in the box above.'
-              : `Upload a recording (up to ${MAX_AUDIO_MB} MB). It is sent to Amazon Transcribe as it is, before redaction, and deleted there once the text is back. The transcript is redacted when you press Brief.`)}
+              : `Upload a recording (up to ${MAX_AUDIO_MB} MB). It is sent to the speech-to-text service as it is, before redaction, and not kept once the text is back. The transcript is redacted when you press Brief.`)}
         </p>
       )}
     </form>

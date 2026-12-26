@@ -4,12 +4,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.transcribe import AwsTranscriber, Progress, UnknownJob, get_transcriber, new_job_id, owns, transcript_text
+from app.transcribe import AwsTranscriber, GroqTranscriber, Progress, UnknownJob, get_transcriber, new_job_id, owns, transcript_text
 
 client = TestClient(app)
 
 
 class FakeTranscriber:
+    extensions = frozenset({"mp3", "opus", "wav"})
+
     def __init__(self):
         self.started = []
         self.states = []
@@ -171,3 +173,80 @@ def test_aws_job_of_another_user_is_unknown():
     job = t.start(b"audio", "mp3", "user-1")
     with pytest.raises(UnknownJob):
         t.poll(job, "user-2")
+
+
+import httpx  # noqa: E402
+
+
+def groq(handler, language="en-US"):
+    return GroqTranscriber("key", "whisper-large-v3-turbo", language, client=httpx.Client(transport=httpx.MockTransport(handler)))
+
+
+def wait(t, job, owner="u"):
+    for _ in range(200):
+        p = t.poll(job, owner)
+        if p.status != "pending":
+            return p
+        import time
+
+        time.sleep(0.01)
+    raise AssertionError("still pending")
+
+
+def test_groq_sends_the_recording_and_returns_the_text():
+    seen = {}
+
+    def handler(request):
+        seen["auth"] = request.headers["authorization"]
+        seen["body"] = request.content
+        return httpx.Response(200, json={"text": " We need a shop by June. "})
+
+    t = groq(handler)
+    job = t.start(b"AUDIO", "opus", "u")
+    assert wait(t, job) == Progress("done", text="We need a shop by June.")
+    assert seen["auth"] == "Bearer key"
+    assert b"AUDIO" in seen["body"] and b"whisper-large-v3-turbo" in seen["body"]
+    assert b'name="language"' in seen["body"] and b"\r\n\r\nen\r\n" in seen["body"]  # "en-US" is sent as "en"
+    with pytest.raises(UnknownJob):  # the text is handed over once
+        t.poll(job, "u")
+
+
+def test_groq_detects_the_language_when_none_is_set():
+    seen = {}
+
+    def handler(request):
+        seen["body"] = request.content
+        return httpx.Response(200, json={"text": "hi"})
+
+    t = groq(handler, language="")
+    wait(t, t.start(b"A", "mp3", "u"))
+    assert b'name="language"' not in seen["body"]
+
+
+@pytest.mark.parametrize(
+    "status, words",
+    [(429, "busy"), (401, "not set up"), (500, "could not be transcribed")],
+)
+def test_groq_failures_become_plain_messages(status, words):
+    t = groq(lambda request: httpx.Response(status, text="nope"))
+    p = wait(t, t.start(b"A", "mp3", "u"))
+    assert p.status == "failed" and words in p.detail
+
+
+def test_groq_silence_and_network_errors_fail_politely():
+    t = groq(lambda request: httpx.Response(200, json={"text": "  "}))
+    assert "No speech" in wait(t, t.start(b"A", "mp3", "u")).detail
+
+    def down(request):
+        raise httpx.ConnectError("down")
+
+    t = groq(down)
+    assert "could not be reached" in wait(t, t.start(b"A", "mp3", "u")).detail
+
+
+def test_groq_job_of_another_user_is_unknown_and_amr_is_not_accepted():
+    t = groq(lambda request: httpx.Response(200, json={"text": "x"}))
+    job = t.start(b"A", "mp3", "u")
+    with pytest.raises(UnknownJob):
+        t.poll(job, "someone-else")
+    assert "amr" not in t.extensions
