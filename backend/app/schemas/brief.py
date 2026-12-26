@@ -171,3 +171,29 @@ class TranscriptionProgress(BaseModel):
     text: str = ""
     detail: str = ""
 
+
+
+class AgreedItem(BaseModel):
+    """One Confirmed item of the saved brief: what was agreed."""
+
+    field: str = Field(min_length=1, max_length=60)
+    summary: str = Field(min_length=1, max_length=600)
+
+
+class ScopeRequest(BaseModel):
+    text: str = Field(min_length=1, description="The client's new message, already redacted in the browser")
+    template_id: str
+    agreed: list[AgreedItem] = Field(min_length=1, max_length=MAX_TEMPLATE_FIELDS)
+
+
+class ScopeFlag(BaseModel):
+    """A request in the new message that goes beyond the brief. The user decides what to do about it."""
+
+    kind: Literal["outside", "changes"]
+    summary: str
+    evidence: list[Evidence] = Field(description="Verbatim spans of the NEW message (offsets index into its text)")
+    related_field: str | None = None
+
+
+class ScopeResponse(BaseModel):
+    flags: list[ScopeFlag]

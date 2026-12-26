@@ -61,3 +61,20 @@ class RefinedEmail(BaseModel):
     """The rewritten body of a clarification email."""
 
     email: str
+
+
+class ScopeFinding(BaseModel):
+    """One thing a later message asks for that the agreed brief does not cover."""
+
+    kind: Literal["outside", "changes"] = Field(
+        description="outside: asks for something the agreed items do not cover. changes: asks to alter an agreed item"
+    )
+    summary: str = Field(description="What the client is asking for, in a few words")
+    quote: str = Field(description="The exact words from the new message, copied verbatim")
+    related_field: str | None = Field(
+        default=None, description="For changes: the field id of the agreed item it alters. Otherwise null"
+    )
+
+
+class ScopeFindings(BaseModel):
+    findings: list[ScopeFinding]

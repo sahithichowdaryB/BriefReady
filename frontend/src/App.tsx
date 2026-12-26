@@ -15,6 +15,7 @@ import { LogoMark } from './components/Logo'
 import { ResetPasswordPage } from './components/ResetPasswordPage'
 import { PasteInput } from './components/PasteInput'
 import { ReplyPanel } from './components/ReplyPanel'
+import { ScopePanel } from './components/ScopePanel'
 import { QuestionList } from './components/QuestionList'
 import { SaveBar } from './components/SaveBar'
 import { SavedBriefs } from './components/SavedBriefs'
@@ -33,13 +34,14 @@ import { buildTimeline } from './lib/history'
 import { fetchLayouts, type Layout } from './lib/layouts'
 import { redact } from './lib/redact'
 import { applyReplies, openFieldsOf } from './lib/replies'
+import { agreedOf, scopeChecksOf, scopeKey } from './lib/scope'
 import { statusOf } from './lib/status'
 import { SUPPORT } from './lib/support'
 import { fetchTemplates, type ManagedTemplate, type TemplateLoad } from './lib/templates'
 import { supabase } from './lib/supabase'
 import { useRoute } from './lib/usePage'
 import { useSession } from './lib/useSession'
-import type { AnalyzeResponse, Ask, Reply } from './types/brief'
+import type { AnalyzeResponse, Ask, Reply, ScopeCheck } from './types/brief'
 
 /** Where the brief on screen is stored: which saved row, for which account, with which edits. */
 interface SavedState {
@@ -213,6 +215,18 @@ function Workspace({ session }: { session: Session | null }) {
       onApply={(reply) => setReplies((current) => [...current, reply])}
       onRemove={(id) => setReplies((current) => current.filter((r) => r.id !== id))}
       onChangeDate={(id, day) => setReplies((current) => current.map((r) => (r.id === id ? { ...r, received_on: day } : r)))}
+    />
+  )
+
+  // Later messages from the client, checked against what was agreed. Kept in the brief's edits, so no database change is needed.
+  const scopePanel = (v: ViewBrief) => (
+    <ScopePanel
+      templateId={v.template_id}
+      agreed={agreedOf(v.items)}
+      labelOf={(field) => v.items.find((i) => i.field === field)?.field_label ?? field}
+      checks={scopeChecksOf(edits)}
+      onKeep={(check: ScopeCheck) => handleEdit(scopeKey(check.id), { scope: check })}
+      onRemove={(id) => handleEdit(scopeKey(id), null)}
     />
   )
 
@@ -395,6 +409,7 @@ function Workspace({ session }: { session: Session | null }) {
               </div>
               <div className="stagger space-y-6">
                 {savedMode && replyPanel(view)}
+                {savedMode && scopePanel(view)}
                 <BriefView
                   brief={view}
                   edits={edits}

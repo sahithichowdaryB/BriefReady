@@ -1,4 +1,4 @@
-import type { AnalyzeResponse, OpenField, ReplyAnswer, Template } from '../types/brief'
+import type { AgreedItem, AnalyzeResponse, OpenField, ReplyAnswer, ScopeFlag, Template } from '../types/brief'
 import { supabase } from './supabase'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -41,6 +41,16 @@ export async function reconcile(text: string, templateId: string, openFields: Op
     body: JSON.stringify({ text, template_id: templateId, open_fields: openFields }),
   })
   return res.answers
+}
+
+/** Does this later message ask for more than was agreed? Proposes flags with the client's own words; changes nothing. */
+export async function checkScope(text: string, templateId: string, agreed: AgreedItem[]): Promise<ScopeFlag[]> {
+  const res = await request<{ flags: ScopeFlag[] }>('/scope', {
+    method: 'POST',
+    headers: await loginHeader(),
+    body: JSON.stringify({ text, template_id: templateId, agreed }),
+  })
+  return res.flags
 }
 
 /** Reword the clarification email from one instruction. The server refuses a rewrite that drops a question. */

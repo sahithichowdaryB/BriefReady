@@ -35,6 +35,34 @@ export interface ReplyAnswer {
   from?: 'missing' | 'unclear'
 }
 
+/** A request in a later message from the client that goes beyond what was agreed. */
+export interface ScopeFlag {
+  /** outside: the brief does not cover it. changes: it alters an agreed item (see related_field). */
+  kind: 'outside' | 'changes'
+  summary: string
+  /** Verbatim spans of that message: the offsets index into the checked message's text, not the original request. */
+  evidence: Evidence[]
+  related_field: string | null
+}
+
+/** A later message from the client, checked against the agreed items and kept with the brief by the user. */
+export interface ScopeCheck {
+  id: string
+  /** When the app recorded it (ISO). Set automatically. */
+  at: string
+  /** The day the client wrote the message (YYYY-MM-DD). */
+  received_on: string
+  /** The redacted message that was checked. */
+  text: string
+  flags: ScopeFlag[]
+}
+
+/** One agreed (Confirmed) item, as sent to be compared with a later message. */
+export interface AgreedItem {
+  field: string
+  summary: string
+}
+
 /** A record, made by the user, that they asked the client some questions. BriefReady never sends the email, so this is the user's own note of when. */
 export interface Ask {
   id: string

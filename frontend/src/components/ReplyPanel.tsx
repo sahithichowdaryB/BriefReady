@@ -100,6 +100,14 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
     setReceived(todayDay())
   }
 
+  // Discarding throws the answers away along with the reply they were found in.
+  const discard = () => {
+    setPending(null)
+    setText('')
+    setError(null)
+    setReceived(todayDay())
+  }
+
   const toggle = (field: string) =>
     setPicked((current) => {
       const next = new Set(current)
@@ -208,7 +216,7 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
                 <Button variant="primary" size="sm" onClick={apply} disabled={picked.size === 0 || !isValidReceivedDay(received)} data-tour="apply-answers">
                   {picked.size === 1 ? 'Apply 1 answer' : `Apply ${picked.size} answers`}
                 </Button>
-                <Button size="sm" onClick={() => setPending(null)}>
+                <Button size="sm" onClick={discard}>
                   Discard
                 </Button>
               </div>

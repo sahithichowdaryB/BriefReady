@@ -1,11 +1,12 @@
 import type { AnalyzeResponse, Ask, Reply } from '../types/brief'
 import type { Edits } from './edits.ts'
 import { conflictKey, vagueKey } from './edits.ts'
+import { flagLine, scopeKey } from './scope.ts'
 import { dayToIso, receivedOn } from './replies.ts'
 
 // Only types and small helpers are imported, so this file runs under plain Node as well (see tests/).
 
-export type TimelineKind = 'analysed' | 'asked' | 'replied' | 'changed' | 'dismissed'
+export type TimelineKind = 'analysed' | 'asked' | 'replied' | 'changed' | 'dismissed' | 'scope'
 
 export interface TimelineEvent {
   id: string
@@ -33,7 +34,7 @@ export interface HistoryInput {
   edits: Edits
 }
 
-const KIND_ORDER: Record<TimelineKind, number> = { analysed: 0, asked: 1, replied: 2, changed: 3, dismissed: 3 }
+const KIND_ORDER: Record<TimelineKind, number> = { analysed: 0, asked: 1, replied: 2, changed: 3, dismissed: 3, scope: 3 }
 const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
 
 /**
@@ -86,6 +87,19 @@ export function buildTimeline({ analysis, current, replies, asks, edits }: Histo
       if (!edit.dismissed) continue
       const conflict = (analysis.contradictions ?? []).find((c) => conflictKey(c.id) === key)
       events.push({ id: key, at: edit.at ?? null, kind: 'dismissed', title: 'You marked a conflict as not a conflict', lines: conflict ? [conflict.summary] : [], quotes: [] })
+    } else if (key.startsWith(scopeKey(''))) {
+      const check = edit.scope
+      if (!check) continue
+      const n = check.flags.length
+      events.push({
+        id: key,
+        at: dayToIso(check.received_on),
+        kind: 'scope',
+        title: n === 0 ? 'A new message was checked: nothing beyond the agreement' : `A new message was checked: ${n} ${n === 1 ? 'request goes' : 'requests go'} beyond the agreement`,
+        lines: check.flags.map((f) => flagLine(f, labelOf)),
+        quotes: check.flags.flatMap((f) => (f.evidence[0] ? [f.evidence[0].quote] : [])),
+        recordedAt: check.at,
+      })
     } else if (key.startsWith(vagueKey(''))) {
       if (!edit.dismissed) continue
       const term = (analysis.vague_terms ?? []).find((v) => vagueKey(v.id) === key)

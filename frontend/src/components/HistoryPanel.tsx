@@ -19,6 +19,7 @@ const KIND_LABEL: Record<TimelineKind, string> = {
   replied: 'Replied',
   changed: 'Changed',
   dismissed: 'Changed',
+  scope: 'Scope',
 }
 
 function Entry({ event, onRemoveAsk }: { event: TimelineEvent; onRemoveAsk: (id: string) => void }) {

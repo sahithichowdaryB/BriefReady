@@ -14,7 +14,7 @@ BriefReady is a project-intake tool for freelance web developers and small studi
 BriefReady/
 ├── backend/            FastAPI app
 │   ├── app/
-│   │   ├── api/        HTTP routes (/api/health, /api/templates, /api/analyze, /api/reconcile, /api/refine)
+│   │   ├── api/        HTTP routes (/api/health, /api/templates, /api/analyze, /api/reconcile, /api/refine, /api/scope, /api/transcribe)
 │   │   ├── pipeline/   the seven pipeline steps, span verification, Claude client
 │   │   ├── schemas/    API and model-output schemas
 │   │   └── templates/  requirement templates (one JSON file each)
@@ -69,6 +69,8 @@ Both are public by design; row-level security in the schema is what keeps each u
 **History view.** Under every brief, a timeline shows its story in date order: when the request was **analysed** (with how many decisions were settled, unclear or missing), when you **asked** the client, when they **replied** (with what changed and their exact words), and when you **changed or dismissed** something yourself. BriefReady never sends email, so it cannot know when you asked: use **Record that I asked** to enter the date you sent your questions and tick the decisions they covered. Each record also shows in that decision's own History, can be removed, and changes no label. Your own edits are dated from now on, and only the last change per decision is kept, so the timeline shows when it was last changed. Edits made before this existed have no date and are listed under "No date recorded". Recorded asks need a one-time database change: run `supabase/briefs_asked.sql`. Until then the brief itself still saves, with a message saying what was left out; the part that could not be stored stays on screen and is saved by the next **Save changes** once the file has been run.
 
 **Voice input.** With `GROQ_API_KEY` set (Whisper on Groq, which has a free tier; create the key at console.groq.com), the paste box gets an **Upload a call** button. The recording (mp3, m4a, mp4, wav, flac, ogg, opus or webm, up to `MAX_AUDIO_MB`, default 25) goes to the backend, which has it transcribed and returns the text to the box for you to read and correct; the browser checks on progress every few seconds. From there it is exactly pasted text: the browser redacts it when you press **Brief**, every quote is checked against it, and the saved brief keeps the redacted transcript as its source text. Audio cannot be redacted before it is transcribed, so the recording reaches Groq as it is. The backend holds it in memory only while it is transcribed, never writes it to disk, and hands the transcript over once. A transcription counts as one of the day's analyses. The free tier has request limits; when they are hit the box says "Voice input is busy right now". `TRANSCRIBE_LANGUAGE` (default `en`) sets the spoken language; leave it empty to detect it. The transcript does not say who spoke, and spoken details such as an email address are redacted only where they come out looking like one.
+
+**Scope check.** On a saved brief, the **New request from the client** card compares a later message with what was agreed. The agreed items are the brief's **Confirmed** items (after any replies and your edits). Paste the message and press **Check scope**: the message is redacted in your browser, one model call reads it against those items, and it proposes what the message asks for that they do not cover. Each flag is either **Beyond the agreement** (a new page, feature or service) or **Changes something agreed** (naming the item it alters, such as the deadline), and each carries the client's exact words. As everywhere else, a quote the model cannot show word for word in the message is dropped, so a flag can never be an invention, and the model is never asked what the brief lacks. It only flags: nothing changes in the brief, and you decide whether to quote extra, agree or decline. **Keep this check** records it, dated with the day the client wrote the message, and it appears in the brief's History; **Remove check** deletes it. Kept checks live in the brief's edits, so no database change is needed. A check counts as one of the day's analyses, and with nothing confirmed there is nothing to compare with and no model call. The card is on saved briefs only, so it needs login to be on.
 
 **Examples to test with.** [EXAMPLES.md](EXAMPLES.md) has ready-made client requests (and a client reply) for each feature, with what to expect from each.
 
@@ -194,7 +196,7 @@ Everything below ships in the hackathon build.
 - **Reconcile step.** Paste the client's reply, and the items it answers move from Missing or Unclear to Confirmed, with the same span verification as the first analysis.
 - **Dated provenance record.** Every client answer attaches to its requirement with a timestamp. Nothing is overwritten.
 - **History view.** A timeline for each brief showing when each gap was found, when it was asked about and when it was settled.
-- **Scope creep detection (planned for Round 3, not built yet).** New requests would be compared against the saved brief, and anything outside the agreed scope flagged.
+- **Scope creep detection.** A later message from the client is compared with the saved brief's Confirmed items, and anything outside the agreed scope, or altering it, is flagged with the client's own words. Needs a saved brief.
 
 ---
 
@@ -272,7 +274,7 @@ BriefItem
 
 ProvenanceEvent
   at             timestamp
-  kind           found | asked | answered | changed | out_of_scope (out_of_scope is defined but not used yet)
+  kind           found | asked | answered | changed | out_of_scope (defined but not used yet: scope checks are kept separately, as dated records in the brief's edits)
   source         which paste, reply or transcript the event came from
   evidence       verbatim span supporting the event, if any
 ```
@@ -283,7 +285,7 @@ Events are only ever appended, so the brief keeps a full, dated record of how ea
 
 - **Reconcile:** the client's reply runs through steps 2 and 6 against the saved brief. Only items whose new evidence passes span verification change label, and each change is added as an `answered` event.
 - **Contradiction detection:** after extraction, the request is checked for two statements that cannot both stand, using rules for common cases (a tight deadline next to undecided content, say) and one extra model call for the rest. Both quotes must pass span verification or the conflict is dropped.
-- **Scope creep detection (Round 3):** a new request would be extracted the same way, then compared against the saved brief. Requirements that match no Confirmed item would be flagged as `out_of_scope`.
+- **Scope creep detection:** the new message is read by one model call against the brief's Confirmed items, which proposes requests they do not cover (or that alter them). Every flag's quote must pass span verification against the new message, or it is dropped. Kept checks are dated and shown in the History.
 - **Voice input:** the transcript is treated exactly like pasted text, so the same citation rule applies to what was said on a call.
 
 ### Privacy, security and human oversight
@@ -305,7 +307,7 @@ Events are only ever appended, so the brief keeps a full, dated record of how ea
 | Day 2 · PM | Contradiction detection, vague-term flagging, relative dates, completeness score |
 | Day 3 · AM | Reconcile step, dated record, history view, clarification email, copy and PDF export with layouts |
 | Day 3 · PM | Accessibility basics, product tour, support page, Docker packaging, deploy on AWS |
-| Round 3 | Scope creep detection (voice input has been started) |
+| Round 3 | Scope creep detection and voice input (both built; client answer link next) |
 
 ### Evaluation
 

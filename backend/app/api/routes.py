@@ -10,6 +10,7 @@ from app.pipeline.llm import LLMError
 from app.pipeline.reconcile import reconcile
 from app.pipeline.refine import RefineRejected, refine
 from app.pipeline.run import analyze
+from app.pipeline.scope import check_scope
 from app.ratelimit import limiter
 from app.schemas.brief import (
     AnalyzeRequest,
@@ -18,6 +19,8 @@ from app.schemas.brief import (
     ReconcileResponse,
     RefineRequest,
     RefineResponse,
+    ScopeRequest,
+    ScopeResponse,
     Template,
     TranscriptionJob,
     TranscriptionProgress,
@@ -107,6 +110,29 @@ async def reconcile_reply(body: ReconcileRequest, login: Login | None = Depends(
         "The model could not read this reply",
     )
     return ReconcileResponse(answers=answers)
+
+
+@router.post("/scope", response_model=ScopeResponse)
+async def scope_check(body: ScopeRequest, login: Login | None = Depends(require_login)) -> ScopeResponse:
+    """Compare a later message from the client with the agreed items. Proposes flags; changes nothing."""
+    if len(body.text) > get_settings().max_input_chars:
+        raise HTTPException(status_code=413, detail="The message is too long")
+    templates = await _templates(login)
+    template = templates.get(body.template_id)
+    if template is None:
+        raise HTTPException(status_code=404, detail="Unknown template")
+
+    known = {f.id for f in template.fields}
+    agreed = [a for a in body.agreed if a.field in known]
+    if not agreed:
+        return ScopeResponse(flags=[])  # nothing was agreed, so nothing to compare with and no model call
+
+    _use_one_analysis(login)
+    flags = await _with_model(
+        check_scope(body.text, template, agreed, get_settings().span_match_threshold),
+        "The model could not read this message",
+    )
+    return ScopeResponse(flags=flags)
 
 
 @router.post("/refine", response_model=RefineResponse)

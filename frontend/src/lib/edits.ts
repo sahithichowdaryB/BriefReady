@@ -1,4 +1,4 @@
-import type { AnalyzeResponse, BriefItem, Contradiction, Label, Template, VagueTerm } from '../types/brief'
+import type { AnalyzeResponse, BriefItem, Contradiction, Label, ScopeCheck, Template, VagueTerm } from '../types/brief'
 
 /** What the freelancer changed on one item. A missing key means "left as analysed". */
 export interface ItemEdit {
@@ -10,6 +10,8 @@ export interface ItemEdit {
   dismissed?: boolean
   /** For the brief's "message sent on" setting (see sentOnKey): the day, as YYYY-MM-DD. */
   day?: string
+  /** For a kept scope check (see scopeKey): the later message and what in it went beyond the agreement. */
+  scope?: ScopeCheck
   /** When the user last made this change (ISO). Stamped by the app; absent on edits saved before dates were kept. */
   at?: string
 }
