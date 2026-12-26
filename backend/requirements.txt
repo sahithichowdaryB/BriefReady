@@ -6,4 +6,3 @@ anthropic==2.23.0
 rapidfuzz==4.0.1
 python-dotenv==1.2.4
 httpx==0.29.0
-boto3==1.45.8

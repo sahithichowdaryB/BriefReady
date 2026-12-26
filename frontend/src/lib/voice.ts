@@ -1,6 +1,6 @@
 /** Voice input: a call recording becomes text for the paste box. The server does the transcribing; this only waits for it. */
 
-export const AUDIO_FORMATS = ['mp3', 'm4a', 'mp4', 'wav', 'flac', 'ogg', 'opus', 'webm', 'amr'] as const
+export const AUDIO_FORMATS = ['mp3', 'm4a', 'mp4', 'wav', 'flac', 'ogg', 'opus', 'webm'] as const
 export const MAX_AUDIO_MB = 25
 
 /** The file's format as the server expects it ("mp3"), or null if it is not one we accept. */

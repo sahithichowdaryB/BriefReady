@@ -38,18 +38,12 @@ class Settings(BaseSettings):
     # Longest request accepted, in characters.
     max_input_chars: int = 50_000
 
-    # Voice input. "groq" (Whisper, has a free tier) or "aws" (Amazon Transcribe). Empty picks Groq when
-    # GROQ_API_KEY is set, else AWS when a bucket is named, else voice input is off.
-    transcribe_provider: str = ""
+    # Voice input: Whisper on Groq (it has a free tier). Off unless GROQ_API_KEY is set.
     groq_api_key: str = ""
     groq_model: str = "whisper-large-v3-turbo"
-
-    # Amazon Transcribe. Off unless a bucket is named. The bucket holds a recording
-    # only while its job runs. Credentials come from the usual AWS places (an instance role on AWS).
-    transcribe_bucket: str = ""
-    aws_region: str = ""
-    # "" lets Transcribe detect the language; otherwise a code such as "en-US" or "en-IN".
-    transcribe_language: str = "en-US"
+    # The spoken language as a code such as "en" or "en-US" (only the first two letters are used).
+    # Empty lets Whisper detect it.
+    transcribe_language: str = "en"
     # Largest recording accepted, in megabytes.
     max_audio_mb: int = 25
 
