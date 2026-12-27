@@ -22,30 +22,28 @@ If live analysis is unavailable, an unchanged sample shows a result prepared ear
 
 ## Results
 
-Run on 27 December 2026 against the real models (Claude Haiku 5.5, Sonnet 5.5 as fallback): **22 made-up client requests** whose right answers are known by construction, scored by code with no model judging a model. Full output: [run 4](backend/evaluation/reports/2026-12-27-run4.md).
+Run on 27 December 2026 against the real models (Claude Haiku 5.5, Sonnet 5.5 as fallback): **27 made-up client requests** whose right answers are known by construction, scored by code with no model judging a model. Full output: [run 5](backend/evaluation/reports/2026-12-27-run5.md).
 
 | Measure | Result |
 |---|---|
-| **Invented confirmations** (not settled by the request, yet marked Confirmed) | **0 of 81** |
-| Stated facts found | 44 of 46 (96%) |
-| Quote supports the fact | 44 of 44 |
-| Never-mentioned decisions left Missing | 81 of 81 |
-| Mentioned decisions not left Missing | 8 of 9 |
-| Right template | 15 of 16 |
+| **Invented confirmations** (not settled by the request, yet marked Confirmed) | **0 of 92** |
+| Stated facts found | 47 of 48 (98%) |
+| Quote supports the fact | 47 of 47 |
+| Never-mentioned decisions left Missing | 92 of 92 |
+| Mentioned decisions not left Missing | 9 of 10 |
+| Right template | 21 of 21 |
 | Planted conflicts and risks found | 7 of 8 |
-| False conflict alarms | 0, across 15 requests with nothing contradictory |
-| Time per request | median 6.4 s, slowest 13.8 s |
-| Cost of the whole run | about $0.024 |
+| False conflict alarms | 1, across 15 requests with nothing contradictory |
+| Time per request | median 5.3 s, slowest 14.2 s |
+| Cost of the whole run | about $0.030 |
 
 **Known failures in this run**
 
-- Vague wishes: the project type is mentioned but came back Missing.
-- Undecided online shop: the project type is stated but was not Confirmed.
-- Redesign that keeps its content: who supplies content is stated but was not Confirmed.
-- Two people who disagree: the web application checklist was chosen instead of the marketing website one.
+- Undecided online shop: the project type is stated but was not Confirmed, and one false conflict was reported.
+- Two people who disagree about booking: booking is recorded under other decisions, but "pages and sections" is left Missing although the test expects it to be mentioned.
 - One of the eight planted conflicts or risks was not reported.
 
-**Read these figures with care.** The analysis was adjusted on this same day in response to what the set showed: the conflict rules after [run 1](backend/evaluation/reports/2026-12-27-run1.md) and [run 2](backend/evaluation/reports/2026-12-27-run2.md), and the rule that naming separate pages means a multi-page site after [run 3](backend/evaluation/reports/2026-12-27-run3.md), together with three new requests that test it. So expect worse on unseen requests. Results also vary between runs: conflicts found ranged from 6 to 8 of 8, partly because of those rule changes. Invented confirmations were 0 in all four runs. The requests were written for this test; they are not real client messages.
+**Read these figures with care.** The analysis was adjusted on this same day in response to what the set showed: the conflict rules after [run 1](backend/evaluation/reports/2026-12-27-run1.md) and [run 2](backend/evaluation/reports/2026-12-27-run2.md), and four rules about project type, reused content and website versus web application after [run 3](backend/evaluation/reports/2026-12-27-run3.md) and [run 4](backend/evaluation/reports/2026-12-27-run4.md). Eight requests were added to test those four rules. So expect worse on unseen requests. Results also vary between runs: conflicts found ranged from 6 to 8 of 8, partly because of rule changes. Invented confirmations were 0 in all five runs. The requests were written for this test; they are not real client messages.
 
 ## How it works
 

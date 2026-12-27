@@ -30,6 +30,11 @@ Rules:
   website.
 - A list of sections, features or things to show does not settle it: without the client calling them pages,
   they may all belong on one page. Then "a website" alone leaves the kind of site open.
+- Asking for a website at all mentions the kind of site. If nothing settles it, report that field as
+  "unclear" with the words that ask for the site; do not leave it out.
+- A field asking who supplies content or data is settled when the client says where it comes from, and that
+  includes reusing what they already have ("keep all the existing content", "use the text from our current
+  site"): report it as "confirmed". "Might", "maybe" or "not sure" about reusing it leaves it "unclear".
 - If the request says nothing about a field, leave that field out entirely."""
 
 
