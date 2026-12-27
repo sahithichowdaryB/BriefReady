@@ -80,14 +80,23 @@ export function SourceText({
       ]
       const opens = inConflict.find((s) => s.start === from)
       const opensVague = inVague.find((s) => s.start === from)
+      const pick = () => {
+        if (item) onSelect(item.field)
+        else if (inConflict.length) onSelectConflict(inConflict[0].id)
+        else onSelectVague(inVague[0].id)
+      }
       parts.push(
         <mark
           key={`m${from}`}
           id={opens ? `conflict-${opens.id}-${opens.index}` : opensVague ? `vague-${opensVague.id}-${opensVague.index}` : undefined}
-          onClick={() => {
-            if (item) onSelect(item.field)
-            else if (inConflict.length) onSelectConflict(inConflict[0].id)
-            else onSelectVague(inVague[0].id)
+          data-fields={covering(itemSpans, from, to).map((s) => s.field).join(' ') || undefined}
+          tabIndex={0}
+          role="button"
+          onClick={pick}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return
+            e.preventDefault()
+            pick()
           }}
           className={classes.filter(Boolean).join(' ')}
         >
@@ -112,7 +121,25 @@ export function SourceText({
 
   return (
     <section data-tour="source-text" className="card p-5">
-      <h2 className="eyebrow mb-3">Client's request</h2>
+      <h2 className="eyebrow mb-2">Client's request</h2>
+      <ul aria-label="What the highlighting means" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-700">
+        <li>
+          <span className={`rounded px-1.5 py-0.5 font-medium ${HIGHLIGHT.confirmed}`}>Green: Confirmed</span>
+        </li>
+        <li>
+          <span className={`rounded px-1.5 py-0.5 font-medium ${HIGHLIGHT.unclear}`}>Yellow: Unclear</span>
+        </li>
+        {conflicts.length > 0 && (
+          <li>
+            <span className="underline decoration-rose-500 decoration-wavy decoration-2 underline-offset-4">Wavy line: Conflict or risk</span>
+          </li>
+        )}
+        {vague.length > 0 && (
+          <li>
+            <span className="underline decoration-accent decoration-dotted decoration-2 underline-offset-4">Dotted line: Vague word</span>
+          </li>
+        )}
+      </ul>
       <p className="text-sm leading-7 whitespace-pre-wrap">{parts}</p>
     </section>
   )

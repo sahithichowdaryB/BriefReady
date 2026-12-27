@@ -4,6 +4,8 @@ import { AppShell } from './components/AppShell'
 import { Button } from './widgets'
 import { AuthPage } from './components/AuthPage'
 import { BriefBar } from './components/BriefBar'
+import { BriefLayout } from './components/BriefLayout'
+import { Collapsible } from './components/Collapsible'
 import { BriefView } from './components/BriefView'
 import { ClarificationEmail } from './components/ClarificationEmail'
 import { ConflictsPanel } from './components/ConflictsPanel'
@@ -240,6 +242,12 @@ function Workspace({ session }: { session: Session | null }) {
     />
   )
 
+  // A brief item's words, highlighted and brought into view (on a phone they are above the list).
+  const showQuote = (field: string) => {
+    setSelectedField(field)
+    document.querySelector(`mark[data-fields~="${CSS.escape(field)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+
   const handleEdit = (field: string, edit: ItemEdit | null) =>
     setEdits((current) => {
       const { [field]: _removed, ...rest } = current
@@ -437,23 +445,20 @@ function Workspace({ session }: { session: Session | null }) {
 
         {view && showBrief && (
           <>
-            <div className="mt-6">
-              <ConflictsPanel
-                conflicts={view.contradictions}
-                selectedId={selectedConflict}
-                onSelect={setSelectedConflict}
-                onDismiss={(id) => handleEdit(conflictKey(id), { dismissed: true })}
-                onRestore={(id) => handleEdit(conflictKey(id), null)}
-              />
-            </div>
-            <div className="mt-6 flex flex-col gap-4">
-              {supabase && savedId === null && saveMessage !== null && (
-                <SaveBar saved={savedId !== null} dirty={unsaved} saving={saving !== false} message={saveMessage} onSave={() => void handleSave()} />
-              )}
-              <ExportBar view={view} sourceText={sourceText} layouts={layouts} author={author} />
-            </div>
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              <div className="stagger space-y-6">
+            {view.contradictions.some((c) => !c.dismissed) && (
+              <p className="mt-4 text-sm">
+                <Button variant="link-strong" onClick={() => document.getElementById('conflicts')?.scrollIntoView({ block: 'start' })}>
+                  Check the {view.contradictions.filter((c) => !c.dismissed).length === 1 ? 'problem' : 'problems'} found in this request
+                </Button>
+              </p>
+            )}
+            {supabase && savedId === null && saveMessage !== null && (
+              <div className="mt-4">
+                <SaveBar saved={false} dirty={unsaved} saving={saving !== false} message={saveMessage} onSave={() => void handleSave()} />
+              </div>
+            )}
+            <BriefLayout
+              source={
                 <SourceText
                   text={sourceText}
                   items={view.items}
@@ -466,41 +471,50 @@ function Workspace({ session }: { session: Session | null }) {
                   onSelectConflict={setSelectedConflict}
                   onSelectVague={setSelectedVague}
                 />
-                <QuestionList items={view.items} conflicts={view.contradictions} vague={view.vagueTerms} />
-                <ClarificationEmail key={analysisId} brief={view} />
-                {!savedMode && replyPanel(view)}
-              </div>
-              <div className="stagger space-y-6">
-                {savedMode && replyPanel(view)}
-                {savedMode && scopePanel(view)}
-                <BriefView
-                  brief={view}
-                  edits={edits}
-                  selectedField={selectedField}
-                  onSelect={setSelectedField}
-                  onEdit={handleEdit}
-                />
-                <VagueTermsPanel
-                  terms={view.vagueTerms}
-                  items={view.items}
-                  selectedId={selectedVague}
-                  onSelect={setSelectedVague}
-                  onDismiss={(id) => handleEdit(vagueKey(id), { dismissed: true })}
-                  onRestore={(id) => handleEdit(vagueKey(id), null)}
-                  sentOn={sentOn}
-                  onSentOn={(day) => handleEdit(sentOnKey, { day })}
-                />
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <HistoryPanel
-                timeline={timeline}
-                askable={view.items.filter((i) => i.question).map((i) => ({ field: i.field, label: i.field_label }))}
-                onAsk={(ask) => setAsked((current) => [...current, ask])}
-                onRemoveAsk={(id) => setAsked((current) => current.filter((a) => a.id !== id))}
-              />
-            </div>
+              }
+              draft={<BriefView brief={view} edits={edits} selectedField={selectedField} onSelect={showQuote} onEdit={handleEdit} />}
+              conflicts={
+                <div id="conflicts">
+                  <ConflictsPanel
+                    conflicts={view.contradictions}
+                    selectedId={selectedConflict}
+                    onSelect={setSelectedConflict}
+                    onDismiss={(id) => handleEdit(conflictKey(id), { dismissed: true })}
+                    onRestore={(id) => handleEdit(conflictKey(id), null)}
+                  />
+                </div>
+              }
+              questions={
+                <>
+                  <QuestionList items={view.items} conflicts={view.contradictions} vague={view.vagueTerms} />
+                  <VagueTermsPanel
+                    terms={view.vagueTerms}
+                    items={view.items}
+                    selectedId={selectedVague}
+                    onSelect={setSelectedVague}
+                    onDismiss={(id) => handleEdit(vagueKey(id), { dismissed: true })}
+                    onRestore={(id) => handleEdit(vagueKey(id), null)}
+                    sentOn={sentOn}
+                    onSentOn={(day) => handleEdit(sentOnKey, { day })}
+                  />
+                </>
+              }
+              email={<ClarificationEmail key={analysisId} brief={view} asked={asked} onAsk={(ask) => setAsked((current) => [...current, ask])} />}
+              followUps={
+                <>
+                  <Collapsible key={`reply-${analysisId}`} title="Client's reply" hint="When they answer your questions, paste it here." defaultOpen={replies.length > 0}>
+                    {replyPanel(view)}
+                  </Collapsible>
+                  {savedMode && (
+                    <Collapsible key={`scope-${analysisId}`} title="New request from the client" hint="Check a later message against what was agreed." defaultOpen={scopeChecksOf(edits).length > 0}>
+                      {scopePanel(view)}
+                    </Collapsible>
+                  )}
+                </>
+              }
+              history={<HistoryPanel timeline={timeline} onRemoveAsk={(id) => setAsked((current) => current.filter((a) => a.id !== id))} />}
+              exportBar={<ExportBar view={view} sourceText={sourceText} layouts={layouts} author={author} />}
+            />
           </>
         )}
       </div>

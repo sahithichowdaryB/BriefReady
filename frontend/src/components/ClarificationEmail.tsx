@@ -3,8 +3,19 @@ import { Button } from '../widgets'
 import { buildEmail, type EmailSource } from '../lib/email'
 import { useCopy } from '../lib/useCopy'
 import { refineEmail } from '../lib/api'
+import { dayOf } from '../lib/replies'
+import type { Ask } from '../types/brief'
+import { RecordAsk } from './RecordAsk'
 
-export function ClarificationEmail({ brief }: { brief: EmailSource }) {
+interface Props {
+  brief: EmailSource
+  /** The days already recorded, and how to record another. */
+  asked: Ask[]
+  onAsk: (ask: Ask) => void
+}
+
+export function ClarificationEmail({ brief, asked, onAsk }: Props) {
+  const [recording, setRecording] = useState(false)
   const draft = buildEmail(brief)
   // null until the freelancer types in the box: until then the text follows the brief.
   const [typed, setTyped] = useState<string | null>(null)
@@ -38,21 +49,32 @@ export function ClarificationEmail({ brief }: { brief: EmailSource }) {
       setRefining(false)
     }
   }
+  const askable = brief.items.filter((i) => i.question).map((i) => ({ field: i.field, label: i.field_label }))
+  const lastAsked = asked.reduce((latest, a) => (a.sent_on > latest ? a.sent_on : latest), '')
   const mailto = `mailto:?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(body)}`
 
   return (
     <section data-tour="email" aria-label="Email to the client" className="card p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="eyebrow">Email to the client</h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="primary" size="sm" onClick={copy}>
             {label('Copy email')}
+          </Button>
+          <Button size="sm" onClick={() => setRecording((r) => !r)} disabled={askable.length === 0} aria-expanded={recording}>
+            Record that I asked
           </Button>
           <Button size="sm" href={mailto}>
             Open in mail app
           </Button>
         </div>
       </div>
+      {recording && <RecordAsk askable={askable} onAsk={onAsk} onClose={() => setRecording(false)} />}
+      {lastAsked && !recording && (
+        <p role="status" className="mb-3 rounded-lg bg-neutral-100 px-3 py-2 text-xs">
+          You recorded asking on {dayOf(lastAsked)}.
+        </p>
+      )}
       <p className="mb-2 text-sm">
         <span className="text-neutral-500">Subject: </span>
         {draft.subject}

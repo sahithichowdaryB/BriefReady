@@ -1,4 +1,5 @@
 import type { Session } from '@supabase/supabase-js'
+import { BriefLayout } from './BriefLayout'
 import { useMemo } from 'react'
 import { buildTimeline } from '../lib/history'
 import { BUNDLED_LAYOUT } from '../lib/layouts'
@@ -62,17 +63,13 @@ function DemoBrief({ stage, loading, onBrief }: { stage: Stage; loading: boolean
   return (
     <div className="page-in">
       <BriefBar title="Member database upgrade" progress={view.completeness} status={status} savedAt={null} onNew={noop} dirty={false} saving={false} message={null} onSave={noop} />
-      <div className="mt-6">
-        <ExportBar view={view} sourceText={SAMPLE_REQUEST} layouts={[BUNDLED_LAYOUT]} author={null} />
-      </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
-          <SourceText text={SAMPLE_REQUEST} items={view.items} conflicts={[]} vague={[]} selectedField={null} selectedConflict={null} selectedVague={null} onSelect={noop} onSelectConflict={noop} onSelectVague={noop} />
-          <QuestionList items={view.items} conflicts={[]} vague={[]} />
-          <ClarificationEmail brief={view} />
-        </div>
-        <div className="space-y-6">
-          {/* A fresh panel once the reply is applied, but the same one while it is being read, so its answers stay on screen. */}
+      <BriefLayout
+        source={<SourceText text={SAMPLE_REQUEST} items={view.items} conflicts={[]} vague={[]} selectedField={null} selectedConflict={null} selectedVague={null} onSelect={noop} onSelectConflict={noop} onSelectVague={noop} />}
+        draft={<BriefView brief={view} edits={{}} selectedField={null} onSelect={noop} onEdit={noop} />}
+        questions={<QuestionList items={view.items} conflicts={[]} vague={[]} />}
+        email={<ClarificationEmail brief={view} asked={stage === 'briefed' ? [] : [SAMPLE_ASK]} onAsk={noop} />}
+        followUps={
+          /* A fresh panel once the reply is applied, but the same one while it is being read, so its answers stay on screen. */
           <ReplyPanel
             key={replied ? 'after' : 'before'}
             templateId={view.template_id}
@@ -85,12 +82,10 @@ function DemoBrief({ stage, loading, onBrief }: { stage: Stage; loading: boolean
             initialText={SAMPLE_REPLY_TEXT}
             findAnswers={findSampleAnswers}
           />
-          <BriefView brief={view} edits={{}} selectedField={null} onSelect={noop} onEdit={noop} />
-        </div>
-      </div>
-      <div className="mt-6">
-        <HistoryPanel timeline={timeline} askable={view.items.filter((i) => i.question).map((i) => ({ field: i.field, label: i.field_label }))} onAsk={noop} onRemoveAsk={noop} />
-      </div>
+        }
+        history={<HistoryPanel timeline={timeline} onRemoveAsk={noop} />}
+        exportBar={<ExportBar view={view} sourceText={SAMPLE_REQUEST} layouts={[BUNDLED_LAYOUT]} author={null} />}
+      />
     </div>
   )
 }
