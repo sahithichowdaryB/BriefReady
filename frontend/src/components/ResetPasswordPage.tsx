@@ -16,7 +16,8 @@ function explain(error: { code?: string; message: string }): string {
     case 'not_authenticated':
       return 'This link has expired. Go back to the login page and ask for a new one.'
     default:
-      return error.message
+      console.error('Password change failed:', error.code, error.message)
+      return 'Your password could not be saved. Please try again.'
   }
 }
 

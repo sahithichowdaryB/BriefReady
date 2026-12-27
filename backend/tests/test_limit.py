@@ -111,8 +111,34 @@ def test_refused_requests_do_not_use_up_an_analysis():
     assert post("user-a").status_code == 429
 
 
-def test_no_cap_when_login_is_off(monkeypatch):
-    off = Settings(supabase_url="", supabase_publishable_key="", daily_analysis_limit=1)
+def test_no_session_cap_when_login_is_off(monkeypatch):
+    off = Settings(supabase_url="", supabase_publishable_key="", daily_analysis_limit=1, ip_daily_analysis_limit=0)
     monkeypatch.setattr(auth, "get_settings", lambda: off)
     monkeypatch.setattr(routes, "get_settings", lambda: off)
     assert all(client.post("/api/analyze", json=BODY).status_code == 200 for _ in range(4))
+
+
+def test_new_sessions_from_one_address_share_the_address_limit(monkeypatch):
+    settings = Settings(supabase_url="https://p.supabase.co", supabase_publishable_key="k", ip_daily_analysis_limit=3)
+    monkeypatch.setattr(routes, "get_settings", lambda: settings)
+    assert [post(f"user-{n}").status_code for n in range(4)] == [200, 200, 200, 429]
+    assert "Your network" in post("user-z").json()["detail"]
+
+
+def test_a_forged_forwarded_header_does_not_buy_a_new_address(monkeypatch):
+    settings = Settings(supabase_url="", ip_daily_analysis_limit=2)
+    monkeypatch.setattr(auth, "get_settings", lambda: settings)
+    monkeypatch.setattr(routes, "get_settings", lambda: settings)
+    # nginx appends the real address on the right; whatever the caller wrote stays on the left.
+    statuses = [
+        client.post("/api/analyze", json=BODY, headers={"X-Forwarded-For": f"10.0.0.{n}, 203.0.113.9"}).status_code
+        for n in range(3)
+    ]
+    assert statuses == [200, 200, 429]
+
+
+def test_a_refusal_counts_against_neither_limit():
+    lim = DailyLimiter()
+    assert all(c.allowed for c in lim.claim_all([("user:a", 1), ("ip:x", 2)], at(20)))
+    assert not all(c.allowed for c in lim.claim_all([("user:a", 1), ("ip:x", 2)], at(20)))
+    assert lim.claim("ip:x", 2, at(20)).allowed  # the refused call took nothing from the address

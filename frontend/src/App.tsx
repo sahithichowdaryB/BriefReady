@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AppShell } from './components/AppShell'
-import { AuthPage, type AuthMode } from './components/AuthPage'
+import { AuthPage } from './components/AuthPage'
 import { BriefBar } from './components/BriefBar'
 import { BriefView } from './components/BriefView'
 import { ClarificationEmail } from './components/ClarificationEmail'
@@ -475,7 +475,6 @@ function Workspace({ session }: { session: Session | null }) {
 
 export default function App() {
   const { session, ready, recovering, finishRecovery } = useSession()
-  const [authMode, setAuthMode] = useState<AuthMode>('login')
   const [resetDone, setResetDone] = useState(false)
 
   // Without Supabase configured there is no login: the app just opens.
@@ -494,14 +493,15 @@ export default function App() {
   if (!session) {
     return (
       <>
-        <AuthPage mode={authMode} onModeChange={setAuthMode} />
+        <AuthPage />
         <BusyScreen area="window" />
       </>
     )
   }
 
   // Someone who opened a reset link, or chose "Change password", picks a new password first.
-  if (!resetDone && (recovering || window.location.pathname === '/reset-password')) {
+  // A demo visitor has no password to change.
+  if (!resetDone && !session.user.is_anonymous && (recovering || window.location.pathname === '/reset-password')) {
     return (
       <>
         <ResetPasswordPage
