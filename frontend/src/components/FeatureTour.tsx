@@ -24,7 +24,7 @@ interface Step {
 const STEPS: Step[] = [
   { id: 'welcome', page: 'brief', stage: 'paste', title: 'Welcome to BriefReady', text: "Let me show you around, on a sample request. I'll point at the real buttons as we go. Nothing is saved or sent, and it doesn't use up any of your analyses." },
   { id: 'paste', target: 'paste-box', page: 'brief', stage: 'paste', title: "Paste the client's request", text: "Whatever the client sent goes here: an email, a WhatsApp thread, anything. I've put a sample request in for you." },
-  { id: 'brief', target: 'brief-button', page: 'brief', stage: 'paste', act: { settle: 1500 }, title: 'Press Brief', text: 'This reads the request and labels every requirement.' },
+  { id: 'brief', target: 'brief-button', page: 'brief', stage: 'paste', act: { settle: 1500 }, title: 'Press Analyse', text: 'This reads the request and labels every requirement.' },
   { id: 'bar', target: 'brief-bar', page: 'brief', stage: 'briefed', title: 'Where the brief stands', text: "At a glance: how many decisions are settled, and what to do next. It's saved automatically, so there's no Save button to remember." },
   { id: 'words', target: 'source-text', page: 'brief', stage: 'briefed', title: 'Their own words, highlighted', text: 'Green is settled and amber is unclear. Every highlighted phrase is exactly what the client wrote, never a guess.' },
   { id: 'decisions', target: 'draft-brief', page: 'brief', stage: 'briefed', place: 'left', title: 'Every decision, labelled', text: 'Confirmed, Unclear or Missing, each traced to the words that settle it. Anything the client never mentioned is Missing.' },

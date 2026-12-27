@@ -1,0 +1,24 @@
+{
+  "samples": [
+    {
+      "id": "clear",
+      "label": "A clear request",
+      "text": "Hi,\n\nI run Greenleaf Bakery and we need a website for the shop. It should have a home page, our menu, opening hours and a contact page with a map. The main goal is to get more people ordering celebration cakes, so there should be an enquiry form for cake orders.\n\nWe already have a logo and our colours are dark green and cream. I will write all the text and send the photos by 15 January. We need it live by 1 March, and our budget is £2,500. Please host it for us and use our domain, which we already own. We would like you to do small monthly updates after launch. It is finished when the site is live and the enquiry form reaches our inbox.\n\nThanks,\nPriya"
+    },
+    {
+      "id": "vague",
+      "label": "A vague request",
+      "text": "Hello,\n\nWe have this member database for our club and we want to upgrade it. It should be simple and clean, something modern. We'd like it soon, ideally ASAP, and not too expensive. Members details, payments etc. How do you do it and what's the cost?\n\nRegards,\nSam"
+    },
+    {
+      "id": "conflict",
+      "label": "A request that contradicts itself",
+      "text": "Hi there,\n\nWe are Riverside Yoga Studio and we want a new website with our class timetable and prices. Keep it simple: nobody needs to log in, it is just information. Members will log in to book their classes and see their past bookings.\n\nIt has to be live by 10 January for our new term, but we haven't decided what classes or prices will be on it yet. Our budget is about £3,000.\n\nThank you,\nMaya"
+    }
+  ],
+  "seed": {
+    "id": "seed",
+    "label": "Northside Cycle Repairs",
+    "text": "Hi,\n\nNorthside Cycle Repairs here. We want customers to be able to book a repair slot online instead of phoning us. Right now we keep bookings in a paper diary. There are two mechanics, and we would like each to see their own jobs for the day. We have not settled on a budget yet. It would be good to have it before spring.\n\nCheers,\nTom"
+  }
+}

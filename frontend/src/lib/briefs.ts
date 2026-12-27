@@ -1,5 +1,7 @@
 import type { AnalyzeResponse, Ask, Reply } from '../types/brief'
 import type { Edits } from './edits'
+import { todayDay } from './replies.ts'
+import { preparedResult, SEED } from './samples.ts'
 import { summarise, type BriefStatus, type Progress } from './status.ts'
 import { supabase } from './supabase'
 
@@ -121,7 +123,30 @@ export async function updateBrief(id: string, kept: Kept, had: Had): Promise<{ n
   return { notStored }
 }
 
+let seeding: Promise<void> = Promise.resolve()
+let seededFor: string | null = null
+
+/** Two days ago, as YYYY-MM-DD: when the seeded brief's questions were "sent". */
+const twoDaysAgo = () => new Date(Date.parse(`${todayDay()}T12:00:00Z`) - 2 * 86_400_000).toISOString().slice(0, 10)
+
+/**
+ * Give a new demo workspace one finished brief, once, so Saved briefs is not empty. The mark is kept
+ * on the demo user, so a visitor who deletes it does not get it back. Never fails: the demo works without it.
+ */
+export function seedWorkspace(user: { id: string; is_anonymous?: boolean; user_metadata?: Record<string, unknown> }): void {
+  if (!user.is_anonymous || user.user_metadata?.seeded || seededFor === user.id) return
+  seededFor = user.id
+  seeding = (async () => {
+    const analysis = preparedResult('seed')
+    const open = analysis.items.filter((i) => i.question).map((i) => i.field)
+    const at = new Date().toISOString()
+    await saveBrief(analysis, SEED.text, { edits: {}, replies: [], asked: [{ id: 'seed', at, sent_on: twoDaysAgo(), fields: open }] })
+    await client().auth.updateUser({ data: { seeded: true } })
+  })().catch((e) => console.warn('Could not add the example brief', e))
+}
+
 export async function listBriefs(): Promise<SavedBriefSummary[]> {
+  await seeding // so a quick visitor does not find the list empty
   const { data, error } = await client()
     .from('briefs')
     // Every column: the status of each brief is worked out from what is kept with it, and this also

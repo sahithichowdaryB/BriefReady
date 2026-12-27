@@ -25,7 +25,7 @@ import { SupportPage } from './components/SupportPage'
 import { TemplatesPage } from './components/TemplatesPage'
 import { VagueTermsPanel } from './components/VagueTermsPanel'
 import { analyze } from './lib/api'
-import { loadBrief, saveBrief, titleFor, updateBrief, type NotStored, type SavedBrief } from './lib/briefs'
+import { loadBrief, saveBrief, seedWorkspace, titleFor, updateBrief, type NotStored, type SavedBrief } from './lib/briefs'
 import { applyAsks } from './lib/asks'
 import { useBusy } from './lib/useBusy'
 import { applyDates, sentOnOf } from './lib/dates'
@@ -33,6 +33,7 @@ import { applyEdits, conflictKey, sentOnKey, vagueKey, type Edits, type ItemEdit
 import { buildTimeline } from './lib/history'
 import { fetchLayouts, type Layout } from './lib/layouts'
 import { redact } from './lib/redact'
+import { SAMPLES } from './lib/samples'
 import { applyReplies, openFieldsOf } from './lib/replies'
 import { agreedOf, scopeChecksOf, scopeKey } from './lib/scope'
 import { statusOf } from './lib/status'
@@ -78,6 +79,10 @@ function Workspace({ session }: { session: Session | null }) {
   const page: Page = requestedPage === 'saved' && !session ? 'brief' : requestedPage
   const routeBriefId = session ? addressBriefId : null
 
+  const demo = session?.user.is_anonymous === true
+  // In the first render, not an effect: the Saved briefs page asks for its list before a parent effect would run.
+  useState(() => session && seedWorkspace(session.user))
+
   // A new account is walked through the app once, on a sample. It can be replayed from the profile menu.
   const [tourOpen, setTourOpen] = useState(session?.user.user_metadata?.show_tour === true)
   const closeTour = () => {
@@ -121,7 +126,7 @@ function Workspace({ session }: { session: Session | null }) {
 
   // The address and the brief on screen must agree: /brief/<id> shows that saved brief, / shows a new one.
   const opening = routeBriefId !== null && routeBriefId !== savedId && failedId !== routeBriefId
-  useBusy(loading, 'Analysing your request…', true)
+  useBusy(loading, 'Analysing your request. This usually takes 5 to 20 seconds.', true)
   useBusy(saving, 'Saving your brief…')
   useBusy(opening, 'Opening your saved brief…', true)
   const showBrief = routeBriefId === null ? savedId === null : routeBriefId === savedId
@@ -322,6 +327,7 @@ function Workspace({ session }: { session: Session | null }) {
       setSourceText(text) // evidence offsets index into the redacted text
       setSaved(null)
       setSaveMessage(null)
+      window.scrollTo({ top: 0 }) // the result starts at the top of the page
       navigate('brief', null) // so its address is no longer the saved brief it replaced
       await keepAnalysis(analysis, text)
     } catch (e) {
@@ -347,9 +353,11 @@ function Workspace({ session }: { session: Session | null }) {
         <div className={savedMode ? 'hidden' : ''}>
           <h2 className="page-title mb-8">Brief</h2>
 
-          <HowItWorks />
+          <PasteInput key={newKey} templates={templates} loading={loading} onAnalyse={handleAnalyse} samples={demo ? SAMPLES : undefined} voice />
 
-          <PasteInput key={newKey} templates={templates} loading={loading} onAnalyse={handleAnalyse} voice />
+          <div className="mt-6">
+            <HowItWorks />
+          </div>
         </div>
 
         {savedMode && view && liveStatus && (
