@@ -33,7 +33,7 @@ export function SupportPage({ support }: { support: Support }) {
           </span>
           <p className="mt-4 font-medium">Support details have not been set up yet</p>
           <p className="mt-1 max-w-md text-sm text-neutral-500">
-            Add SUPPORT_EMAIL (and, if you like, SUPPORT_PHONE, SUPPORT_HOURS and SUPPORT_URL) to the .env file, then restart the app.
+            Please check back later.
           </p>
         </div>
       ) : (

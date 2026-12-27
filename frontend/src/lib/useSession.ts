@@ -16,7 +16,13 @@ export function useSession() {
 
   useEffect(() => {
     if (!supabase) return
-    supabase.auth.getSession().then(({ data }) => setState((s) => ({ ...s, session: data.session, ready: true })))
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setState((s) => ({ ...s, session: data.session, ready: true })))
+      .catch((e) => {
+        console.warn('Could not read the session', e)
+        setState((s) => ({ ...s, ready: true })) // show the front page rather than a spinner forever
+      })
     const { data } = supabase.auth.onAuthStateChange((event, session) =>
       setState((s) => ({
         session,

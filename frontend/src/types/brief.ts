@@ -152,6 +152,8 @@ export interface Completeness {
 }
 
 export interface AnalyzeResponse {
+  /** Set when this was not a live analysis: a stand-in for one that failed, or the demo's example brief. */
+  prepared?: 'fallback' | 'example'
   project_type: string
   objective: string
   template_id: string

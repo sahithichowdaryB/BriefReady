@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     llm_model: str = "claude-haiku-5-5"
     llm_fallback_model: str = "claude-sonnet-5-5"
     llm_max_tokens: int = 4096
+    # One model call may take this long (and is retried once); a whole request may take the second figure.
+    llm_timeout_seconds: float = 30.0
+    request_timeout_seconds: float = 75.0
 
     # Span verification: normalised exact match, else rapidfuzz partial_ratio >= this.
     span_match_threshold: float = 90.0

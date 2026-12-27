@@ -20,6 +20,8 @@ export function SavedBriefs({ currentId, onOpen, onDeleted, onNew }: Props) {
   const [error, setError] = useState<string | null>(null)
   useBusy(briefs === null && !error, 'Loading your saved briefs…', true)
 
+  const [attempt, setAttempt] = useState(0)
+
   useEffect(() => {
     let current = true
     listBriefs()
@@ -28,7 +30,7 @@ export function SavedBriefs({ currentId, onOpen, onDeleted, onNew }: Props) {
     return () => {
       current = false
     }
-  }, [])
+  }, [attempt])
 
   const remove = async (b: SavedBriefSummary) => {
     if (!window.confirm(`Delete "${b.title}"? This cannot be undone.`)) return
@@ -47,7 +49,18 @@ export function SavedBriefs({ currentId, onOpen, onDeleted, onNew }: Props) {
 
       {error && (
         <p role="alert" className="mb-6 border-l-2 border-ink bg-white px-3 py-2 text-sm">
-          {error}
+          {error}{' '}
+          {briefs === null && (
+            <Button
+              variant="link-strong"
+              onClick={() => {
+                setError(null)
+                setAttempt((n) => n + 1)
+              }}
+            >
+              Try again
+            </Button>
+          )}
         </p>
       )}
 

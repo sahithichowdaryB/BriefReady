@@ -1,18 +1,40 @@
 import type { AgreedItem, AnalyzeResponse, OpenField, ReplyAnswer, ScopeFlag, Template } from '../types/brief'
 import { supabase } from './supabase'
 
+/** A failed call, with a sentence that can be shown as it is. `status` is 0 when no answer came back. */
+export class ApiError extends Error {
+  status: number
+  constructor(message: string, status: number) {
+    super(message)
+    this.status = status
+  }
+}
+
+const SOMETHING_WRONG = 'Something went wrong. Please try again.'
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
-  })
+  let res: Response
+  try {
+    res = await fetch(`/api${path}`, {
+      signal: AbortSignal.timeout(90_000),
+      ...init,
+      headers: { 'Content-Type': 'application/json', ...init?.headers },
+    })
+  } catch (e) {
+    console.warn('Request failed', path, e)
+    const slow = e instanceof Error && e.name === 'TimeoutError'
+    throw new ApiError(slow ? 'This took too long. Please try again.' : 'BriefReady cannot reach its server just now. Check your connection and try again.', 0)
+  }
   if (!res.ok) {
-    // The server no longer accepts this login: go back to the login page.
+    // The server no longer accepts this login: go back to the front page.
     if (res.status === 401) await supabase?.auth.signOut({ scope: 'local' })
     const body = await res.json().catch(() => null)
-    throw new Error(body?.detail ?? `Request failed (${res.status})`)
+    // Only the server's own sentences are shown; a proxy's error page or a validation list is not.
+    throw new ApiError(typeof body?.detail === 'string' ? body.detail : SOMETHING_WRONG, res.status)
   }
-  return res.json() as Promise<T>
+  return res.json().catch(() => {
+    throw new ApiError(SOMETHING_WRONG, res.status)
+  }) as Promise<T>
 }
 
 /** The signed-in user's token. supabase-js refreshes it first when it is about to expire. */
@@ -73,6 +95,7 @@ export interface TranscriptionProgress {
 export async function startTranscription(file: Blob, format: string): Promise<{ job_id: string }> {
   return request(`/transcribe?format=${encodeURIComponent(format)}`, {
     method: 'POST',
+    signal: AbortSignal.timeout(300_000), // a recording can take a while to upload
     headers: { ...(await loginHeader()), 'Content-Type': 'application/octet-stream' },
     body: file,
   })

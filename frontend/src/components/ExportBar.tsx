@@ -42,7 +42,8 @@ export function ExportBar({ view, sourceText, layouts, author }: Props) {
       printHtml(page, stem)
     } catch (e) {
       if (!(e instanceof TemplateError)) throw e
-      setPdfProblem(`The layout "${layout.name}" cannot be used: ${e.message}`)
+      console.error('Layout cannot be used', layout.name, e.message)
+      setPdfProblem(`The layout "${layout.name}" cannot be used. Choose another one.`)
     }
   }
 

@@ -81,11 +81,8 @@ export async function fetchTemplates(): Promise<TemplateLoad> {
         .sort(order)
       return { templates, editable: true, problem: null }
     }
-    problem = error
-      ? `Could not load your templates (${error.message}), so only the built-in ones are shown, read-only.`
-      : setup.error
-        ? `Could not set up your templates (${setup.error.message}), so only the built-in ones are shown, read-only.`
-        : 'You have no templates yet, so only the built-in ones are shown, read-only.'
+    if (error || setup.error) console.error('Could not load templates', error?.message ?? setup.error?.message)
+    problem = 'Your own templates could not be loaded just now, so the built-in ones are shown and cannot be edited.'
   }
 
   const builtIn = await getTemplates()
@@ -154,13 +151,19 @@ export async function saveTemplate(draft: TemplateDraft): Promise<void> {
         .insert({ ...values, slug: `custom_${randomHex(16)}` })
   // .single() fails when no row matched, so a template that is not yours cannot look saved.
   const { error } = await query.select('id').single()
-  if (error) throw new Error(error.message)
+  if (error) {
+    console.error('Could not save the template', error.message)
+    throw new Error('The template could not be saved just now. Please try again.')
+  }
 }
 
 export async function removeTemplate(rowId: string): Promise<void> {
   // .select() returns the deleted rows, so a refused delete (General) is noticed rather than assumed.
   const { data, error } = await client().from('templates').delete().eq('id', rowId).select('id')
-  if (error) throw new Error(error.message)
+  if (error) {
+    console.error('Could not delete the template', error.message)
+    throw new Error('The template could not be deleted just now. Please try again.')
+  }
   if (!data || data.length === 0) throw new Error('This template cannot be deleted.')
 }
 

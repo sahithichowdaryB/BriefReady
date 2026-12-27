@@ -73,18 +73,38 @@ def _use_one_analysis(login: Login | None, request: Request) -> None:
     )
 
 
+UNAVAILABLE = "Live analysis is not available right now. Please try again later."
+
+
 async def _with_model(call, failure: str):
-    """Run a model-backed step, turning each way it can fail into a plain HTTP answer."""
+    """Run a model-backed step, turning each way it can fail into a plain HTTP answer.
+
+    What went wrong is logged here; the caller is only told what they can do about it.
+    """
     try:
-        return await call
+        return await asyncio.wait_for(call, get_settings().request_timeout_seconds)
+    except (TimeoutError, anthropic.APITimeoutError) as exc:
+        log.warning("The model did not answer in time")
+        raise HTTPException(status_code=504, detail="This took too long. Please try again.") from exc
     except LLMError as exc:
-        raise HTTPException(status_code=502, detail=failure) from exc
-    except anthropic.AuthenticationError as exc:
-        log.error("Claude API credentials are missing or invalid")
-        raise HTTPException(status_code=503, detail="The analysis service is not configured") from exc
+        log.warning("Neither model returned a usable answer")
+        raise HTTPException(status_code=502, detail=f"{failure}. Please try again.") from exc
+    except anthropic.RateLimitError as exc:
+        log.error("Claude API rate limit or quota reached: %s", exc)
+        raise HTTPException(status_code=503, detail="Live analysis is busy right now. Please try again in a few minutes.") from exc
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as exc:
+        log.error("Claude API credentials are invalid or not allowed: %s", exc)
+        raise HTTPException(status_code=503, detail=UNAVAILABLE) from exc
     except anthropic.APIError as exc:
+        # A spent credit balance arrives here too, as a 400.
         log.exception("Claude API call failed")
-        raise HTTPException(status_code=502, detail="The analysis service is unavailable") from exc
+        raise HTTPException(status_code=502, detail=UNAVAILABLE) from exc
+    except (anthropic.AnthropicError, TypeError) as exc:
+        # With no API key at all the SDK raises its own credentials error, or a TypeError, before any request.
+        if isinstance(exc, TypeError) and "authentication" not in str(exc).lower():
+            raise
+        log.error("No Claude API credentials: set ANTHROPIC_API_KEY. %s", exc)
+        raise HTTPException(status_code=503, detail=UNAVAILABLE) from exc
 
 
 async def _templates(login: Login | None) -> dict[str, Template]:
