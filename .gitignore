@@ -20,3 +20,6 @@ venv/
 .vscode/
 .idea/
 *.log
+
+# Local evaluation output (the runs quoted in the README are kept in backend/evaluation/reports/)
+backend/evaluation/results/

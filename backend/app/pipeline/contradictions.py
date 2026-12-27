@@ -71,6 +71,7 @@ def _repeats(text: str, a: Evidence, b: Evidence, known: Contradiction) -> bool:
 # The client saying something is open. A "risk" rests on that, so without it there is none.
 UNDECIDED = re.compile(
     r"\b(not (yet|sure|decided|ready|settled|agreed|confirmed|finalised|finalized)|undecided|unsure|don['’]?t know|do not know|"
+    r"will not|won['’]t|cannot|can['’]t|until|"
     r"(haven|hasn|isn|aren)['’]t|(have|has|is|are) not|still (deciding|working|thinking|waiting|not)|to be (decided|confirmed)|tbc|tbd|might|maybe|depends)\b",
     re.IGNORECASE,
 )
@@ -107,8 +108,10 @@ def rule_conflicts(verified: dict[str, VerifiedField]) -> list[Contradiction]:
     # A date is set, but the client has said the content for it is still open.
     deadline, content = verified.get("deadline"), verified.get("content_supplier")
     if deadline and deadline.evidence and content and content.label == "unclear" and content.evidence:
-        a, b = deadline.evidence[0], content.evidence[0]
-        if not _overlap(a, b):
+        a = deadline.evidence[0]
+        # The words that say it is open. Without any, there is no risk to show.
+        b = next((e for e in content.evidence if UNDECIDED.search(e.quote)), None)
+        if b and not _overlap(a, b):
             found.append(
                 _make(
                     "rule",
