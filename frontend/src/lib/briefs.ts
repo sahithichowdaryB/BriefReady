@@ -2,6 +2,7 @@ import type { AnalyzeResponse, Ask, Reply } from '../types/brief'
 import type { Edits } from './edits'
 import { todayDay } from './replies.ts'
 import { preparedResult, SEED } from './samples.ts'
+import { distinctTitle, distinctTitles } from './titles.ts'
 import { summarise, type BriefStatus, type Progress } from './status.ts'
 import { supabase } from './supabase'
 
@@ -17,6 +18,7 @@ export interface SavedBriefSummary {
 
 export interface SavedBrief {
   id: string
+  title: string
   updated_at: string
   source_text: string
   analysis: AnalyzeResponse
@@ -50,6 +52,7 @@ export type NotStored = 'replies' | 'asked'
 
 export interface SaveResult {
   id: string
+  title: string
   /** Empty when everything was stored. */
   notStored: NotStored[]
 }
@@ -89,21 +92,24 @@ function fail(error: { message: string } | null, message: string): asserts error
 }
 
 export function titleFor(brief: AnalyzeResponse): string {
-  const type = brief.project_type.trim() || 'Untitled brief'
+  const type = (brief.topic || brief.project_type).trim() || 'Untitled brief'
   const title = (type.charAt(0).toUpperCase() + type.slice(1)).slice(0, 180)
-  return brief.prepared === 'fallback' ? `${title} (sample result)` : title
+  return brief.prepared === 'fallback' ? `${title} (sample)` : title
 }
 
 /** Save a new brief. `sourceText` is the REDACTED request: the original never leaves the browser. */
 export async function saveBrief(brief: AnalyzeResponse, sourceText: string, kept: Kept): Promise<SaveResult> {
+  // Two briefs with one name cannot be told apart in the list, so a repeat is numbered.
+  const { data: existing } = await client().from('briefs').select('title')
+  const title = distinctTitle(titleFor(brief), (existing ?? []).map((row) => row.title as string))
   const { data, notStored } = await saveWithFallback<{ id: string }>((omit) =>
     client()
       .from('briefs')
-      .insert({ title: titleFor(brief), source_text: sourceText, analysis: brief, edits: kept.edits, ...optional(kept, { replies: false, asked: false }, omit) })
+      .insert({ title, source_text: sourceText, analysis: brief, edits: kept.edits, ...optional(kept, { replies: false, asked: false }, omit) })
       .select('id')
       .single(),
   )
-  return { id: data.id, notStored }
+  return { id: data.id, title, notStored }
 }
 
 export async function updateBrief(id: string, kept: Kept, had: Had): Promise<{ notStored: NotStored[] }> {
@@ -150,8 +156,9 @@ export async function listBriefs(): Promise<SavedBriefSummary[]> {
     .select('*')
     .order('updated_at', { ascending: false })
   fail(error, 'Your saved briefs could not be loaded just now. Please try again.')
-  return data.map((row): SavedBriefSummary => {
-    const base = { id: row.id, title: row.title, created_at: row.created_at, updated_at: row.updated_at }
+  const titles = distinctTitles(data.map((row) => ({ title: row.title as string, created_at: row.created_at as string })))
+  return data.map((row, n): SavedBriefSummary => {
+    const base = { id: row.id, title: titles[n], created_at: row.created_at, updated_at: row.updated_at }
     const analysis = row.analysis as AnalyzeResponse | null
     if (!analysis || !Array.isArray(analysis.items)) return { ...base, progress: null, status: null }
     const { progress, status } = summarise(
@@ -176,7 +183,7 @@ export async function loadBrief(id: string): Promise<SavedBrief> {
   if (!analysis || !Array.isArray(analysis.items)) throw new Error('This saved brief is in an unknown format.')
   const replies = Array.isArray(data.replies) ? (data.replies as Reply[]) : []
   const asked = Array.isArray(data.asked) ? (data.asked as Ask[]) : []
-  return { id: data.id, updated_at: data.updated_at, source_text: data.source_text, analysis, edits: (data.edits ?? {}) as Edits, replies, asked }
+  return { id: data.id, title: data.title, updated_at: data.updated_at, source_text: data.source_text, analysis, edits: (data.edits ?? {}) as Edits, replies, asked }
 }
 
 export async function deleteBrief(id: string): Promise<void> {

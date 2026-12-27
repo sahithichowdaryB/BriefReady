@@ -45,7 +45,7 @@ export function SavedBriefs({ currentId, onOpen, onDeleted, onNew }: Props) {
 
   return (
     <div className="page-in">
-      <h2 className="page-title mb-8">Saved briefs</h2>
+      <h1 className="page-title mb-8">Saved briefs</h1>
 
       {error && (
         <p role="alert" className="mb-6 border-l-2 border-ink bg-white px-3 py-2 text-sm">
@@ -96,7 +96,7 @@ export function SavedBriefs({ currentId, onOpen, onDeleted, onNew }: Props) {
                     {b.title}
                     {b.id === currentId && (
                       <span className="ml-2 rounded-md bg-gradient-to-r from-accent to-accent-deep px-1.5 py-0.5 align-middle text-[10px] font-semibold tracking-wider text-white uppercase">
-                        Open
+                        Current
                       </span>
                     )}
                   </p>

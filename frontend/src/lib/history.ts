@@ -1,6 +1,7 @@
 import type { AnalyzeResponse, Ask, Reply } from '../types/brief'
 import type { Edits } from './edits.ts'
 import { conflictKey, vagueKey } from './edits.ts'
+import { countProblems, kindOf } from './problems.ts'
 import { flagLine, scopeKey } from './scope.ts'
 import { dayToIso, receivedOn } from './replies.ts'
 
@@ -50,7 +51,7 @@ export function buildTimeline({ analysis, current, replies, asks, edits }: Histo
   const foundAt = analysis.items.flatMap((i) => i.history.filter((e) => e.kind === 'found').map((e) => e.at)).sort()[0] ?? null
   const count = (label: string) => analysis.items.filter((i) => i.label === label).length
   const lines = [`${analysis.items.length} decisions checked: ${count('confirmed')} settled, ${count('unclear')} unclear, ${count('missing')} missing.`]
-  if ((analysis.contradictions ?? []).length) lines.push(`${analysis.contradictions!.length} conflict${analysis.contradictions!.length === 1 ? '' : 's'} found in the request.`)
+  if ((analysis.contradictions ?? []).length) lines.push(`${countProblems(analysis.contradictions!)} found in the request.`)
   if ((analysis.vague_terms ?? []).length) lines.push(`${analysis.vague_terms!.length} vague word${analysis.vague_terms!.length === 1 ? '' : 's'} flagged.`)
   events.push({ id: 'analysed', at: foundAt, kind: 'analysed', title: 'Request analysed', lines, quotes: [] })
 
@@ -86,7 +87,7 @@ export function buildTimeline({ analysis, current, replies, asks, edits }: Histo
     if (key.startsWith(conflictKey(''))) {
       if (!edit.dismissed) continue
       const conflict = (analysis.contradictions ?? []).find((c) => conflictKey(c.id) === key)
-      events.push({ id: key, at: edit.at ?? null, kind: 'dismissed', title: 'You marked a conflict as not a conflict', lines: conflict ? [conflict.summary] : [], quotes: [] })
+      events.push({ id: key, at: edit.at ?? null, kind: 'dismissed', title: `You dismissed a ${conflict ? kindOf(conflict) : 'conflict'}`, lines: conflict ? [conflict.summary] : [], quotes: [] })
     } else if (key.startsWith(scopeKey(''))) {
       const check = edit.scope
       if (!check) continue

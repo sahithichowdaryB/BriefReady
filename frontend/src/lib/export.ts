@@ -1,3 +1,4 @@
+import { kindOf } from './problems.ts'
 import type { Label, Priority } from '../types/brief'
 import type { ViewBrief, ViewItem } from './edits'
 import { dayOf } from './replies.ts'
@@ -26,6 +27,7 @@ export interface ExportItem {
 
 /** Two statements of the client's that cannot both stand. */
 export interface ExportConflict {
+  kind: 'Conflict' | 'Risk'
   summary: string
   /** The two statements, in the order they appear. */
   quotes: string[]
@@ -111,6 +113,7 @@ export function buildExport(
     conflicts: (brief.contradictions ?? [])
       .filter((c) => !c.dismissed)
       .map((c) => ({
+        kind: kindOf(c) === 'risk' ? ('Risk' as const) : ('Conflict' as const),
         summary: collapse(c.summary),
         quotes: c.evidence.map((ev) => collapse(ev.quote)),
         question: c.question ? collapse(c.question) : null,

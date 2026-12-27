@@ -24,7 +24,7 @@ export function SupportPage({ support }: { support: Support }) {
 
   return (
     <div className="page-in">
-      <h2 className="page-title mb-8">Support</h2>
+      <h1 className="page-title mb-8">Support</h1>
 
       {!hasSupport(support) ? (
         <div className="card flex flex-col items-center px-6 py-14 text-center">

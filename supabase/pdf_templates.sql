@@ -109,11 +109,11 @@ values ('default', null, 'Standard brief', $html$<style>
 
   {{#hasContradictions}}
   <section>
-    <h2>Conflicts to resolve</h2>
+    <h2>Conflicts and risks to resolve</h2>
     <ol class="open">
       {{#contradictions}}
       <li>
-        <p><strong>{{summary}}</strong></p>
+        <p><strong>{{kindLabel}}: {{summary}}</strong></p>
         <p class="quote">Client wrote: “{{quoteA}}”</p>
         <p class="quote">Client wrote: “{{quoteB}}”</p>
         {{#question}}<p class="note">Ask: {{question}}</p>{{/question}}

@@ -124,7 +124,7 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
       ) : (
         <form onSubmit={find} className="mt-3">
           <p className="text-sm text-neutral-600">
-            When the client answers your questions, paste their reply. BriefReady finds which open decisions it settles
+            When the client answers your questions, paste their reply. BriefReady finds which unsettled decisions it answers
             and shows you their exact words. Nothing changes until you apply it.
           </p>
           <label className="mt-3 block">
@@ -157,7 +157,7 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
         <div className="mt-5 rounded-xl border border-neutral-300 p-4" aria-label="Answers found">
           {pending.answers.length === 0 ? (
             <>
-              <p className="text-sm font-medium">This reply does not answer any open decision.</p>
+              <p className="text-sm font-medium">This reply does not answer any unsettled decision.</p>
               <p className="mt-1 text-sm text-neutral-500">Nothing was changed. If you expected answers, check you pasted the whole reply.</p>
               <Button size="sm" className="mt-3" onClick={() => setPending(null)}>
                 Close

@@ -23,6 +23,7 @@ export interface PdfItem {
 
 /** A conflict, as a PDF layout sees it. */
 export interface PdfConflict {
+  kindLabel: string
   summary: string
   quoteA: string
   quoteB: string
@@ -100,6 +101,7 @@ export function buildPdfData(doc: BriefExport, author: string | null): PdfData {
     disclaimer: DISCLAIMER,
     sourceText: doc.sourceText ?? '',
     contradictions: doc.conflicts.map((c) => ({
+      kindLabel: c.kind,
       summary: c.summary,
       quoteA: c.quotes[0] ?? '',
       quoteB: c.quotes[1] ?? '',
@@ -163,6 +165,7 @@ export const PLACEHOLDER_DOCS: { name: string; what: string; group: 'brief' | 'l
   { name: 'kind', what: 'Inside a vague word: what it is about, for example "The look"', group: 'item' },
   { name: 'where', what: "Inside a vague word: the client's words where it appears", group: 'item' },
   { name: 'coveredBy', what: 'Inside a vague word: the decision whose question already asks about it', group: 'item' },
+  { name: 'kindLabel', what: 'Inside a conflict: "Conflict" or "Risk"', group: 'item' },
   { name: 'quoteA', what: 'Inside a conflict: the first statement, as the client wrote it', group: 'item' },
   { name: 'quoteB', what: 'Inside a conflict: the statement it conflicts with', group: 'item' },
   { name: 'addedByYou', what: 'True if you confirmed it with no quote from the client', group: 'item' },

@@ -25,17 +25,18 @@ export function buildEmail(brief: EmailSource): EmailDraft | null {
   const critical = [...conflicts, ...open.filter((i) => i.priority === 'critical').map((i) => i.question as string)]
   // Vague wording comes after the real gaps: it sharpens the brief rather than holding up the quote.
   const rest = [...open.filter((i) => i.priority !== 'critical').map((i) => i.question as string), ...vague]
-  const topic = brief.project_type.trim().replace(/[.\s]+$/, '')
+  // The short name; briefs saved before there was one use the project type.
+  const topic = (brief.topic || brief.project_type).trim().replace(/[.\s]+$/, '')
 
   const lines = [
     brief.client_name ? `Hi ${brief.client_name},` : 'Hi,',
     '',
-    `Thanks for your message about your ${topic}.`,
+    `Thanks for getting in touch about your ${topic}.`,
     '',
   ]
 
   if (critical.length) {
-    lines.push('Before I can put a quote together, could you help me with a few things?', '', numbered(critical, 1))
+    lines.push('Before I put a quote together, could you help me with a few things?', '', numbered(critical, 1))
   }
   if (rest.length) {
     if (critical.length) lines.push('')

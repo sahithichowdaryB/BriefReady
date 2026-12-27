@@ -49,6 +49,15 @@ export function ConflictBadge() {
   )
 }
 
+/** Marks a question about something a date or plan depends on. */
+export function RiskBadge() {
+  return (
+    <span className="inline-block w-[5.5rem] shrink-0 rounded-md border border-amber-600 bg-amber-50 px-1.5 py-0.5 text-center text-[10px] font-semibold tracking-wider text-amber-900 uppercase">
+      Risk
+    </span>
+  )
+}
+
 /** Marks a question that comes from a vague word. Dashed: it matters less than a gap or a conflict. */
 export function VagueBadge() {
   return (

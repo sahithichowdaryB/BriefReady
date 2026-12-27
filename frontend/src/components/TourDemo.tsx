@@ -54,7 +54,7 @@ function DemoBrief({ stage, loading, onBrief }: { stage: Stage; loading: boolean
   if (stage === 'paste') {
     return (
       <div className="page-in">
-        <h2 className="page-title mb-8">Brief</h2>
+        <h1 className="page-title mb-8">Brief</h1>
         <PasteInput templates={[]} loading={loading} onAnalyse={onBrief} initialText={SAMPLE_REQUEST} />
       </div>
     )
@@ -93,15 +93,15 @@ function DemoBrief({ stage, loading, onBrief }: { stage: Stage; loading: boolean
 function DemoSaved() {
   return (
     <div className="page-in">
-      <h2 className="page-title mb-8">Saved briefs</h2>
+      <h1 className="page-title mb-8">Saved briefs</h1>
       <div data-tour="saved-summary">
         <StatusSummary counts={{ total: 4, new: 1, waiting: 1, replied: 1, settled: 1 }} />
       </div>
       <ul className="card divide-y divide-neutral-100 overflow-hidden">
         {[
-          ['Riverside Rowing Club', 'replied', 'Reply received', 'Client replied today. 7 still open.', '4 of 11 settled'],
-          ['Wildflower Candles', 'waiting', 'Waiting for reply', 'You asked 3 days ago. 9 still open.', '2 of 11 settled'],
-          ['Bell & Sons Plumbing', 'new', 'Not asked yet', '10 still open.', '1 of 11 settled'],
+          ['Riverside Rowing Club', 'replied', 'Reply received', 'Client replied today. 7 unsettled.', '4 of 11 settled'],
+          ['Wildflower Candles', 'waiting', 'Waiting for reply', 'You asked 3 days ago. 9 unsettled.', '2 of 11 settled'],
+          ['Bell & Sons Plumbing', 'new', 'Not asked yet', '10 unsettled.', '1 of 11 settled'],
           ['Pop-up bakery', 'settled', 'All settled', 'All 11 decisions are settled.', '11 of 11 settled'],
         ].map(([title, kind, label, detail, progress]) => (
           <li key={title} className="px-5 py-4">

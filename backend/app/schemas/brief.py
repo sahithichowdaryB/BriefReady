@@ -48,7 +48,11 @@ class Contradiction(BaseModel):
 
     id: str = Field(description="Stable for one analysis; used to dismiss it")
     source: Literal["rule", "model"]
-    summary: str = Field(description="One neutral sentence saying what conflicts")
+    kind: Literal["conflict", "risk"] = Field(
+        default="conflict",
+        description="conflict: two statements contradict. risk: one depends on something still undecided",
+    )
+    summary: str = Field(description="One neutral sentence saying what conflicts, or what is at risk")
     evidence: list[Evidence] = Field(description="The two statements, in the order they appear")
     fields: list[str] = Field(default=[], description="Template fields the statements are about, if any")
     question: str | None = Field(default=None, description="A question to send the client to settle it")
@@ -84,6 +88,9 @@ class AnalyzeRequest(BaseModel):
 
 class AnalyzeResponse(BaseModel):
     project_type: str
+    topic: str = Field(
+        default="", description="A name for the project of five words at most, as it reads after \"your\" in a sentence"
+    )
     objective: str
     template_id: str
     template_name: str

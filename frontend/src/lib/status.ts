@@ -34,7 +34,7 @@ export function statusOf({ settled, total }: Progress, asked: Ask[], replies: Re
   if (total > 0 && settled >= total) {
     return { kind: 'settled', label: 'All settled', detail: `All ${total} decisions are settled.` }
   }
-  const open = `${total - settled} still open`
+  const open = `${total - settled} unsettled`
   const lastAsk = latest(asked.map((a) => a.sent_on))
   const lastReply = latest(replies.map(receivedOn))
 

@@ -36,6 +36,7 @@ import { applyDates, sentOnOf } from './lib/dates'
 import { applyEdits, conflictKey, sentOnKey, vagueKey, type Edits, type ItemEdit, type ViewBrief } from './lib/edits'
 import { buildTimeline } from './lib/history'
 import { fetchLayouts, type Layout } from './lib/layouts'
+import { countProblems } from './lib/problems'
 import { redact } from './lib/redact'
 import { preparedResult, sampleFor, SAMPLES } from './lib/samples'
 import { applyReplies, openFieldsOf } from './lib/replies'
@@ -52,6 +53,7 @@ import type { AnalyzeResponse, Ask, Reply, ScopeCheck } from './types/brief'
 interface SavedState {
   id: string
   userId: string
+  title: string
   edits: string
   replies: string
   asked: string
@@ -162,6 +164,7 @@ function Workspace({ session }: { session: Session | null }) {
     setSaved({
       id: loaded.id,
       userId: owner,
+      title: loaded.title,
       edits: JSON.stringify(loaded.edits),
       replies: JSON.stringify(loaded.replies),
       asked: JSON.stringify(loaded.asked),
@@ -281,13 +284,15 @@ function Workspace({ session }: { session: Session | null }) {
     setSaveMessage(null)
     try {
       let id = savedId
+      let title = saved?.title ?? ''
       let notStored: NotStored[]
       const kept = { edits, replies, asked }
       if (id) ({ notStored } = await updateBrief(id, kept, { replies: (saved?.replies ?? '[]') !== '[]', asked: (saved?.asked ?? '[]') !== '[]' }))
-      else ({ id, notStored } = await saveBrief(brief, sourceText, kept))
+      else ({ id, title, notStored } = await saveBrief(brief, sourceText, kept))
       const stored: SavedState = {
         id,
         userId,
+        title,
         // What the database could not keep stays marked as unsaved, so "Save changes" is still there for it.
         edits: JSON.stringify(edits),
         replies: notStored.includes('replies') ? (saved?.replies ?? '[]') : JSON.stringify(replies),
@@ -335,8 +340,8 @@ function Workspace({ session }: { session: Session | null }) {
   const keepAnalysis = async (analysis: AnalyzeResponse, text: string) => {
     if (!supabase || !userId) return
     try {
-      const { id } = await saveBrief(analysis, text, { edits: {}, replies: [], asked: [] })
-      setSaved({ id, userId, edits: '{}', replies: '[]', asked: '[]', at: new Date().toISOString() })
+      const { id, title } = await saveBrief(analysis, text, { edits: {}, replies: [], asked: [] })
+      setSaved({ id, userId, title, edits: '{}', replies: '[]', asked: '[]', at: new Date().toISOString() })
       navigate('brief', id, true) // the address now names this brief, so a refresh keeps it
     } catch (e) {
       setSaveMessage(`The request was analysed. ${e instanceof Error ? e.message : 'It could not be saved.'} Press Save brief to try again.`)
@@ -397,7 +402,7 @@ function Workspace({ session }: { session: Session | null }) {
       <div className={page === 'brief' ? 'page-in' : 'hidden'}>
         {/* Hidden, not removed, when a saved brief is open, so a half-pasted request is not lost. */}
         <div className={savedMode ? 'hidden' : ''}>
-          <h2 className="page-title mb-8">Brief</h2>
+          <h1 className="page-title mb-8">Brief</h1>
 
           <PasteInput key={newKey} templates={templates} loading={loading} onAnalyse={handleAnalyse} samples={demo ? SAMPLES : undefined} voice />
 
@@ -408,7 +413,7 @@ function Workspace({ session }: { session: Session | null }) {
 
         {savedMode && view && liveStatus && (
           <BriefBar
-            title={titleFor(view)}
+            title={saved?.title ?? titleFor(view)}
             progress={view.completeness}
             status={liveStatus}
             savedAt={saved?.at ?? null}
@@ -448,7 +453,7 @@ function Workspace({ session }: { session: Session | null }) {
             {view.contradictions.some((c) => !c.dismissed) && (
               <p className="mt-4 text-sm">
                 <Button variant="link-strong" onClick={() => document.getElementById('conflicts')?.scrollIntoView({ block: 'start' })}>
-                  Check the {view.contradictions.filter((c) => !c.dismissed).length === 1 ? 'problem' : 'problems'} found in this request
+                  See the {countProblems(view.contradictions.filter((c) => !c.dismissed))} in this request
                 </Button>
               </p>
             )}
