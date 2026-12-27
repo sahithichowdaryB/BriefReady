@@ -350,4 +350,39 @@ Siobhan""",
         missing=["budget", "deadline", "maintenance"],
         clean=True,
     ),
+    Case(
+        id="pages-listed",
+        title="Separate pages named, but never the words 'multi-page'",
+        text="""Hello, we are a dental practice and we need a website. Please give us a home page, a page about our team, a treatments page and a contact page.
+
+Thanks,
+Omar""",
+        template="marketing_website",
+        settled={"project_type": ["treatments page", "contact page", "home page"], "core_features": ["treatments"]},
+        missing=["budget", "deadline", "hosting"],
+        clean=True,
+    ),
+    Case(
+        id="content-listed-not-pages",
+        title="Things to show, with no word on whether they are separate pages",
+        text="""Hello, we are a dance school and we need a website showing our class timetable, our prices, some photos and how to find us.
+
+Thanks,
+Lena""",
+        template="marketing_website",
+        open=["project_type"],
+        missing=["budget", "deadline", "hosting"],
+        clean=True,
+    ),
+    Case(
+        id="one-page-with-sections",
+        title="One page holding several sections",
+        text="""Hi, I'm a photographer and I want a single landing page with an about section, a gallery section and a contact section.
+
+Rosa""",
+        template="marketing_website",
+        settled={"project_type": ["single landing page"]},
+        missing=["budget", "deadline", "hosting"],
+        clean=True,
+    ),
 ]

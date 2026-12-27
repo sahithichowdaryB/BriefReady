@@ -23,6 +23,13 @@ Rules:
 - One passage can settle more than one field. If some of the same words also answer a second field, report a
   separate requirement for that field too. Each field's quote must still cover all of that field's own words,
   even where the two quotes overlap.
+- When a field asks what kind of site is wanted (single page, several pages or a redesign), naming separate
+  pages settles it: if the client calls at least two different things "pages" (for example "a home page and a
+  contact page"), or asks for "pages" and lists them, it is a multi-page site. Report it as "confirmed", say
+  "Multi-page site" in the summary, and quote the words that name the pages, not just the words asking for a
+  website.
+- A list of sections, features or things to show does not settle it: without the client calling them pages,
+  they may all belong on one page. Then "a website" alone leaves the kind of site open.
 - If the request says nothing about a field, leave that field out entirely."""
 
 
