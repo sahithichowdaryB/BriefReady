@@ -6,7 +6,7 @@ import { ProfileMenu } from './ProfileMenu'
 import { Sidebar, type Page } from './Sidebar'
 
 const TITLES: Record<Page, string> = {
-  brief: 'Brief',
+  brief: 'New brief',
   saved: 'Saved briefs',
   templates: 'Templates',
   support: 'Support',

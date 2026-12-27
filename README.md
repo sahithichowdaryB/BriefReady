@@ -11,7 +11,7 @@
 No account and nothing to type.
 
 1. Press **Try the demo**. You get a private workspace of your own.
-2. Pick **A request that contradicts itself** (a sample is already filled in; there are also a clear one and a vague one).
+2. A sample that contradicts itself is already filled in (there are also a clear one and a vague one).
 3. Press **Analyse**. A live analysis usually takes 5 to 15 seconds.
 4. Click an item in the draft brief: its source words light up in the request. Green is Confirmed, yellow is Unclear.
 5. Scroll to the conflict ("no one logs in" against "members log in") and the risk (a fixed date with undecided content).

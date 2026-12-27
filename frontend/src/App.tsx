@@ -126,6 +126,8 @@ function Workspace({ session }: { session: Session | null }) {
 
   // A brief saved by one account never counts as saved for another (or for nobody).
   const savedId = saved && saved.userId === userId ? saved.id : null
+  // A brief just made here still belongs to New brief in the menu, until it is opened from Saved briefs.
+  const [freshId, setFreshId] = useState<string | null>(null)
   const unsaved =
     savedId !== null &&
     (JSON.stringify(edits) !== saved?.edits ||
@@ -301,6 +303,7 @@ function Workspace({ session }: { session: Session | null }) {
       }
       // Another brief may have been opened while this one was saving: leave that one alone.
       setSaved((now) => (now === null || now.id === stored.id ? stored : now))
+      if (!savedId) setFreshId(id)
       if (!savedId) navigate('brief', id, true) // the address now names this brief, so a refresh keeps it
       if (notStored.length > 0) {
         setStuck(changes)
@@ -333,7 +336,10 @@ function Workspace({ session }: { session: Session | null }) {
   }, [unsaved])
 
   // The address does the opening (see the effect above), so the list only has to go there.
-  const handleOpen = (id: string) => navigate('brief', id)
+  const handleOpen = (id: string) => {
+    setFreshId(null)
+    navigate('brief', id)
+  }
 
   // Every analysis is kept as soon as it is made: there is no Save button to remember. If keeping it fails
   // (no connection, say), the analysis is still shown, with the reason and a Save brief button to try again.
@@ -342,6 +348,7 @@ function Workspace({ session }: { session: Session | null }) {
     try {
       const { id, title } = await saveBrief(analysis, text, { edits: {}, replies: [], asked: [] })
       setSaved({ id, userId, title, edits: '{}', replies: '[]', asked: '[]', at: new Date().toISOString() })
+      setFreshId(id)
       navigate('brief', id, true) // the address now names this brief, so a refresh keeps it
     } catch (e) {
       setSaveMessage(`The request was analysed. ${e instanceof Error ? e.message : 'It could not be saved.'} Press Save brief to try again.`)
@@ -390,11 +397,11 @@ function Workspace({ session }: { session: Session | null }) {
 
   return (
     <AppShell
-      // A saved brief belongs to Saved briefs, so that is what the menu shows while one is open.
-      page={page === 'brief' && routeBriefId !== null ? 'saved' : page}
+      // A brief opened from the list belongs to Saved briefs, so that is what the menu shows while it is open.
+      page={page === 'brief' && routeBriefId !== null && routeBriefId !== freshId ? 'saved' : page}
       session={session}
       onTour={() => setTourOpen(true)}
-      // The Brief page is only for new requests: with a saved brief open, it closes that brief (asking first
+      // The New brief page is only for new requests: with a saved brief open, it closes that brief (asking first
       // if it has unsaved changes) and gives you an empty box. A new analysis you have not saved yet stays put.
       onNavigate={(next) => (next === 'brief' && savedId !== null ? startNew() : navigate(next, null))}
     >
@@ -402,7 +409,7 @@ function Workspace({ session }: { session: Session | null }) {
       <div className={page === 'brief' ? 'page-in' : 'hidden'}>
         {/* Hidden, not removed, when a saved brief is open, so a half-pasted request is not lost. */}
         <div className={savedMode ? 'hidden' : ''}>
-          <h1 className="page-title mb-8">Brief</h1>
+          <h1 className="page-title mb-8">New brief</h1>
 
           <PasteInput key={newKey} templates={templates} loading={loading} onAnalyse={handleAnalyse} samples={demo ? SAMPLES : undefined} voice />
 
@@ -426,7 +433,8 @@ function Workspace({ session }: { session: Session | null }) {
         )}
 
         {view && showBrief && brief?.prepared && (
-          <div role="note" className="mt-4 rounded-xl border-2 border-amber-500 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          /* Amber only when it stands in for a live analysis; the example brief is not a warning. */
+          <div role="note" className={`mt-4 rounded-xl px-4 py-3 text-sm ${brief.prepared === 'fallback' ? 'border-2 border-amber-500 bg-amber-50 text-amber-950' : 'border border-neutral-300 bg-white text-neutral-700'}`}>
             {brief.prepared === 'fallback' ? (
               <>
                 <strong>Prepared sample result, not a live analysis.</strong> {fallbackReason} What you see was made earlier from the same sample request.{' '}
@@ -450,13 +458,18 @@ function Workspace({ session }: { session: Session | null }) {
 
         {view && showBrief && (
           <>
-            {view.contradictions.some((c) => !c.dismissed) && (
-              <p className="mt-4 text-sm">
+            <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm empty:hidden">
+              {view.contradictions.some((c) => !c.dismissed) && (
                 <Button variant="link-strong" onClick={() => document.getElementById('conflicts')?.scrollIntoView({ block: 'start' })}>
                   See the {countProblems(view.contradictions.filter((c) => !c.dismissed))} in this request
                 </Button>
-              </p>
-            )}
+              )}
+              {view.items.some((i) => i.label !== 'confirmed') && (
+                <Button variant="link-strong" onClick={() => document.getElementById('email')?.scrollIntoView({ block: 'start' })}>
+                  Jump to the email to the client
+                </Button>
+              )}
+            </p>
             {supabase && savedId === null && saveMessage !== null && (
               <div className="mt-4">
                 <SaveBar saved={false} dirty={unsaved} saving={saving !== false} message={saveMessage} onSave={() => void handleSave()} />
@@ -479,7 +492,7 @@ function Workspace({ session }: { session: Session | null }) {
               }
               draft={<BriefView brief={view} edits={edits} selectedField={selectedField} onSelect={showQuote} onEdit={handleEdit} />}
               conflicts={
-                <div id="conflicts">
+                <div id="conflicts" className="scroll-mt-20">
                   <ConflictsPanel
                     conflicts={view.contradictions}
                     selectedId={selectedConflict}
@@ -504,7 +517,11 @@ function Workspace({ session }: { session: Session | null }) {
                   />
                 </>
               }
-              email={<ClarificationEmail key={analysisId} brief={view} asked={asked} onAsk={(ask) => setAsked((current) => [...current, ask])} />}
+              email={
+                <div id="email" className="scroll-mt-20">
+                  <ClarificationEmail key={analysisId} brief={view} asked={asked} onAsk={(ask) => setAsked((current) => [...current, ask])} />
+                </div>
+              }
               followUps={
                 <>
                   <Collapsible key={`reply-${analysisId}`} title="Client's reply" hint="When they answer your questions, paste it here." defaultOpen={replies.length > 0}>
@@ -526,7 +543,6 @@ function Workspace({ session }: { session: Session | null }) {
 
       {page === 'saved' && session && (
         <SavedBriefs
-          currentId={savedId}
           onOpen={handleOpen}
           onDeleted={(id) => {
             if (id === savedId) {

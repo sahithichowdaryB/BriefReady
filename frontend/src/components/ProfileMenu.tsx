@@ -48,7 +48,7 @@ export function ProfileMenu({ session, onTour }: Props) {
   const demo = user.is_anonymous === true
   const name = demo ? 'Demo visitor' : displayName(user)
   const address = demo ? 'Private demo workspace' : user.email
-  const since = new Date(user.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+  const since = new Date(user.created_at).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
 
   const leave = () => {
     // Signing out of a demo session cannot be undone: there is no password to come back with.

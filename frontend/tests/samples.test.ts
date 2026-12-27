@@ -25,6 +25,7 @@ test('the contradicting sample really has a conflict, and the clear one is the m
 test('a prepared result is dated when it is used, and only an unchanged sample counts as one', () => {
   const now = '2026-12-27T10:00:00.000Z'
   assert.equal(preparedResult('clear', now).items[0].history[0].at, now)
-  assert.equal(sampleFor(SAMPLES[1].text + '\n')?.id, 'vague')
+  assert.equal(SAMPLES[0].id, 'conflict') // the one already filled in
+  assert.equal(sampleFor(SAMPLES[2].text + '\n')?.id, 'vague')
   assert.equal(sampleFor('something else'), null)
 })

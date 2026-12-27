@@ -7,15 +7,15 @@ import { Icon } from './Icon'
 import { StatusChip } from './StatusChip'
 import { StatusSummary } from './StatusSummary'
 import { tally } from '../lib/status'
+import { dateOf } from '../lib/replies'
 
 interface Props {
-  currentId: string | null
   onOpen: (id: string) => void
   onDeleted: (id: string) => void
   onNew: () => void
 }
 
-export function SavedBriefs({ currentId, onOpen, onDeleted, onNew }: Props) {
+export function SavedBriefs({ onOpen, onDeleted, onNew }: Props) {
   const [briefs, setBriefs] = useState<SavedBriefSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   useBusy(briefs === null && !error, 'Loading your saved briefs…', true)
@@ -92,13 +92,10 @@ export function SavedBriefs({ currentId, onOpen, onDeleted, onNew }: Props) {
                 className="group relative flex items-center justify-between gap-4 px-5 py-4 transition-colors duration-200 before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-full before:bg-gradient-to-b before:from-accent before:to-aqua before:opacity-0 before:transition-opacity hover:bg-accent-soft/40 hover:before:opacity-100"
               >
                 <div className="min-w-0">
-                  <p className="font-medium break-words">
-                    {b.title}
-                    {b.id === currentId && (
-                      <span className="ml-2 rounded-md bg-gradient-to-r from-accent to-accent-deep px-1.5 py-0.5 align-middle text-[10px] font-semibold tracking-wider text-white uppercase">
-                        Current
-                      </span>
-                    )}
+                  <p className="break-words">
+                    <Button variant="link-strong" className="text-left no-underline hover:underline" onClick={() => onOpen(b.id)}>
+                      {b.title}
+                    </Button>
                   </p>
                   {b.status && b.progress && (
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -107,7 +104,7 @@ export function SavedBriefs({ currentId, onOpen, onDeleted, onNew }: Props) {
                     </div>
                   )}
                   <p className="mt-1.5 text-xs text-neutral-500">
-                    {b.progress && `${b.progress.settled} of ${b.progress.total} settled · `}Updated {new Date(b.updated_at).toLocaleString()}
+                    {b.progress && `${b.progress.settled} of ${b.progress.total} settled · `}Updated {dateOf(b.updated_at)}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">

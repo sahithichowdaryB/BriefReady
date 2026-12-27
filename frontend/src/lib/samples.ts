@@ -9,6 +9,7 @@ export interface Sample {
   text: string
 }
 
+/** In the order offered: the first is the one already filled in. */
 export const SAMPLES: Sample[] = source.samples
 /** The request behind the finished brief every new demo workspace starts with. */
 export const SEED: Sample = source.seed

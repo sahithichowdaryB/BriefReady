@@ -54,7 +54,7 @@ function DemoBrief({ stage, loading, onBrief }: { stage: Stage; loading: boolean
   if (stage === 'paste') {
     return (
       <div className="page-in">
-        <h1 className="page-title mb-8">Brief</h1>
+        <h1 className="page-title mb-8">New brief</h1>
         <PasteInput templates={[]} loading={loading} onAnalyse={onBrief} initialText={SAMPLE_REQUEST} />
       </div>
     )

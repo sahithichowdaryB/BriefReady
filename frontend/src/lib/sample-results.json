@@ -1,8 +1,8 @@
 {
  "clear": {
-  "project_type": "bakery business website with menu, opening hours, contact map and cake enquiry form",
+  "project_type": "new multi-page business website with cake order enquiry form",
   "topic": "Greenleaf Bakery website",
-  "objective": "Get more customers enquiring about and ordering celebration cakes through an enquiry form on the website.",
+  "objective": "Get more customers ordering celebration cakes through an enquiry form on a new website for the bakery",
   "template_id": "marketing_website",
   "template_name": "Marketing website",
   "contradictions": [],
@@ -10,31 +10,63 @@
   "client_name": "Priya",
   "items": [
    {
-    "field": "core_features",
-    "field_label": "Pages and sections",
+    "field": "project_type",
+    "field_label": "Project type",
     "label": "confirmed",
-    "summary": "Site needs a home page, menu, opening hours and a contact page with a map.",
+    "summary": "Client wants a new multi-page website for the shop.",
     "evidence": [
      {
-      "quote": "It should have a home page, our menu, opening hours and a contact page with a map.",
-      "start": 64,
-      "end": 146,
+      "quote": "we need a new website with several pages for the shop",
+      "start": 32,
+      "end": 85,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "critical",
-    "settled_at": "2026-12-27T00:59:35.702510Z",
+    "settled_at": "2026-12-27T01:23:58.150346Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:35.702510Z",
+      "at": "2026-12-27T01:23:58.150346Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": {
+       "quote": "we need a new website with several pages for the shop",
+       "start": 32,
+       "end": 85,
+       "score": 100.0
+      }
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "core_features",
+    "field_label": "Pages and sections",
+    "label": "confirmed",
+    "summary": "Site should have a home page, menu, opening hours, and a contact page with a map.",
+    "evidence": [
+     {
+      "quote": "It should have a home page, our menu, opening hours and a contact page with a map.",
+      "start": 87,
+      "end": 169,
+      "score": 100.0
+     }
+    ],
+    "ambiguity": null,
+    "question": null,
+    "priority": "critical",
+    "settled_at": "2026-12-27T01:23:58.150346Z",
+    "history": [
+     {
+      "at": "2026-12-27T01:23:58.150346Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
        "quote": "It should have a home page, our menu, opening hours and a contact page with a map.",
-       "start": 64,
-       "end": 146,
+       "start": 87,
+       "end": 169,
        "score": 100.0
       }
      }
@@ -45,28 +77,28 @@
     "field": "content_supplier",
     "field_label": "Who supplies content",
     "label": "confirmed",
-    "summary": "Client writes all text and sends photos by 15 January.",
+    "summary": "Client writes all the text and sends the photos by 15 January.",
     "evidence": [
      {
       "quote": "I will write all the text and send the photos by 15 January.",
-      "start": 329,
-      "end": 389,
+      "start": 352,
+      "end": 412,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "critical",
-    "settled_at": "2026-12-27T00:59:35.702510Z",
+    "settled_at": "2026-12-27T01:23:58.150346Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:35.702510Z",
+      "at": "2026-12-27T01:23:58.150346Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
        "quote": "I will write all the text and send the photos by 15 January.",
-       "start": 329,
-       "end": 389,
+       "start": 352,
+       "end": 412,
        "score": 100.0
       }
      }
@@ -81,24 +113,24 @@
     "evidence": [
      {
       "quote": "It is finished when the site is live and the enquiry form reaches our inbox.",
-      "start": 568,
-      "end": 644,
+      "start": 591,
+      "end": 667,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "important",
-    "settled_at": "2026-12-27T00:59:35.702510Z",
+    "settled_at": "2026-12-27T01:23:58.150346Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:35.702510Z",
+      "at": "2026-12-27T01:23:58.150346Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
        "quote": "It is finished when the site is live and the enquiry form reaches our inbox.",
-       "start": 568,
-       "end": 644,
+       "start": 591,
+       "end": 667,
        "score": 100.0
       }
      }
@@ -113,24 +145,24 @@
     "evidence": [
      {
       "quote": "We need it live by 1 March",
-      "start": 390,
-      "end": 416,
+      "start": 413,
+      "end": 439,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "important",
-    "settled_at": "2026-12-27T00:59:35.702510Z",
+    "settled_at": "2026-12-27T01:23:58.150346Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:35.702510Z",
+      "at": "2026-12-27T01:23:58.150346Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
        "quote": "We need it live by 1 March",
-       "start": 390,
-       "end": 416,
+       "start": 413,
+       "end": 439,
        "score": 100.0
       }
      }
@@ -141,28 +173,28 @@
     "field": "budget",
     "field_label": "Budget range",
     "label": "confirmed",
-    "summary": "Budget is £2,500.",
+    "summary": "Client's budget is £2,500.",
     "evidence": [
      {
       "quote": "our budget is £2,500",
-      "start": 422,
-      "end": 442,
+      "start": 445,
+      "end": 465,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "important",
-    "settled_at": "2026-12-27T00:59:35.702510Z",
+    "settled_at": "2026-12-27T01:23:58.150346Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:35.702510Z",
+      "at": "2026-12-27T01:23:58.150346Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
        "quote": "our budget is £2,500",
-       "start": 422,
-       "end": 442,
+       "start": 445,
+       "end": 465,
        "score": 100.0
       }
      }
@@ -173,28 +205,28 @@
     "field": "site_goal",
     "field_label": "Main visitor action",
     "label": "confirmed",
-    "summary": "Main goal is visitors ordering celebration cakes through an enquiry form.",
+    "summary": "Main goal is to get visitors ordering celebration cakes, via an enquiry form.",
     "evidence": [
      {
-      "quote": "The main goal is to get more people ordering celebration cakes, so there should be an enquiry form for cake orders.",
-      "start": 147,
-      "end": 262,
+      "quote": "The main goal is to get more people ordering celebration cakes",
+      "start": 170,
+      "end": 232,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "important",
-    "settled_at": "2026-12-27T00:59:35.702510Z",
+    "settled_at": "2026-12-27T01:23:58.150346Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:35.702510Z",
+      "at": "2026-12-27T01:23:58.150346Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
-       "quote": "The main goal is to get more people ordering celebration cakes, so there should be an enquiry form for cake orders.",
-       "start": 147,
-       "end": 262,
+       "quote": "The main goal is to get more people ordering celebration cakes",
+       "start": 170,
+       "end": 232,
        "score": 100.0
       }
      }
@@ -205,28 +237,28 @@
     "field": "branding",
     "field_label": "Branding and style",
     "label": "confirmed",
-    "summary": "Logo already exists; colours are dark green and cream.",
+    "summary": "A logo exists and the colours are dark green and cream.",
     "evidence": [
      {
       "quote": "We already have a logo and our colours are dark green and cream.",
-      "start": 264,
-      "end": 328,
+      "start": 287,
+      "end": 351,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "important",
-    "settled_at": "2026-12-27T00:59:35.702510Z",
+    "settled_at": "2026-12-27T01:23:58.150346Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:35.702510Z",
+      "at": "2026-12-27T01:23:58.150346Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
        "quote": "We already have a logo and our colours are dark green and cream.",
-       "start": 264,
-       "end": 328,
+       "start": 287,
+       "end": 351,
        "score": 100.0
       }
      }
@@ -237,34 +269,28 @@
     "field": "integrations",
     "field_label": "Forms and integrations",
     "label": "confirmed",
-    "summary": "Enquiry form for cake orders is required. Contact page includes a map.",
+    "summary": "Site needs an enquiry form for cake orders.",
     "evidence": [
      {
       "quote": "there should be an enquiry form for cake orders",
-      "start": 214,
-      "end": 261,
-      "score": 100.0
-     },
-     {
-      "quote": "a contact page with a map",
-      "start": 120,
-      "end": 145,
+      "start": 237,
+      "end": 284,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "optional",
-    "settled_at": "2026-12-27T00:59:35.702510Z",
+    "settled_at": "2026-12-27T01:23:58.150346Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:35.702510Z",
+      "at": "2026-12-27T01:23:58.150346Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
        "quote": "there should be an enquiry form for cake orders",
-       "start": 214,
-       "end": 261,
+       "start": 237,
+       "end": 284,
        "score": 100.0
       }
      }
@@ -275,28 +301,28 @@
     "field": "hosting",
     "field_label": "Hosting and domain",
     "label": "confirmed",
-    "summary": "Builder hosts the site and uses the client's existing domain.",
+    "summary": "Builder hosts the site and it uses the client's existing domain.",
     "evidence": [
      {
       "quote": "Please host it for us and use our domain, which we already own.",
-      "start": 444,
-      "end": 507,
+      "start": 467,
+      "end": 530,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "optional",
-    "settled_at": "2026-12-27T00:59:35.702510Z",
+    "settled_at": "2026-12-27T01:23:58.150346Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:35.702510Z",
+      "at": "2026-12-27T01:23:58.150346Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
        "quote": "Please host it for us and use our domain, which we already own.",
-       "start": 444,
-       "end": 507,
+       "start": 467,
+       "end": 530,
        "score": 100.0
       }
      }
@@ -307,57 +333,37 @@
     "field": "maintenance",
     "field_label": "Updates after launch",
     "label": "unclear",
-    "summary": "Client wants small monthly updates after launch.",
+    "summary": "Client wants small monthly updates after launch, with the builder doing them.",
     "evidence": [
      {
       "quote": "We would like you to do small monthly updates after launch.",
-      "start": 508,
-      "end": 567,
+      "start": 531,
+      "end": 590,
       "score": 100.0
      }
     ],
-    "ambiguity": "It is not defined which changes count as small updates, or how requests will be made and handled beyond the word monthly.",
-    "question": "You mentioned you would like small monthly updates after the site is live. Could you tell me what kinds of changes you have in mind, and how you would like to send those requests to me?",
+    "ambiguity": "Not defined what counts as a small update, how changes are requested, or whether text and image changes are included.",
+    "question": "You mentioned small monthly updates after launch. Could you tell me what kinds of changes you have in mind, such as text or photo changes, and how you would like to send them to me?",
     "priority": "optional",
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:35.702510Z",
+      "at": "2026-12-27T01:23:58.150346Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
        "quote": "We would like you to do small monthly updates after launch.",
-       "start": 508,
-       "end": 567,
+       "start": 531,
+       "end": 590,
        "score": 100.0
       }
-     }
-    ],
-    "relative_dates": []
-   },
-   {
-    "field": "project_type",
-    "field_label": "Project type",
-    "label": "missing",
-    "summary": null,
-    "evidence": [],
-    "ambiguity": null,
-    "question": "Is this a single landing page, a site with several pages, or a redesign of a site you already have?",
-    "priority": "critical",
-    "settled_at": null,
-    "history": [
-     {
-      "at": "2026-12-27T00:59:35.702510Z",
-      "kind": "found",
-      "source": "initial request",
-      "evidence": null
      }
     ],
     "relative_dates": []
    }
   ],
   "completeness": {
-   "settled": 9,
+   "settled": 10,
    "total": 11
   }
  },

@@ -1,6 +1,7 @@
 import type { BriefStatus, Progress } from '../lib/status'
 import { Button } from '../widgets'
 import { StatusChip } from './StatusChip'
+import { dateOf } from '../lib/replies'
 
 interface Props {
   title: string
@@ -29,7 +30,7 @@ export function BriefBar({ title, progress, status, savedAt, onNew, dirty, savin
           <StatusChip kind={status.kind} label={status.label} />
         </div>
         <p className="mt-1 text-sm text-neutral-500">{status.detail}</p>
-        {savedAt && <p className="mt-0.5 text-xs text-neutral-500">Last saved {new Date(savedAt).toLocaleString()}</p>}
+        {savedAt && <p className="mt-0.5 text-xs text-neutral-500">Last saved {dateOf(savedAt)}</p>}
         {message && (
           <p id="save-message" role="alert" className="mt-3 rounded-lg border border-ink bg-neutral-100 px-3 py-2 text-sm font-medium">
             {message}
