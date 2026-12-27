@@ -92,7 +92,7 @@ export function SavedBriefs({ currentId, onOpen, onDeleted, onNew }: Props) {
                 className="group relative flex items-center justify-between gap-4 px-5 py-4 transition-colors duration-200 before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-full before:bg-gradient-to-b before:from-accent before:to-aqua before:opacity-0 before:transition-opacity hover:bg-accent-soft/40 hover:before:opacity-100"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-medium">
+                  <p className="font-medium break-words">
                     {b.title}
                     {b.id === currentId && (
                       <span className="ml-2 rounded-md bg-gradient-to-r from-accent to-accent-deep px-1.5 py-0.5 align-middle text-[10px] font-semibold tracking-wider text-white uppercase">
