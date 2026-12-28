@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 /** The features the demo's "Things to try" list offers. */
-export type Feature = 'analyse' | 'quote' | 'refine' | 'ask' | 'reply' | 'scope' | 'pdf' | 'voice' | 'saved' | 'templates'
+export type Feature = 'analyse' | 'quote' | 'refine' | 'ask' | 'link' | 'reply' | 'scope' | 'pdf' | 'voice' | 'saved' | 'templates'
 
 const KEY = 'briefready.tried'
 const listeners = new Set<() => void>()

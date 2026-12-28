@@ -4,6 +4,8 @@ import { todayDay } from './replies.ts'
 import { preparedResult, SEED } from './samples.ts'
 import { distinctTitle, distinctTitles } from './titles.ts'
 import { summarise, type BriefStatus, type Progress } from './status.ts'
+import { answeredOn, waitingAnswers } from './clientLink.ts'
+import { answeredLinks } from './links'
 import { supabase } from './supabase'
 
 export interface SavedBriefSummary {
@@ -149,23 +151,29 @@ export function seedWorkspace(user: { id: string; is_anonymous?: boolean; user_m
 
 export async function listBriefs(): Promise<SavedBriefSummary[]> {
   await seeding // so a quick visitor does not find the list empty
-  const { data, error } = await client()
-    .from('briefs')
-    // Every column: the status of each brief is worked out from what is kept with it, and this also
-    // works before the replies and asked columns exist.
-    .select('*')
-    .order('updated_at', { ascending: false })
+  const [{ data, error }, links] = await Promise.all([
+    client()
+      .from('briefs')
+      // Every column: the status of each brief is worked out from what is kept with it, and this also
+      // works before the replies and asked columns exist.
+      .select('*')
+      .order('updated_at', { ascending: false }),
+    answeredLinks(),
+  ])
   fail(error, 'Your saved briefs could not be loaded just now. Please try again.')
   const titles = distinctTitles(data.map((row) => ({ title: row.title as string, created_at: row.created_at as string })))
   return data.map((row, n): SavedBriefSummary => {
     const base = { id: row.id, title: titles[n], created_at: row.created_at, updated_at: row.updated_at }
     const analysis = row.analysis as AnalyzeResponse | null
     if (!analysis || !Array.isArray(analysis.items)) return { ...base, progress: null, status: null }
+    const replies = Array.isArray(row.replies) ? (row.replies as Reply[]) : []
+    const waiting = waitingAnswers(links.filter((l) => l.brief_id === row.id), replies).at(-1)
     const { progress, status } = summarise(
       analysis,
       (row.edits ?? {}) as Edits,
-      Array.isArray(row.replies) ? (row.replies as Reply[]) : [],
+      replies,
       Array.isArray(row.asked) ? (row.asked as Ask[]) : [],
+      waiting ? answeredOn(waiting) : null,
     )
     return { ...base, progress, status }
   })

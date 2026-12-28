@@ -6,6 +6,8 @@ import { AuthPage } from './components/AuthPage'
 import { BriefBar } from './components/BriefBar'
 import { BriefLayout } from './components/BriefLayout'
 import { Collapsible } from './components/Collapsible'
+import { AnswerPage } from './components/AnswerPage'
+import { ClientLinkPanel } from './components/ClientLinkPanel'
 import { BriefView } from './components/BriefView'
 import { ClarificationEmail } from './components/ClarificationEmail'
 import { ConflictsPanel } from './components/ConflictsPanel'
@@ -31,6 +33,10 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { analyze, ApiError } from './lib/api'
 import { loadBrief, saveBrief, seedWorkspace, titleFor, updateBrief, type NotStored, type SavedBrief } from './lib/briefs'
 import { applyAsks } from './lib/asks'
+import { answeredOn, answersOf, asideAnswers, linkQuestions, linkUrl, replyTextOf, stateOf, waitingAnswers } from './lib/clientLink'
+import { topicOf } from './lib/email'
+import { putAside } from './lib/links'
+import { useClientLinks } from './lib/useClientLinks'
 import { useBusy } from './lib/useBusy'
 import { applyDates, sentOnOf } from './lib/dates'
 import { applyEdits, conflictKey, sentOnKey, vagueKey, type Edits, type ItemEdit, type ViewBrief } from './lib/edits'
@@ -49,7 +55,7 @@ import { fetchTemplates, type ManagedTemplate, type TemplateLoad } from './lib/t
 import { supabase } from './lib/supabase'
 import { useRoute } from './lib/usePage'
 import { useSession } from './lib/useSession'
-import type { AnalyzeResponse, Ask, Reply, ScopeCheck } from './types/brief'
+import type { AnalyzeResponse, Ask, ClientLink, Reply, ScopeCheck } from './types/brief'
 
 /** Where the brief on screen is stored: which saved row, for which account, with which edits. */
 interface SavedState {
@@ -73,6 +79,9 @@ function partialSaveMessage(notStored: NotStored[]): string {
   console.warn('Not stored (the database is out of date):', notStored.join(', '))
   return `The brief is saved, but ${notStored.map((n) => NOT_STORED[n]).join(' and ')} could not be stored just now. It will be lost if you reload the page.`
 }
+
+/** A link's answers, as the reply panel shows and matches them. */
+const incomingOf = (link: ClientLink) => ({ linkId: link.id, day: answeredOn(link), answers: answersOf(link), ...replyTextOf(link) })
 
 /** A save message that matters must not sit out of sight at the top of a long page. */
 function showSaveMessage() {
@@ -222,7 +231,13 @@ function Workspace({ session }: { session: Session | null }) {
   // A saved brief is worked on, not started: the paste box gives way to a bar that says where it stands.
   const savedMode = view !== null && showBrief && savedId !== null
   // From what is stored, not what is on screen: the page and Saved briefs can never disagree.
-  const liveStatus = view && saved ? statusOf(view.completeness, JSON.parse(saved.asked) as Ask[], JSON.parse(saved.replies) as Reply[]) : null
+  const clientLinks = useClientLinks(savedMode ? savedId : null)
+  const waiting = waitingAnswers(clientLinks.links, replies)
+  const liveStatus =
+    view && saved
+      ? statusOf(view.completeness, JSON.parse(saved.asked) as Ask[], JSON.parse(saved.replies) as Reply[], waiting.length ? answeredOn(waiting.at(-1)!) : null)
+      : null
+  const openLink = clientLinks.links.find((l) => stateOf(l) === 'open')
 
   // Where the client's reply is pasted. The main thing to do on a saved brief, so it sits at the top of the right column there.
   const replyPanel = (v: ViewBrief) => (
@@ -238,6 +253,12 @@ function Workspace({ session }: { session: Session | null }) {
       }}
       samples={demo ? followUpsFor(sourceText).replies : undefined}
       onRemove={(id) => setReplies((current) => current.filter((r) => r.id !== id))}
+      incoming={waiting[0] ? incomingOf(waiting[0]) : null}
+      aside={asideAnswers(clientLinks.links, replies).map(incomingOf)}
+      onAside={async (linkId, away) => {
+        await putAside(linkId, away)
+        await clientLinks.reload()
+      }}
       onChangeDate={(id, day) => setReplies((current) => current.map((r) => (r.id === id ? { ...r, received_on: day } : r)))}
     />
   )
@@ -274,7 +295,7 @@ function Workspace({ session }: { session: Session | null }) {
       setTimeout(() => document.getElementById(feature === 'voice' ? 'sample-recording' : 'analyse')?.focus())
       return
     }
-    const place = document.getElementById({ quote: 'draft', refine: 'email', ask: 'email', reply: 'reply', scope: 'scope', pdf: 'export' }[feature])
+    const place = document.getElementById({ quote: 'draft', refine: 'email', ask: 'email', link: 'client-link', reply: 'reply', scope: 'scope', pdf: 'export' }[feature])
     if (feature === 'reply' || feature === 'scope') place?.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')?.click()
     place?.scrollIntoView({ block: 'start' })
   }
@@ -555,13 +576,32 @@ function Workspace({ session }: { session: Session | null }) {
                       setAsked((current) => [...current, ask])
                       tried('ask')
                     }}
+                    link={openLink ? linkUrl(window.location.origin, openLink.token) : null}
                     samples={demo ? REWORDINGS : undefined}
                   />
                 </div>
               }
+              clientLink={
+                savedMode && savedId ? (
+                  <ClientLinkPanel
+                    key={savedId}
+                    briefId={savedId}
+                    topic={topicOf(view)}
+                    questions={linkQuestions(view)}
+                    links={clientLinks.links}
+                    ready={clientLinks.ready}
+                    problem={clientLinks.problem}
+                    waiting={waiting.length > 0}
+                    demo={demo}
+                    onChanged={clientLinks.reload}
+                    onMade={() => tried('link')}
+                    onSeeAnswers={() => goTo('reply')}
+                  />
+                ) : undefined
+              }
               followUps={
                 <>
-                  <Collapsible id="reply" key={`reply-${analysisId}`} title="Client's reply" hint="When they answer your questions, paste it here." defaultOpen={replies.length > 0}>
+                  <Collapsible id="reply" key={`reply-${analysisId}`} title="Client's reply" hint="When they answer your questions, paste it here." defaultOpen={replies.length > 0} openFor={waiting[0]?.id ?? null}>
                     {replyPanel(view)}
                   </Collapsible>
                   {savedMode && (
@@ -611,7 +651,8 @@ function Workspace({ session }: { session: Session | null }) {
 export default function App() {
   return (
     <ErrorBoundary>
-      <Root />
+      {/* A client has no account, and one who happens to have a session still only sees the questions. */}
+      {window.location.pathname.replace(/\/+$/, '') === '/answer' ? <AnswerPage /> : <Root />}
     </ErrorBoundary>
   )
 }

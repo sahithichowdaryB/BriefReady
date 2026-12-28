@@ -26,6 +26,7 @@ Each brief opens with a **Things to try** list. Its buttons take you to a featur
 |---|---|
 | Voice input | **Try a sample recording**: a made-up client call, transcribed live |
 | Reword the email | **Shorter**, **Friendlier** or **More formal**, then **Refine** |
+| Client link | Press **Create client link**, then **Open the client's page**, **Fill in sample answers** and **Send answers**. Back on the brief, press **Match to open decisions**, then **Apply** |
 | Client's reply | A reply that settles everything, or a vague one that should settle nothing |
 | New request from the client | A message asking for extras, or one that stays within the brief and should not be flagged |
 | Hidden contact details and "in 3 weeks" turned into a date | **A rushed message with contact details** |
@@ -181,6 +182,7 @@ Events are only ever appended, so the brief keeps a full, dated record of how ea
 #### Beyond the first analysis
 
 - **Reconcile:** the client's reply runs through steps 2 and 6 against the saved brief. Only items whose new evidence passes span verification change label, and each change is added as an `answered` event.
+- **Client link:** the client can answer on a page instead of by email, with no account ([supabase/client_links.sql](supabase/client_links.sql)). A signed-out visitor can only call two database functions, which need the link's 244-bit random token: one returns the questions, the other stores the answers once. The answers then go through Reconcile. Our own question lines are masked before quotes are checked, so a question can never be quoted as the client's answer.
 - **Contradiction detection:** after extraction, the request is checked for conflicts and risks (see [docs/DETAILS.md](docs/DETAILS.md)). Both quotes must pass span verification or the entry is dropped.
 - **Scope creep detection:** the new message is read by one model call against the brief's Confirmed items, which proposes requests they do not cover (or that alter them). Every flag's quote must pass span verification against the new message, or it is dropped. Kept checks are dated and shown in the History.
 - **Voice input:** the transcript is treated exactly like pasted text, so the same citation rule applies to what was said on a call.
@@ -218,13 +220,12 @@ Every feature is described in [docs/DETAILS.md](docs/DETAILS.md), and [EXAMPLES.
 
 **Next on the roadmap**
 
-1. A link where the client answers the questions directly, instead of replying by email.
-2. An evaluation on real, hand-labelled job-board postings. Today's test requests are made up.
-3. Rate-limit counts that survive a restart, and automatic clean-up of old demo accounts.
+1. An evaluation on real, hand-labelled job-board postings. Today's test requests are made up.
+2. Rate-limit counts that survive a restart, and automatic clean-up of old demo accounts.
 
 **Not built, and not planned for this entry**
 
-- Sending email: you copy the draft and send it yourself, and you record that you did.
+- Sending email: you copy the draft (or the client link) and send it yourself, and you record that you did.
 - Creating new accounts. Only the demo and existing accounts can sign in.
 - Proposals, contracts, a CRM or integrations. BriefReady covers project intake only.
 - An editor for PDF layouts.
@@ -244,12 +245,12 @@ docs/        feature details and screenshot
 
 Needed for the demo button, sign-in and saved briefs. Without it the app opens straight to the paste box and stores nothing.
 
-1. Create a free project. In the SQL Editor, run these once each, in this order: [schema.sql](supabase/schema.sql), [templates.sql](supabase/templates.sql), [pdf_templates.sql](supabase/pdf_templates.sql), [fun_facts.sql](supabase/fun_facts.sql), [briefs_replies.sql](supabase/briefs_replies.sql), [briefs_asked.sql](supabase/briefs_asked.sql), [demo_login.sql](supabase/demo_login.sql).
+1. Create a free project. In the SQL Editor, run these once each, in this order: [schema.sql](supabase/schema.sql), [templates.sql](supabase/templates.sql), [pdf_templates.sql](supabase/pdf_templates.sql), [fun_facts.sql](supabase/fun_facts.sql), [briefs_replies.sql](supabase/briefs_replies.sql), [briefs_asked.sql](supabase/briefs_asked.sql), [client_links.sql](supabase/client_links.sql), [demo_login.sql](supabase/demo_login.sql).
 2. Authentication, Sign In / Providers: turn **Allow anonymous sign-ins** on. Leave **Allow new users to sign up** on: turning it off also blocks the demo.
 3. Authentication, Auth Hooks: add **Before User Created**, type Postgres function, `public.allow_only_anonymous_signups`. This is what blocks email sign-up.
 4. Authentication, URL Configuration: add the app's address followed by `/**` (for password reset).
 
-Updating an existing project: run `briefs_replies.sql`, `briefs_asked.sql` and `demo_login.sql` if you have not, run `pdf_templates.sql` again for the current built-in layout, then do steps 2 and 3. The backend logs a warning at start-up for anything still missing.
+Updating an existing project: run `briefs_replies.sql`, `briefs_asked.sql`, `client_links.sql` and `demo_login.sql` if you have not, run `pdf_templates.sql` again for the current built-in layout, then do steps 2 and 3. The backend logs a warning at start-up for anything still missing.
 
 ### 2. Environment
 
@@ -283,7 +284,7 @@ npm install && npm run dev                  # http://localhost:5173
 ```bash
 cd backend && .venv/bin/pytest
 cd frontend && npm test && npm run build && npm run lint
-cd frontend && node --env-file=../.env scripts/check-demo-access.mjs   # two demo sessions cannot see each other; email sign-up is refused
+cd frontend && node --env-file=../.env scripts/check-demo-access.mjs   # two demo sessions cannot see each other; client links; email sign-up is refused
 cd backend && .venv/bin/python -m evaluation.run                       # real model, costs a few cents
 ```
 

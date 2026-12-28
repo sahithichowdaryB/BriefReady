@@ -55,12 +55,15 @@ export async function analyze(text: string, templateId?: string): Promise<Analyz
   })
 }
 
-/** Which of the open decisions does this reply answer? Proposes answers; the user decides which to apply. */
-export async function reconcile(text: string, templateId: string, openFields: OpenField[]): Promise<ReplyAnswer[]> {
+/**
+ * Which of the open decisions does this reply answer? Proposes answers; the user decides which to apply.
+ * `ourLines` are lines of the text that are our own questions, never to be quoted as the client's words.
+ */
+export async function reconcile(text: string, templateId: string, openFields: OpenField[], ourLines: string[] = []): Promise<ReplyAnswer[]> {
   const res = await request<{ answers: ReplyAnswer[] }>('/reconcile', {
     method: 'POST',
     headers: await loginHeader(),
-    body: JSON.stringify({ text, template_id: templateId, open_fields: openFields }),
+    body: JSON.stringify({ text, template_id: templateId, open_fields: openFields, our_lines: ourLines }),
   })
   return res.answers
 }

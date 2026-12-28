@@ -5,8 +5,13 @@ import { Button } from '../widgets'
  * A card that stays folded away until it is wanted. What is in it stays mounted while folded, so whatever
  * was typed there is still there when it is opened again.
  */
-export function Collapsible({ id, title, hint, defaultOpen = false, children }: { id?: string; title: string; hint: string; defaultOpen?: boolean; children: ReactNode }) {
-  const [open, setOpen] = useState(defaultOpen)
+export function Collapsible({ id, title, hint, defaultOpen = false, openFor = null, children }: { id?: string; title: string; hint: string; defaultOpen?: boolean; /** Opens the card whenever this becomes something new. */ openFor?: string | null; children: ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen || openFor !== null)
+  const [seen, setSeen] = useState(openFor)
+  if (openFor !== seen) {
+    setSeen(openFor)
+    if (openFor !== null) setOpen(true)
+  }
   const body = useId()
   return (
     <section id={id} aria-label={title} className="card scroll-mt-20">

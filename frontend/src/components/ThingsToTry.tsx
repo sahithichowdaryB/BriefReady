@@ -7,6 +7,7 @@ const FEATURES: { id: Feature; label: string; needsBrief?: boolean }[] = [
   { id: 'quote', label: 'Trace an item to its quote', needsBrief: true },
   { id: 'refine', label: 'Reword the email', needsBrief: true },
   { id: 'ask', label: 'Record that you asked', needsBrief: true },
+  { id: 'link', label: 'Let the client answer by link', needsBrief: true },
   { id: 'reply', label: "Apply a client's reply", needsBrief: true },
   { id: 'scope', label: 'Check a new request', needsBrief: true },
   { id: 'pdf', label: 'Save as PDF', needsBrief: true },
