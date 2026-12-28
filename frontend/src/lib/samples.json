@@ -31,8 +31,8 @@
     "conflict": {
       "replies": [
         {
-          "label": "A reply that settles a lot",
-          "text": "Hi,\n\nSorry for the mix-up. Nobody needs to log in: please leave out the member booking. It should be a single landing page.\n\nI will write the class list and prices myself and send them by 3 January. We already have a logo, and our colours are sage green and white. The job is finished when the page is live and shows the full timetable.\n\nMaya"
+          "label": "A reply that settles everything",
+          "text": "Hi,\n\nSorry for the mix-up. Nobody needs to log in: please leave out the member booking. We want a brand new site with a single landing page, showing the class timetable and the prices. It does not need forms or links to any other service. The main thing visitors should do is call us.\n\nI will write the class list and prices myself and send them by 3 January. We already have a logo, our colours are sage green and white, and we use the font Lato.\n\nWe already own our domain, and please arrange the hosting. After launch, I will update the text and prices myself. The project is finished when the page is live and shows the full timetable.\n\nMaya"
         },
         {
           "label": "A vague reply",
@@ -53,7 +53,7 @@
     "clear": {
       "replies": [
         {
-          "label": "A reply that settles it",
+          "label": "A reply that settles everything",
           "text": "Hi,\n\nAfter launch, please look after the site for us. Once a month I will email you the new menu and photos, and you make the changes.\n\nPriya"
         },
         {
@@ -75,8 +75,8 @@
     "vague": {
       "replies": [
         {
-          "label": "A reply that settles a lot",
-          "text": "Hi,\n\nWe want to replace the old database with a new web application. We have about 350 members. The treasurer needs to see payments, and the secretary edits member details.\n\nWe need it by 30 April and our budget is £4,000. I will send you the member list as a spreadsheet next week. Please arrange the hosting for us.\n\nSam"
+          "label": "A reply that settles everything",
+          "text": "Hi,\n\nPlease build us a new web application to replace the old database, which is in Microsoft Access. It needs to store member details, record payments and send payment reminders, and nothing else. We have about 350 members.\n\nTwo people will use it: the treasurer can see and record payments, and the secretary can edit member details. I will send you all the member data as a spreadsheet by 1 February 2027.\n\nWe need it live by 30 April 2027 and our budget is £4,000. We have no domain or hosting, so please arrange both. After launch, please look after the updates and fixes for us. The project is finished when all the members are in the new system and the treasurer has recorded a payment in it.\n\nSam"
         },
         {
           "label": "A vague reply",
@@ -119,8 +119,8 @@
     "seed": {
       "replies": [
         {
-          "label": "A reply that settles a lot",
-          "text": "Hi,\n\nWe need it live by 15 March 2027. Our budget is £6,000. We get about 20 repairs a day. I will send you the list of repair types and prices by the end of January.\n\nWe don't have a domain or hosting, so please arrange both. It is finished when customers can book a slot and both mechanics can see their jobs for the day. After launch, please look after updates for us.\n\nTom"
+          "label": "A reply that settles everything",
+          "text": "Hi,\n\nThis should be a brand new web application, replacing the way we take bookings now. We need it live by 15 March 2027. Our budget is £6,000. We get about 20 repairs a day.\n\nI will send you the list of repair types and prices by 31 January 2027. We don't have a domain or hosting, so please arrange both. After launch, please look after the updates and fixes for us.\n\nThe project is finished when customers can book a slot online and both mechanics can see their jobs for the day.\n\nTom"
         },
         {
           "label": "A vague reply",
@@ -141,8 +141,8 @@
     "other": {
       "replies": [
         {
-          "label": "A reply that settles a lot",
-          "text": "Hi,\n\nThanks for your questions. Our budget is £4,000 and we need it live by 30 April 2027. I will write all the text and send the photos by 31 March. We already own a domain, but please arrange the hosting.\n\nIt is finished when it is live and I have checked every part of it. After launch, we would like you to look after the updates.\n\nKind regards"
+          "label": "A reply that settles everything",
+          "text": "Hi,\n\nThanks for your questions. We want a brand new website with several pages: a home page, a page about us, a products page and a contact page with a contact form. It does not need to connect to anything else. The main thing visitors should do is send us an enquiry.\n\nOur budget is £4,000 and we need it live by 14 March 2027. I will write all the text and send the photos by 31 January 2027. We already have a logo, and our colours are navy and white. Please use the font Open Sans and a plain style with large photos of our products.\n\nWe already own a domain, and please arrange the hosting. After launch, please look after the site for us. Once a month I will email you any new text and photos, and you make the changes. The project is finished when the site is live and an enquiry from the contact form reaches our inbox.\n\nKind regards"
         },
         {
           "label": "A vague reply",

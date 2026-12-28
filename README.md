@@ -26,7 +26,7 @@ Each brief opens with a **Things to try** list. Its buttons take you to a featur
 |---|---|
 | Voice input | **Try a sample recording**: a made-up client call, transcribed live |
 | Reword the email | **Shorter**, **Friendlier** or **More formal**, then **Refine** |
-| Client's reply | A reply that settles a lot (everything, for the rushed message), or a vague one that should settle nothing |
+| Client's reply | A reply that settles everything, or a vague one that should settle nothing |
 | New request from the client | A message asking for extras, or one that stays within the brief and should not be flagged |
 | Hidden contact details and "in 3 weeks" turned into a date | **A rushed message with contact details** |
 | Save as PDF, Saved briefs, Templates | Nothing needed |
