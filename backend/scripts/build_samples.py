@@ -19,22 +19,27 @@ from app.templates import load_templates
 LIB = Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib"
 
 
+async def build(sample: dict) -> dict:
+    text = sample.get("redacted", sample["text"])  # what the browser would send
+    started = time.perf_counter()
+    response = await analyze(text, load_templates())
+    for item in response.items:
+        for e in item.evidence:
+            assert text[e.start : e.end] == e.quote, "a quote is not where its position says"
+    print(
+        f"{sample['id']}: {time.perf_counter() - started:.1f}s, {response.project_type!r}, {response.template_id}, "
+        f"{response.completeness.settled}/{response.completeness.total} settled",
+        *(f"\n    {c.kind} ({c.source}): {[e.quote for e in c.evidence]}" for c in response.contradictions),
+        flush=True,
+    )
+    return response.model_dump(mode="json")
+
+
 async def main() -> None:
     source = json.loads((LIB / "samples.json").read_text())
-    results = {}
-    for sample in [*source["samples"], source["seed"]]:
-        started = time.perf_counter()
-        response = await analyze(sample["text"], load_templates())
-        for item in response.items:
-            for e in item.evidence:
-                assert sample["text"][e.start : e.end], "evidence outside the text"
-        results[sample["id"]] = response.model_dump(mode="json")
-        print(
-            f"{sample['id']}: {time.perf_counter() - started:.1f}s, {response.project_type!r}, {response.template_id}, "
-            f"{response.completeness.settled}/{response.completeness.total} settled, {len(response.contradictions)} conflicts"
-        )
-        for c in response.contradictions:
-            print("    conflict:", c.source, [e.quote for e in c.evidence])
+    samples = [*source["samples"], source["seed"]]
+    built = await asyncio.gather(*(build(s) for s in samples))
+    results = {s["id"]: r for s, r in zip(samples, built)}
     (LIB / "sample-results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
 
 

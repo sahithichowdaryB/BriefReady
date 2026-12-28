@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, Dropdown } from '../widgets'
 import { getTranscription, startTranscription } from '../lib/api'
-import type { Sample } from '../lib/samples'
+import { RECORDING, type Sample } from '../lib/samples'
+import { tried } from '../lib/tried'
+import { SampleChips } from './SampleChips'
 import type { ManagedTemplate } from '../lib/templates'
 import { appendTranscript, AUDIO_FORMATS, transcribe } from '../lib/voice'
 
@@ -23,7 +25,10 @@ export function PasteInput({ templates, loading, onAnalyse, initialText = '', sa
   const [voiceError, setVoiceError] = useState<string | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const leftPage = useRef(false)
-  useEffect(() => () => void (leftPage.current = true), [])
+  useEffect(() => {
+    leftPage.current = false
+    return () => void (leftPage.current = true)
+  }, [])
 
   async function hear(file: File) {
     setVoiceError(null)
@@ -31,8 +36,29 @@ export function PasteInput({ templates, loading, onAnalyse, initialText = '', sa
     try {
       const transcript = await transcribe(file, { start: startTranscription, progress: getTranscription }, { cancelled: () => leftPage.current })
       setText((current) => appendTranscript(current, transcript))
+      tried('voice')
     } catch (err) {
       if (!leftPage.current) setVoiceError(err instanceof Error ? err.message : 'The recording could not be transcribed.')
+    } finally {
+      if (!leftPage.current) setHearing(false)
+    }
+  }
+
+  /** The sample call goes the same way as an upload, but replaces the sample request already in the box. */
+  async function hearSample() {
+    setVoiceError(null)
+    setHearing(true)
+    try {
+      const res = await fetch(RECORDING.file)
+      if (!res.ok) throw new Error('The sample recording could not be loaded.')
+      const file = new File([await res.blob()], 'client-call.opus')
+      const transcript = await transcribe(file, { start: startTranscription, progress: getTranscription }, { cancelled: () => leftPage.current, everyMs: 1000 })
+      setText(transcript)
+      tried('voice')
+    } catch (err) {
+      if (leftPage.current) return
+      setText(RECORDING.transcript)
+      setVoiceError(`${err instanceof Error ? err.message : 'The recording could not be transcribed.'} The text above is not live: it was transcribed earlier from the same recording.`)
     } finally {
       if (!leftPage.current) setHearing(false)
     }
@@ -54,13 +80,8 @@ export function PasteInput({ templates, loading, onAnalyse, initialText = '', sa
         Paste the client's request
       </label>
       {samples && (
-        <div role="group" aria-label="Sample requests" className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-neutral-600">Try a sample:</span>
-          {samples.map((s) => (
-            <Button key={s.id} size="sm" variant={text === s.text ? 'primary' : 'secondary'} aria-pressed={text === s.text} onClick={() => setText(s.text)}>
-              {s.label}
-            </Button>
-          ))}
+        <div className="mb-3">
+          <SampleChips name="Sample requests" samples={samples} current={text} onPick={setText} />
         </div>
       )}
       <textarea
@@ -73,7 +94,7 @@ export function PasteInput({ templates, loading, onAnalyse, initialText = '', sa
         className="input resize-y border-dashed p-4 leading-relaxed"
       />
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button type="submit" variant="primary" disabled={loading || !text.trim()} data-tour="brief-button">
+        <Button id="analyse" type="submit" variant="primary" disabled={loading || !text.trim()} data-tour="brief-button">
           {loading ? 'Analysing…' : 'Analyse'}
         </Button>
         <Dropdown label="Project type" value={templateId} options={options} onChange={setChosen} />
@@ -94,11 +115,16 @@ export function PasteInput({ templates, loading, onAnalyse, initialText = '', sa
             <Button variant="secondary" disabled={loading || hearing} onClick={() => fileInput.current?.click()}>
               {hearing ? 'Transcribing…' : 'Upload Voice Recording'}
             </Button>
+            {samples && (
+              <Button id="sample-recording" variant="secondary" disabled={loading || hearing} onClick={() => void hearSample()}>
+                Try a sample recording
+              </Button>
+            )}
           </>
         )}
       </div>
       {voiceError && (
-        <p className="mt-3 text-xs text-neutral-500" role="alert">
+        <p className="mt-3 text-xs text-neutral-600" role="alert">
           {voiceError}
         </p>
       )}

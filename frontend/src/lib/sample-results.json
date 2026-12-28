@@ -1,6 +1,353 @@
 {
+ "conflict": {
+  "project_type": "new studio website with class timetable and prices",
+  "topic": "Riverside Yoga Studio website",
+  "objective": "Give visitors a simple information website showing class timetable and prices, live by 10 January for the new term.",
+  "template_id": "marketing_website",
+  "template_name": "Marketing website",
+  "contradictions": [
+   {
+    "id": "model-119-167",
+    "source": "model",
+    "kind": "conflict",
+    "summary": "The first statement says no one needs to log in, while the second says members will log in to book classes and see past bookings.",
+    "evidence": [
+     {
+      "quote": "nobody needs to log in",
+      "start": 119,
+      "end": 141,
+      "score": 100.0
+     },
+     {
+      "quote": "Members will log in to book their classes",
+      "start": 167,
+      "end": 208,
+      "score": 100.0
+     }
+    ],
+    "fields": [],
+    "question": "Will members need to log in to the site, or should it be information only with no login at all?"
+   },
+   {
+    "id": "model-239-293",
+    "source": "model",
+    "kind": "risk",
+    "summary": "The 10 January launch depends on the class and price content, which you have not yet decided.",
+    "evidence": [
+     {
+      "quote": "It has to be live by 10 January",
+      "start": 239,
+      "end": 270,
+      "score": 100.0
+     },
+     {
+      "quote": "we haven't decided what classes or prices will be on it yet",
+      "start": 293,
+      "end": 352,
+      "score": 100.0
+     }
+    ],
+    "fields": [
+     "deadline"
+    ],
+    "question": "When do you expect to decide the classes and prices, so that the 10 January launch can be planned around that?"
+   }
+  ],
+  "vague_terms": [
+   {
+    "id": "ease-simple",
+    "term": "simple",
+    "category": "ease",
+    "spans": [
+     {
+      "quote": "simple",
+      "start": 111,
+      "end": 117,
+      "score": 100.0
+     }
+    ],
+    "question": "You wrote “simple”. What should be easy, and for whom: your visitors, you, or both?",
+    "covered_by": null
+   }
+  ],
+  "client_name": "Maya",
+  "items": [
+   {
+    "field": "core_features",
+    "field_label": "Pages and sections",
+    "label": "confirmed",
+    "summary": "Site must show the class timetable and prices.",
+    "evidence": [
+     {
+      "quote": "we want a new website with our class timetable and prices",
+      "start": 44,
+      "end": 101,
+      "score": 100.0
+     }
+    ],
+    "ambiguity": null,
+    "question": null,
+    "priority": "critical",
+    "settled_at": "2026-12-28T17:00:01.469258Z",
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.469258Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": {
+       "quote": "we want a new website with our class timetable and prices",
+       "start": 44,
+       "end": 101,
+       "score": 100.0
+      }
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "deadline",
+    "field_label": "Deadline",
+    "label": "confirmed",
+    "summary": "Site must be live by 10 January for the new term.",
+    "evidence": [
+     {
+      "quote": "It has to be live by 10 January for our new term",
+      "start": 239,
+      "end": 287,
+      "score": 100.0
+     }
+    ],
+    "ambiguity": null,
+    "question": null,
+    "priority": "important",
+    "settled_at": "2026-12-28T17:00:01.469258Z",
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.469258Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": {
+       "quote": "It has to be live by 10 January for our new term",
+       "start": 239,
+       "end": 287,
+       "score": 100.0
+      }
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "budget",
+    "field_label": "Budget range",
+    "label": "confirmed",
+    "summary": "Budget is about £3,000.",
+    "evidence": [
+     {
+      "quote": "Our budget is about £3,000.",
+      "start": 354,
+      "end": 381,
+      "score": 100.0
+     }
+    ],
+    "ambiguity": null,
+    "question": null,
+    "priority": "important",
+    "settled_at": "2026-12-28T17:00:01.469258Z",
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.469258Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": {
+       "quote": "Our budget is about £3,000.",
+       "start": 354,
+       "end": 381,
+       "score": 100.0
+      }
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "project_type",
+    "field_label": "Project type",
+    "label": "unclear",
+    "summary": "Client asks for a new website; it does not say whether it is a single landing page, a multi-page site or a redesign.",
+    "evidence": [
+     {
+      "quote": "we want a new website with our class timetable and prices",
+      "start": 44,
+      "end": 101,
+      "score": 100.0
+     }
+    ],
+    "ambiguity": "Kind of site (single page, multi-page or redesign) is not stated.",
+    "question": "You mentioned wanting a new website with your class timetable and prices. Would you like it to be a single page, a multi-page site, or a redesign of your current website?",
+    "priority": "critical",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.469258Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": {
+       "quote": "we want a new website with our class timetable and prices",
+       "start": 44,
+       "end": 101,
+       "score": 100.0
+      }
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "content_supplier",
+    "field_label": "Who supplies content",
+    "label": "missing",
+    "summary": null,
+    "evidence": [],
+    "ambiguity": null,
+    "question": "Who on your side will supply the content and data, and by when?",
+    "priority": "critical",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.469258Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": null
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "definition_of_done",
+    "field_label": "Definition of done",
+    "label": "missing",
+    "summary": null,
+    "evidence": [],
+    "ambiguity": null,
+    "question": "How will we know the project is finished? What has to be working on handover day?",
+    "priority": "important",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.469258Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": null
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "site_goal",
+    "field_label": "Main visitor action",
+    "label": "missing",
+    "summary": null,
+    "evidence": [],
+    "ambiguity": null,
+    "question": "What is the main thing you want visitors to do on the site, such as call you, book or sign up?",
+    "priority": "important",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.469258Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": null
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "branding",
+    "field_label": "Branding and style",
+    "label": "missing",
+    "summary": null,
+    "evidence": [],
+    "ambiguity": null,
+    "question": "Do you already have a logo, colours and fonts, and is there a site whose style you like?",
+    "priority": "important",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.469258Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": null
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "integrations",
+    "field_label": "Forms and integrations",
+    "label": "missing",
+    "summary": null,
+    "evidence": [],
+    "ambiguity": null,
+    "question": "Should the site connect to anything, such as a contact form, newsletter, booking tool or analytics?",
+    "priority": "optional",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.469258Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": null
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "hosting",
+    "field_label": "Hosting and domain",
+    "label": "missing",
+    "summary": null,
+    "evidence": [],
+    "ambiguity": null,
+    "question": "Do you already have a domain name or hosting, or should we arrange them?",
+    "priority": "optional",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.469258Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": null
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "maintenance",
+    "field_label": "Updates after launch",
+    "label": "missing",
+    "summary": null,
+    "evidence": [],
+    "ambiguity": null,
+    "question": "After launch, will you update the content yourself, or should we look after it?",
+    "priority": "optional",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.469258Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": null
+     }
+    ],
+    "relative_dates": []
+   }
+  ],
+  "completeness": {
+   "settled": 3,
+   "total": 11
+  }
+ },
  "clear": {
-  "project_type": "business website with cake order enquiry form",
+  "project_type": "bakery business website with menu, opening hours, contact page and cake enquiry form",
   "topic": "Greenleaf Bakery website",
   "objective": "Get more customers ordering celebration cakes through an enquiry form on the website",
   "template_id": "marketing_website",
@@ -13,7 +360,7 @@
     "field": "project_type",
     "field_label": "Project type",
     "label": "confirmed",
-    "summary": "Multi-page site: the client names separate pages (home page and contact page).",
+    "summary": "Multi-page site: the client names several different pages (a home page and a contact page).",
     "evidence": [
      {
       "quote": "It should have a home page, our menu, opening hours and a contact page with a map.",
@@ -25,10 +372,10 @@
     "ambiguity": null,
     "question": null,
     "priority": "critical",
-    "settled_at": "2026-12-27T01:33:47.375732Z",
+    "settled_at": "2026-12-28T17:00:01.520633Z",
     "history": [
      {
-      "at": "2026-12-27T01:33:47.375732Z",
+      "at": "2026-12-28T17:00:01.520633Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -45,7 +392,7 @@
     "field": "core_features",
     "field_label": "Pages and sections",
     "label": "confirmed",
-    "summary": "Home page, menu, opening hours and contact page with a map.",
+    "summary": "Home page, menu, opening hours, and a contact page with a map.",
     "evidence": [
      {
       "quote": "It should have a home page, our menu, opening hours and a contact page with a map.",
@@ -57,10 +404,10 @@
     "ambiguity": null,
     "question": null,
     "priority": "critical",
-    "settled_at": "2026-12-27T01:33:47.375732Z",
+    "settled_at": "2026-12-28T17:00:01.520633Z",
     "history": [
      {
-      "at": "2026-12-27T01:33:47.375732Z",
+      "at": "2026-12-28T17:00:01.520633Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -77,7 +424,7 @@
     "field": "content_supplier",
     "field_label": "Who supplies content",
     "label": "confirmed",
-    "summary": "Client writes all the text and sends the photos by 15 January.",
+    "summary": "The client writes all the text and sends the photos by 15 January.",
     "evidence": [
      {
       "quote": "I will write all the text and send the photos by 15 January.",
@@ -89,10 +436,10 @@
     "ambiguity": null,
     "question": null,
     "priority": "critical",
-    "settled_at": "2026-12-27T01:33:47.375732Z",
+    "settled_at": "2026-12-28T17:00:01.520633Z",
     "history": [
      {
-      "at": "2026-12-27T01:33:47.375732Z",
+      "at": "2026-12-28T17:00:01.520633Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -109,28 +456,28 @@
     "field": "definition_of_done",
     "field_label": "Definition of done",
     "label": "confirmed",
-    "summary": "Finished when the site is live and the enquiry form reaches the client's inbox.",
+    "summary": "The work is finished when the site is live and the enquiry form reaches the client's inbox.",
     "evidence": [
      {
       "quote": "It is finished when the site is live and the enquiry form reaches our inbox.",
-      "start": 568,
-      "end": 644,
+      "start": 508,
+      "end": 584,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "important",
-    "settled_at": "2026-12-27T01:33:47.375732Z",
+    "settled_at": "2026-12-28T17:00:01.520633Z",
     "history": [
      {
-      "at": "2026-12-27T01:33:47.375732Z",
+      "at": "2026-12-28T17:00:01.520633Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
        "quote": "It is finished when the site is live and the enquiry form reaches our inbox.",
-       "start": 568,
-       "end": 644,
+       "start": 508,
+       "end": 584,
        "score": 100.0
       }
      }
@@ -141,28 +488,28 @@
     "field": "deadline",
     "field_label": "Deadline",
     "label": "confirmed",
-    "summary": "Site must be live by 1 March.",
+    "summary": "The site must be live by 1 March.",
     "evidence": [
      {
-      "quote": "We need it live by 1 March, and our budget is £2,500.",
+      "quote": "We need it live by 1 March",
       "start": 390,
-      "end": 443,
+      "end": 416,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "important",
-    "settled_at": "2026-12-27T01:33:47.375732Z",
+    "settled_at": "2026-12-28T17:00:01.520633Z",
     "history": [
      {
-      "at": "2026-12-27T01:33:47.375732Z",
+      "at": "2026-12-28T17:00:01.520633Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
-       "quote": "We need it live by 1 March, and our budget is £2,500.",
+       "quote": "We need it live by 1 March",
        "start": 390,
-       "end": 443,
+       "end": 416,
        "score": 100.0
       }
      }
@@ -173,28 +520,28 @@
     "field": "budget",
     "field_label": "Budget range",
     "label": "confirmed",
-    "summary": "Budget is £2,500.",
+    "summary": "The budget is £2,500.",
     "evidence": [
      {
-      "quote": "We need it live by 1 March, and our budget is £2,500.",
-      "start": 390,
-      "end": 443,
+      "quote": "our budget is £2,500",
+      "start": 422,
+      "end": 442,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "important",
-    "settled_at": "2026-12-27T01:33:47.375732Z",
+    "settled_at": "2026-12-28T17:00:01.520633Z",
     "history": [
      {
-      "at": "2026-12-27T01:33:47.375732Z",
+      "at": "2026-12-28T17:00:01.520633Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
-       "quote": "We need it live by 1 March, and our budget is £2,500.",
-       "start": 390,
-       "end": 443,
+       "quote": "our budget is £2,500",
+       "start": 422,
+       "end": 442,
        "score": 100.0
       }
      }
@@ -205,7 +552,7 @@
     "field": "site_goal",
     "field_label": "Main visitor action",
     "label": "confirmed",
-    "summary": "Main goal is getting more visitors to order celebration cakes.",
+    "summary": "Visitors should order celebration cakes through an enquiry form for cake orders.",
     "evidence": [
      {
       "quote": "The main goal is to get more people ordering celebration cakes, so there should be an enquiry form for cake orders.",
@@ -217,10 +564,10 @@
     "ambiguity": null,
     "question": null,
     "priority": "important",
-    "settled_at": "2026-12-27T01:33:47.375732Z",
+    "settled_at": "2026-12-28T17:00:01.520633Z",
     "history": [
      {
-      "at": "2026-12-27T01:33:47.375732Z",
+      "at": "2026-12-28T17:00:01.520633Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -237,7 +584,7 @@
     "field": "branding",
     "field_label": "Branding and style",
     "label": "confirmed",
-    "summary": "Logo already exists; colours are dark green and cream.",
+    "summary": "A logo already exists and the colours are dark green and cream.",
     "evidence": [
      {
       "quote": "We already have a logo and our colours are dark green and cream.",
@@ -249,10 +596,10 @@
     "ambiguity": null,
     "question": null,
     "priority": "important",
-    "settled_at": "2026-12-27T01:33:47.375732Z",
+    "settled_at": "2026-12-28T17:00:01.520633Z",
     "history": [
      {
-      "at": "2026-12-27T01:33:47.375732Z",
+      "at": "2026-12-28T17:00:01.520633Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -269,7 +616,7 @@
     "field": "integrations",
     "field_label": "Forms and integrations",
     "label": "confirmed",
-    "summary": "Enquiry form for cake orders that reaches the client's inbox.",
+    "summary": "A cake order enquiry form, whose submissions reach the client's inbox.",
     "evidence": [
      {
       "quote": "there should be an enquiry form for cake orders.",
@@ -281,10 +628,10 @@
     "ambiguity": null,
     "question": null,
     "priority": "optional",
-    "settled_at": "2026-12-27T01:33:47.375732Z",
+    "settled_at": "2026-12-28T17:00:01.520633Z",
     "history": [
      {
-      "at": "2026-12-27T01:33:47.375732Z",
+      "at": "2026-12-28T17:00:01.520633Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -301,7 +648,7 @@
     "field": "hosting",
     "field_label": "Hosting and domain",
     "label": "confirmed",
-    "summary": "Builder hosts the site and uses the client's existing domain.",
+    "summary": "The builder hosts the site and it uses the client's existing domain.",
     "evidence": [
      {
       "quote": "Please host it for us and use our domain, which we already own.",
@@ -313,10 +660,10 @@
     "ambiguity": null,
     "question": null,
     "priority": "optional",
-    "settled_at": "2026-12-27T01:33:47.375732Z",
+    "settled_at": "2026-12-28T17:00:01.520633Z",
     "history": [
      {
-      "at": "2026-12-27T01:33:47.375732Z",
+      "at": "2026-12-28T17:00:01.520633Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -332,31 +679,19 @@
    {
     "field": "maintenance",
     "field_label": "Updates after launch",
-    "label": "unclear",
-    "summary": "Client wants small monthly updates after launch, but the scope and who edits text and images is not defined.",
-    "evidence": [
-     {
-      "quote": "We would like you to do small monthly updates after launch.",
-      "start": 508,
-      "end": 567,
-      "score": 100.0
-     }
-    ],
-    "ambiguity": "It is not stated what the monthly updates cover or whether the builder or the client changes text and images after launch.",
-    "question": "You mentioned small monthly updates after launch. Could you tell me what you would like those updates to cover, and whether you would like me to make changes to the text and images on the site, or whether you plan to update those yourself?",
+    "label": "missing",
+    "summary": null,
+    "evidence": [],
+    "ambiguity": null,
+    "question": "After launch, will you update the content yourself, or should we look after it?",
     "priority": "optional",
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T01:33:47.375732Z",
+      "at": "2026-12-28T17:00:01.520633Z",
       "kind": "found",
       "source": "initial request",
-      "evidence": {
-       "quote": "We would like you to do small monthly updates after launch.",
-       "start": 508,
-       "end": 567,
-       "score": 100.0
-      }
+      "evidence": null
      }
     ],
     "relative_dates": []
@@ -370,7 +705,7 @@
  "vague": {
   "project_type": "member database upgrade",
   "topic": "club member database upgrade",
-  "objective": "Upgrade their existing club member database into a simpler, modern system covering member details and payments, delivered quickly and at low cost.",
+  "objective": "Modernise the club's existing member database, which tracks member details and payments, into a simpler, cleaner system.",
   "template_id": "web_application",
   "template_name": "Web application",
   "contradictions": [],
@@ -499,42 +834,10 @@
   "client_name": "Sam",
   "items": [
    {
-    "field": "existing_system",
-    "field_label": "Existing system",
-    "label": "confirmed",
-    "summary": "The club currently holds its member data in a member database.",
-    "evidence": [
-     {
-      "quote": "We have this member database for our club",
-      "start": 8,
-      "end": 49,
-      "score": 100.0
-     }
-    ],
-    "ambiguity": null,
-    "question": null,
-    "priority": "critical",
-    "settled_at": "2026-12-27T00:59:46.059863Z",
-    "history": [
-     {
-      "at": "2026-12-27T00:59:46.059863Z",
-      "kind": "found",
-      "source": "initial request",
-      "evidence": {
-       "quote": "We have this member database for our club",
-       "start": 8,
-       "end": 49,
-       "score": 100.0
-      }
-     }
-    ],
-    "relative_dates": []
-   },
-   {
     "field": "project_type",
     "field_label": "Project type",
     "label": "unclear",
-    "summary": "Client wants to upgrade the existing member database, but does not say what the upgrade involves.",
+    "summary": "Client wants the existing member database upgraded, without saying what the upgrade involves.",
     "evidence": [
      {
       "quote": "we want to upgrade it",
@@ -543,13 +846,13 @@
       "score": 100.0
      }
     ],
-    "ambiguity": "The scope of the upgrade is not defined; the request does not say what should change.",
-    "question": "You mentioned you want to upgrade your member database. Could you tell me which parts you would like to change or improve?",
+    "ambiguity": "The kind of upgrade and what changes are not defined.",
+    "question": "You mentioned that you want to upgrade your club's member database. Could you tell me what kind of upgrade you have in mind and which changes matter most to you?",
     "priority": "critical",
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:46.059863Z",
+      "at": "2026-12-28T17:00:01.522116Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -566,7 +869,7 @@
     "field": "core_features",
     "field_label": "Core features",
     "label": "unclear",
-    "summary": "Client mentions members' details and payments, followed by 'etc.', leaving the full feature list open.",
+    "summary": "Client lists member details and payments as things the system should handle, followed by 'etc.'.",
     "evidence": [
      {
       "quote": "Members details, payments etc.",
@@ -575,13 +878,13 @@
       "score": 100.0
      }
     ],
-    "ambiguity": "It is not stated which features beyond member details and payments are needed, since 'etc.' leaves the list open.",
-    "question": "You mentioned members details and payments, followed by \"etc.\" Could you list any other features you need the system to have?",
+    "ambiguity": "The 'etc.' leaves the full set of required features open.",
+    "question": "You mentioned member details and payments, followed by \"etc.\" Could you list all the other things you need the system to do?",
     "priority": "critical",
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:46.059863Z",
+      "at": "2026-12-28T17:00:01.522116Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -595,10 +898,42 @@
     "relative_dates": []
    },
    {
+    "field": "existing_system",
+    "field_label": "Existing system",
+    "label": "unclear",
+    "summary": "Client has a member database for the club but does not say what tool or format holds the data.",
+    "evidence": [
+     {
+      "quote": "We have this member database for our club",
+      "start": 8,
+      "end": 49,
+      "score": 100.0
+     }
+    ],
+    "ambiguity": "The software or format holding the data today is not named.",
+    "question": "You mentioned you have a member database for your club. Could you tell me what software or file format it currently runs on?",
+    "priority": "critical",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.522116Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": {
+       "quote": "We have this member database for our club",
+       "start": 8,
+       "end": 49,
+       "score": 100.0
+      }
+     }
+    ],
+    "relative_dates": []
+   },
+   {
     "field": "deadline",
     "field_label": "Deadline",
     "label": "unclear",
-    "summary": "Client wants the work soon, ideally as soon as possible, with no specific date or event.",
+    "summary": "Client wants the work soon, ideally as soon as possible, with no date given.",
     "evidence": [
      {
       "quote": "We'd like it soon, ideally ASAP",
@@ -607,13 +942,13 @@
       "score": 100.0
      }
     ],
-    "ambiguity": "No date or event is given; 'soon' and 'ASAP' are not a fixed deadline.",
+    "ambiguity": "No specific date or event is given.",
     "question": "You mentioned you'd like the work done soon, ideally as soon as possible. Is there a specific date or event you are aiming for?",
     "priority": "important",
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:46.059863Z",
+      "at": "2026-12-28T17:00:01.522116Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -630,7 +965,7 @@
     "field": "budget",
     "field_label": "Budget range",
     "label": "unclear",
-    "summary": "Client wants the cost kept low but gives no amount or range.",
+    "summary": "Client wants it not too expensive, with no amount or range given.",
     "evidence": [
      {
       "quote": "not too expensive",
@@ -639,13 +974,13 @@
       "score": 100.0
      }
     ],
-    "ambiguity": "No amount or range is stated; 'not too expensive' is not a figure.",
-    "question": "You mentioned you would like the cost to be not too expensive. Do you have a budget amount or range in mind for this project?",
+    "ambiguity": "No amount or range is stated.",
+    "question": "You mentioned you'd like the cost to be not too expensive. Do you have a budget amount or range in mind that you could share with me?",
     "priority": "important",
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:46.059863Z",
+      "at": "2026-12-28T17:00:01.522116Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -670,7 +1005,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:46.059863Z",
+      "at": "2026-12-28T17:00:01.522116Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -690,7 +1025,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:46.059863Z",
+      "at": "2026-12-28T17:00:01.522116Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -710,7 +1045,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:46.059863Z",
+      "at": "2026-12-28T17:00:01.522116Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -730,7 +1065,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:46.059863Z",
+      "at": "2026-12-28T17:00:01.522116Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -750,7 +1085,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:46.059863Z",
+      "at": "2026-12-28T17:00:01.522116Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -770,7 +1105,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:46.059863Z",
+      "at": "2026-12-28T17:00:01.522116Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -780,208 +1115,77 @@
    }
   ],
   "completeness": {
-   "settled": 1,
+   "settled": 0,
    "total": 11
   }
  },
- "conflict": {
-  "project_type": "informational website with class timetable and prices",
-  "topic": "Riverside Yoga Studio website",
-  "objective": "Have a simple information website with the class timetable and prices live by 10 January for the new term, within about £3,000.",
-  "template_id": "marketing_website",
-  "template_name": "Marketing website",
-  "contradictions": [
-   {
-    "id": "model-119-167",
-    "source": "model",
-    "kind": "conflict",
-    "summary": "One statement says no one needs to log in, while the other says members will log in to book classes and see past bookings.",
-    "evidence": [
-     {
-      "quote": "nobody needs to log in",
-      "start": 119,
-      "end": 141,
-      "score": 100.0
-     },
-     {
-      "quote": "Members will log in to book their classes and see their past bookings",
-      "start": 167,
-      "end": 236,
-      "score": 100.0
-     }
-    ],
-    "fields": [
-     "integrations"
-    ],
-    "question": "Will members have their own accounts to log in to, or will the site be information only?"
-   },
-   {
-    "id": "rule-239-293",
-    "source": "rule",
-    "kind": "risk",
-    "summary": "A deadline is set, but the content it depends on is still undecided.",
-    "evidence": [
-     {
-      "quote": "It has to be live by 10 January for our new term",
-      "start": 239,
-      "end": 287,
-      "score": 100.0
-     },
-     {
-      "quote": "we haven't decided what classes or prices will be on it yet",
-      "start": 293,
-      "end": 352,
-      "score": 100.0
-     }
-    ],
-    "fields": [
-     "deadline",
-     "content_supplier"
-    ],
-    "question": "You mentioned “It has to be live by 10 January for our new term”, and also “we haven't decided what classes or prices will be on it yet”. When can the content be ready, and does the date still hold?"
-   }
-  ],
+ "rush": {
+  "project_type": "new online candle shop with card payments",
+  "topic": "Tidewater Candles online shop",
+  "objective": "Launch a new online shop selling 40 candles in two sizes, with card payment and UK-only postage, in time for a big market weekend in three weeks.",
+  "template_id": "ecommerce_store",
+  "template_name": "E-commerce store",
+  "contradictions": [],
   "vague_terms": [
    {
-    "id": "ease-simple",
-    "term": "simple",
-    "category": "ease",
+    "id": "date-in-days",
+    "term": "in a number of days or weeks",
+    "category": "date",
     "spans": [
      {
-      "quote": "simple",
-      "start": 111,
-      "end": 117,
+      "quote": "in 3 weeks",
+      "start": 188,
+      "end": 198,
       "score": 100.0
      }
     ],
-    "question": "You wrote “simple”. What should be easy, and for whom: your visitors, you, or both?",
+    "question": null,
+    "covered_by": "deadline"
+   },
+   {
+    "id": "date-weekday",
+    "term": "a day of the week",
+    "category": "date",
+    "spans": [
+     {
+      "quote": "by next Friday",
+      "start": 269,
+      "end": 283,
+      "score": 100.0
+     }
+    ],
+    "question": "You wrote “by next Friday”. Which date is that?",
     "covered_by": null
    }
   ],
-  "client_name": "Maya",
+  "client_name": "Noor",
   "items": [
-   {
-    "field": "core_features",
-    "field_label": "Pages and sections",
-    "label": "confirmed",
-    "summary": "The site needs a class timetable and prices.",
-    "evidence": [
-     {
-      "quote": "we want a new website with our class timetable and prices",
-      "start": 44,
-      "end": 101,
-      "score": 100.0
-     }
-    ],
-    "ambiguity": null,
-    "question": null,
-    "priority": "critical",
-    "settled_at": "2026-12-27T00:59:53.596952Z",
-    "history": [
-     {
-      "at": "2026-12-27T00:59:53.596952Z",
-      "kind": "found",
-      "source": "initial request",
-      "evidence": {
-       "quote": "we want a new website with our class timetable and prices",
-       "start": 44,
-       "end": 101,
-       "score": 100.0
-      }
-     }
-    ],
-    "relative_dates": []
-   },
-   {
-    "field": "deadline",
-    "field_label": "Deadline",
-    "label": "confirmed",
-    "summary": "The site must be live by 10 January for the new term.",
-    "evidence": [
-     {
-      "quote": "It has to be live by 10 January for our new term",
-      "start": 239,
-      "end": 287,
-      "score": 100.0
-     }
-    ],
-    "ambiguity": null,
-    "question": null,
-    "priority": "important",
-    "settled_at": "2026-12-27T00:59:53.596952Z",
-    "history": [
-     {
-      "at": "2026-12-27T00:59:53.596952Z",
-      "kind": "found",
-      "source": "initial request",
-      "evidence": {
-       "quote": "It has to be live by 10 January for our new term",
-       "start": 239,
-       "end": 287,
-       "score": 100.0
-      }
-     }
-    ],
-    "relative_dates": []
-   },
-   {
-    "field": "budget",
-    "field_label": "Budget range",
-    "label": "confirmed",
-    "summary": "Client's budget is about £3,000.",
-    "evidence": [
-     {
-      "quote": "Our budget is about £3,000.",
-      "start": 354,
-      "end": 381,
-      "score": 100.0
-     }
-    ],
-    "ambiguity": null,
-    "question": null,
-    "priority": "important",
-    "settled_at": "2026-12-27T00:59:53.596952Z",
-    "history": [
-     {
-      "at": "2026-12-27T00:59:53.596952Z",
-      "kind": "found",
-      "source": "initial request",
-      "evidence": {
-       "quote": "Our budget is about £3,000.",
-       "start": 354,
-       "end": 381,
-       "score": 100.0
-      }
-     }
-    ],
-    "relative_dates": []
-   },
    {
     "field": "project_type",
     "field_label": "Project type",
-    "label": "unclear",
-    "summary": "Client wants a new website but does not say whether it should be a single landing page or a multi-page site.",
+    "label": "confirmed",
+    "summary": "Client wants a new online shop.",
     "evidence": [
      {
-      "quote": "we want a new website",
-      "start": 44,
-      "end": 65,
+      "quote": "We need a new online shop",
+      "start": 42,
+      "end": 67,
       "score": 100.0
      }
     ],
-    "ambiguity": "Not stated whether the site is a single landing page or a multi-page site.",
-    "question": "You mentioned you want a new website. Would you like it to be a single page, or a site with several pages?",
+    "ambiguity": null,
+    "question": null,
     "priority": "critical",
-    "settled_at": null,
+    "settled_at": "2026-12-28T17:00:01.523851Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:53.596952Z",
+      "at": "2026-12-28T17:00:01.523851Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
-       "quote": "we want a new website",
-       "start": 44,
-       "end": 65,
+       "quote": "We need a new online shop",
+       "start": 42,
+       "end": 67,
        "score": 100.0
       }
      }
@@ -991,29 +1195,29 @@
    {
     "field": "content_supplier",
     "field_label": "Who supplies content",
-    "label": "unclear",
-    "summary": "Client has not yet decided which classes and prices will appear on the site.",
+    "label": "confirmed",
+    "summary": "Client will send the photos by next Friday.",
     "evidence": [
      {
-      "quote": "we haven't decided what classes or prices will be on it yet",
-      "start": 293,
-      "end": 352,
+      "quote": "I can send you the photos by next Friday.",
+      "start": 243,
+      "end": 284,
       "score": 100.0
      }
     ],
-    "ambiguity": "Not stated who will supply the class and price content, or by when.",
-    "question": "You mentioned you haven't decided yet what classes or prices will be on the site. Who will provide that information, and by when?",
+    "ambiguity": null,
+    "question": null,
     "priority": "critical",
-    "settled_at": null,
+    "settled_at": "2026-12-28T17:00:01.523851Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:53.596952Z",
+      "at": "2026-12-28T17:00:01.523851Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
-       "quote": "we haven't decided what classes or prices will be on it yet",
-       "start": 293,
-       "end": 352,
+       "quote": "I can send you the photos by next Friday.",
+       "start": 243,
+       "end": 284,
        "score": 100.0
       }
      }
@@ -1021,33 +1225,151 @@
     "relative_dates": []
    },
    {
-    "field": "integrations",
-    "field_label": "Forms and integrations",
-    "label": "unclear",
-    "summary": "Members will log in to book classes and see past bookings, but it is not stated whether this happens on this website or elsewhere.",
+    "field": "product_catalogue",
+    "field_label": "Product catalogue",
+    "label": "confirmed",
+    "summary": "40 candles, each available in two sizes.",
     "evidence": [
      {
-      "quote": "Members will log in to book their classes and see their past bookings.",
-      "start": 167,
-      "end": 237,
+      "quote": "for our 40 candles, each in two sizes",
+      "start": 68,
+      "end": 105,
       "score": 100.0
      }
     ],
-    "ambiguity": "Unclear whether class booking and member login are part of this site or a separate booking system.",
-    "question": "You mentioned that members will log in to book their classes and see their past bookings. Should that booking and login be part of this new website, or is it a separate booking system?",
-    "priority": "optional",
-    "settled_at": null,
+    "ambiguity": null,
+    "question": null,
+    "priority": "critical",
+    "settled_at": "2026-12-28T17:00:01.523851Z",
     "history": [
      {
-      "at": "2026-12-27T00:59:53.596952Z",
+      "at": "2026-12-28T17:00:01.523851Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
-       "quote": "Members will log in to book their classes and see their past bookings.",
-       "start": 167,
-       "end": 237,
+       "quote": "for our 40 candles, each in two sizes",
+       "start": 68,
+       "end": 105,
        "score": 100.0
       }
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "payments",
+    "field_label": "Payments",
+    "label": "confirmed",
+    "summary": "Customers should pay by card.",
+    "evidence": [
+     {
+      "quote": "Customers should pay by card",
+      "start": 107,
+      "end": 135,
+      "score": 100.0
+     }
+    ],
+    "ambiguity": null,
+    "question": null,
+    "priority": "critical",
+    "settled_at": "2026-12-28T17:00:01.523851Z",
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.523851Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": {
+       "quote": "Customers should pay by card",
+       "start": 107,
+       "end": 135,
+       "score": 100.0
+      }
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "deadline",
+    "field_label": "Deadline",
+    "label": "unclear",
+    "summary": "Shop must be live within 3 weeks for a big market weekend.",
+    "evidence": [
+     {
+      "quote": "It has to be live in 3 weeks, because we have a big market that weekend.",
+      "start": 170,
+      "end": 242,
+      "score": 100.0
+     }
+    ],
+    "ambiguity": "The client gave a day relative to when they wrote (“in 3 weeks”), not a calendar date.",
+    "question": "You wrote “in 3 weeks”. Which date is that?",
+    "priority": "important",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.523851Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": {
+       "quote": "It has to be live in 3 weeks, because we have a big market that weekend.",
+       "start": 170,
+       "end": 242,
+       "score": 100.0
+      }
+     }
+    ],
+    "relative_dates": [
+     "in 3 weeks"
+    ]
+   },
+   {
+    "field": "shipping",
+    "field_label": "Shipping and delivery",
+    "label": "unclear",
+    "summary": "Orders are posted within the UK only; how shipping costs are worked out is not stated.",
+    "evidence": [
+     {
+      "quote": "we only post within the UK",
+      "start": 141,
+      "end": 167,
+      "score": 100.0
+     }
+    ],
+    "ambiguity": "How shipping costs are calculated is not stated.",
+    "question": "You mentioned that you only post within the UK. Could you tell me how you would like shipping costs to be worked out, for example a flat fee, free over a certain amount, or something else?",
+    "priority": "important",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.523851Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": {
+       "quote": "we only post within the UK",
+       "start": 141,
+       "end": 167,
+       "score": 100.0
+      }
+     }
+    ],
+    "relative_dates": []
+   },
+   {
+    "field": "core_features",
+    "field_label": "Core features",
+    "label": "missing",
+    "summary": null,
+    "evidence": [],
+    "ambiguity": null,
+    "question": "Apart from browsing and buying, what should customers be able to do in the shop?",
+    "priority": "important",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.523851Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": null
      }
     ],
     "relative_dates": []
@@ -1064,7 +1386,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:53.596952Z",
+      "at": "2026-12-28T17:00:01.523851Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -1073,18 +1395,18 @@
     "relative_dates": []
    },
    {
-    "field": "site_goal",
-    "field_label": "Main visitor action",
+    "field": "budget",
+    "field_label": "Budget range",
     "label": "missing",
     "summary": null,
     "evidence": [],
     "ambiguity": null,
-    "question": "What is the main thing you want visitors to do on the site, such as call you, book or sign up?",
+    "question": "Do you have a budget range in mind for this?",
     "priority": "important",
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:53.596952Z",
+      "at": "2026-12-28T17:00:01.523851Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -1093,38 +1415,18 @@
     "relative_dates": []
    },
    {
-    "field": "branding",
-    "field_label": "Branding and style",
+    "field": "shop_platform",
+    "field_label": "Shop platform",
     "label": "missing",
     "summary": null,
     "evidence": [],
     "ambiguity": null,
-    "question": "Do you already have a logo, colours and fonts, and is there a site whose style you like?",
+    "question": "Do you have a preferred shop platform such as Shopify or WooCommerce, or are you already using one?",
     "priority": "important",
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:53.596952Z",
-      "kind": "found",
-      "source": "initial request",
-      "evidence": null
-     }
-    ],
-    "relative_dates": []
-   },
-   {
-    "field": "hosting",
-    "field_label": "Hosting and domain",
-    "label": "missing",
-    "summary": null,
-    "evidence": [],
-    "ambiguity": null,
-    "question": "Do you already have a domain name or hosting, or should we arrange them?",
-    "priority": "optional",
-    "settled_at": null,
-    "history": [
-     {
-      "at": "2026-12-27T00:59:53.596952Z",
+      "at": "2026-12-28T17:00:01.523851Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -1134,17 +1436,17 @@
    },
    {
     "field": "maintenance",
-    "field_label": "Updates after launch",
+    "field_label": "Day-to-day running",
     "label": "missing",
     "summary": null,
     "evidence": [],
     "ambiguity": null,
-    "question": "After launch, will you update the content yourself, or should we look after it?",
+    "question": "After launch, who will add products, process orders and keep the shop up to date?",
     "priority": "optional",
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T00:59:53.596952Z",
+      "at": "2026-12-28T17:00:01.523851Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -1154,14 +1456,14 @@
    }
   ],
   "completeness": {
-   "settled": 3,
+   "settled": 4,
    "total": 11
   }
  },
  "seed": {
-  "project_type": "online repair booking system",
-  "topic": "Northside Cycle repair booking system",
-  "objective": "Let customers book repair slots online instead of by phone, replacing the paper diary, with each mechanic able to see their own daily jobs.",
+  "project_type": "online repair booking system with mechanic job views",
+  "topic": "Northside Cycle Repairs booking system",
+  "objective": "Let customers book repair slots online instead of by phone, replacing the paper diary, with each mechanic seeing their own daily jobs.",
   "template_id": "web_application",
   "template_name": "Web application",
   "contradictions": [],
@@ -1185,63 +1487,31 @@
   "client_name": "Tom",
   "items": [
    {
-    "field": "project_type",
-    "field_label": "Project type",
-    "label": "confirmed",
-    "summary": "Client wants a web-based online booking system for repair slots.",
-    "evidence": [
-     {
-      "quote": "We want customers to be able to book a repair slot online instead of phoning us.",
-      "start": 35,
-      "end": 115,
-      "score": 100.0
-     }
-    ],
-    "ambiguity": null,
-    "question": null,
-    "priority": "critical",
-    "settled_at": "2026-12-27T01:00:06.510666Z",
-    "history": [
-     {
-      "at": "2026-12-27T01:00:06.510666Z",
-      "kind": "found",
-      "source": "initial request",
-      "evidence": {
-       "quote": "We want customers to be able to book a repair slot online instead of phoning us.",
-       "start": 35,
-       "end": 115,
-       "score": 100.0
-      }
-     }
-    ],
-    "relative_dates": []
-   },
-   {
     "field": "core_features",
     "field_label": "Core features",
     "label": "confirmed",
-    "summary": "Customers can book repair slots online.",
+    "summary": "Customers can book a repair slot online; each mechanic can see their own jobs for the day.",
     "evidence": [
      {
-      "quote": "We want customers to be able to book a repair slot online instead of phoning us.",
+      "quote": "We want customers to be able to book a repair slot online instead of phoning us. Right now we keep bookings in a paper diary. There are two mechanics, and we would like each to see their own jobs for the day.",
       "start": 35,
-      "end": 115,
+      "end": 243,
       "score": 100.0
      }
     ],
     "ambiguity": null,
     "question": null,
     "priority": "critical",
-    "settled_at": "2026-12-27T01:00:06.510666Z",
+    "settled_at": "2026-12-28T17:00:01.525507Z",
     "history": [
      {
-      "at": "2026-12-27T01:00:06.510666Z",
+      "at": "2026-12-28T17:00:01.525507Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
-       "quote": "We want customers to be able to book a repair slot online instead of phoning us.",
+       "quote": "We want customers to be able to book a repair slot online instead of phoning us. Right now we keep bookings in a paper diary. There are two mechanics, and we would like each to see their own jobs for the day.",
        "start": 35,
-       "end": 115,
+       "end": 243,
        "score": 100.0
       }
      }
@@ -1264,10 +1534,10 @@
     "ambiguity": null,
     "question": null,
     "priority": "critical",
-    "settled_at": "2026-12-27T01:00:06.510666Z",
+    "settled_at": "2026-12-28T17:00:01.525507Z",
     "history": [
      {
-      "at": "2026-12-27T01:00:06.510666Z",
+      "at": "2026-12-28T17:00:01.525507Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -1284,7 +1554,7 @@
     "field": "user_roles",
     "field_label": "User roles",
     "label": "confirmed",
-    "summary": "Two mechanics each see their own jobs for the day.",
+    "summary": "Two mechanics, each able to see their own jobs for the day; customers book slots online.",
     "evidence": [
      {
       "quote": "There are two mechanics, and we would like each to see their own jobs for the day.",
@@ -1296,10 +1566,10 @@
     "ambiguity": null,
     "question": null,
     "priority": "important",
-    "settled_at": "2026-12-27T01:00:06.510666Z",
+    "settled_at": "2026-12-28T17:00:01.525507Z",
     "history": [
      {
-      "at": "2026-12-27T01:00:06.510666Z",
+      "at": "2026-12-28T17:00:01.525507Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -1313,10 +1583,42 @@
     "relative_dates": []
    },
    {
+    "field": "project_type",
+    "field_label": "Project type",
+    "label": "unclear",
+    "summary": "Client wants an online booking capability; the kind of product (website, web app, portal or upgrade) is not named.",
+    "evidence": [
+     {
+      "quote": "We want customers to be able to book a repair slot online instead of phoning us.",
+      "start": 35,
+      "end": 115,
+      "score": 100.0
+     }
+    ],
+    "ambiguity": "The request does not say whether this is a website, web app, portal or upgrade of an existing system.",
+    "question": "You mentioned that customers should be able to book a repair slot online instead of phoning you. Would you like this to be a new website, a web app, a customer portal, or an upgrade to something you already use?",
+    "priority": "critical",
+    "settled_at": null,
+    "history": [
+     {
+      "at": "2026-12-28T17:00:01.525507Z",
+      "kind": "found",
+      "source": "initial request",
+      "evidence": {
+       "quote": "We want customers to be able to book a repair slot online instead of phoning us.",
+       "start": 35,
+       "end": 115,
+       "score": 100.0
+      }
+     }
+    ],
+    "relative_dates": []
+   },
+   {
     "field": "deadline",
     "field_label": "Deadline",
     "label": "unclear",
-    "summary": "Client wants the work ready before spring, but no specific date is given.",
+    "summary": "Client wants the budget settled before spring; no deadline for the work itself is given.",
     "evidence": [
      {
       "quote": "It would be good to have it before spring.",
@@ -1325,13 +1627,13 @@
       "score": 100.0
      }
     ],
-    "ambiguity": "The exact date or year for 'before spring' is not stated.",
-    "question": "You mentioned you would like it finished before spring. Which date or year would you like the work completed by?",
+    "ambiguity": "It is unclear whether 'it' refers to the budget or the finished work, and no specific date is given.",
+    "question": "You mentioned it would be good to have it before spring. Did you mean you would like the budget settled before spring, or the finished work ready by then? If you have a specific date in mind, could you let me know?",
     "priority": "important",
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T01:00:06.510666Z",
+      "at": "2026-12-28T17:00:01.525507Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -1348,7 +1650,7 @@
     "field": "budget",
     "field_label": "Budget range",
     "label": "unclear",
-    "summary": "Client has not settled on a budget.",
+    "summary": "Budget has not been settled yet.",
     "evidence": [
      {
       "quote": "We have not settled on a budget yet.",
@@ -1357,13 +1659,13 @@
       "score": 100.0
      }
     ],
-    "ambiguity": "No budget amount or range has been decided.",
-    "question": "You mentioned you have not settled on a budget yet. Do you have a rough amount or range in mind, or would you prefer to discuss it once you have had a proposal?",
+    "ambiguity": "No budget amount or range is given.",
+    "question": "You mentioned you have not settled on a budget yet. Do you have a rough amount or range in mind that you would be comfortable sharing?",
     "priority": "important",
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T01:00:06.510666Z",
+      "at": "2026-12-28T17:00:01.525507Z",
       "kind": "found",
       "source": "initial request",
       "evidence": {
@@ -1388,7 +1690,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T01:00:06.510666Z",
+      "at": "2026-12-28T17:00:01.525507Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -1408,7 +1710,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T01:00:06.510666Z",
+      "at": "2026-12-28T17:00:01.525507Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -1428,7 +1730,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T01:00:06.510666Z",
+      "at": "2026-12-28T17:00:01.525507Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -1448,7 +1750,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T01:00:06.510666Z",
+      "at": "2026-12-28T17:00:01.525507Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -1468,7 +1770,7 @@
     "settled_at": null,
     "history": [
      {
-      "at": "2026-12-27T01:00:06.510666Z",
+      "at": "2026-12-28T17:00:01.525507Z",
       "kind": "found",
       "source": "initial request",
       "evidence": null
@@ -1478,7 +1780,7 @@
    }
   ],
   "completeness": {
-   "settled": 4,
+   "settled": 3,
    "total": 11
   }
  }

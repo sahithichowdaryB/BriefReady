@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { forgetTried } from '../lib/tried'
 import { Button } from '../widgets'
 import { useBusy } from '../lib/useBusy'
 import { supabase } from '../lib/supabase'
@@ -50,6 +51,7 @@ export function AuthPage() {
     setDemoError(null)
     setBusy(true)
     // A new anonymous user each time: nobody shares a workspace, and there is no password to type.
+    forgetTried()
     const { error: failure } = await supabase.auth
       .signInAnonymously()
       .catch((e: Error) => ({ error: { code: undefined, message: e.message } }))

@@ -38,7 +38,9 @@ import { buildTimeline } from './lib/history'
 import { fetchLayouts, type Layout } from './lib/layouts'
 import { countProblems } from './lib/problems'
 import { redact } from './lib/redact'
-import { preparedResult, sampleFor, SAMPLES } from './lib/samples'
+import { followUpsFor, preparedResult, REWORDINGS, sampleFor, SAMPLES } from './lib/samples'
+import { tried, type Feature } from './lib/tried'
+import { ThingsToTry } from './components/ThingsToTry'
 import { applyReplies, openFieldsOf } from './lib/replies'
 import { agreedOf, scopeChecksOf, scopeKey } from './lib/scope'
 import { statusOf } from './lib/status'
@@ -229,7 +231,11 @@ function Workspace({ session }: { session: Session | null }) {
       openFields={openFieldsOf(v.items)}
       labelOf={(field) => v.items.find((i) => i.field === field)?.field_label ?? field}
       replies={replies}
-      onApply={(reply) => setReplies((current) => [...current, reply])}
+      onApply={(reply) => {
+        setReplies((current) => [...current, reply])
+        tried('reply')
+      }}
+      samples={demo ? followUpsFor(sourceText).replies : undefined}
       onRemove={(id) => setReplies((current) => current.filter((r) => r.id !== id))}
       onChangeDate={(id, day) => setReplies((current) => current.map((r) => (r.id === id ? { ...r, received_on: day } : r)))}
     />
@@ -244,13 +250,32 @@ function Workspace({ session }: { session: Session | null }) {
       checks={scopeChecksOf(edits)}
       onKeep={(check: ScopeCheck) => handleEdit(scopeKey(check.id), { scope: check })}
       onRemove={(id) => handleEdit(scopeKey(id), null)}
+      samples={demo ? followUpsFor(sourceText).messages : undefined}
     />
   )
 
   // A brief item's words, highlighted and brought into view (on a phone they are above the list).
   const showQuote = (field: string) => {
     setSelectedField(field)
+    tried('quote')
     document.querySelector(`mark[data-fields~="${CSS.escape(field)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+
+  // The demo's "Things to try": go to the feature, opening its section if it is folded away.
+  const goTo = (feature: Feature) => {
+    if (feature === 'saved' || feature === 'templates') {
+      tried(feature)
+      navigate(feature, null)
+      return
+    }
+    if (feature === 'analyse' || feature === 'voice') {
+      if (savedId !== null) startNew()
+      setTimeout(() => document.getElementById(feature === 'voice' ? 'sample-recording' : 'analyse')?.focus())
+      return
+    }
+    const place = document.getElementById({ quote: 'draft', refine: 'email', ask: 'email', reply: 'reply', scope: 'scope', pdf: 'export' }[feature])
+    if (feature === 'reply' || feature === 'scope') place?.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')?.click()
+    place?.scrollIntoView({ block: 'start' })
   }
 
   const handleEdit = (field: string, edit: ItemEdit | null) =>
@@ -382,6 +407,7 @@ function Workspace({ session }: { session: Session | null }) {
 
     try {
       await show(await analyze(text, templateId))
+      tried('analyse')
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Something went wrong.'
       // An unchanged sample has a result made earlier: show that, clearly labelled, rather than nothing.
@@ -412,6 +438,8 @@ function Workspace({ session }: { session: Session | null }) {
           <h1 className="page-title mb-8">New brief</h1>
 
           <PasteInput key={newKey} templates={templates} loading={loading} onAnalyse={handleAnalyse} samples={demo ? SAMPLES : undefined} voice />
+
+          {demo && <ThingsToTry hasBrief={false} onGo={goTo} />}
 
           <div className="mt-6">
             <HowItWorks />
@@ -458,6 +486,7 @@ function Workspace({ session }: { session: Session | null }) {
 
         {view && showBrief && (
           <>
+            {demo && savedMode && <ThingsToTry hasBrief onGo={goTo} />}
             <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm empty:hidden">
               {view.contradictions.some((c) => !c.dismissed) && (
                 <Button variant="link-strong" onClick={() => document.getElementById('conflicts')?.scrollIntoView({ block: 'start' })}>
@@ -490,7 +519,7 @@ function Workspace({ session }: { session: Session | null }) {
                   onSelectVague={setSelectedVague}
                 />
               }
-              draft={<BriefView brief={view} edits={edits} selectedField={selectedField} onSelect={showQuote} onEdit={handleEdit} />}
+              draft={<div id="draft" className="scroll-mt-20"><BriefView brief={view} edits={edits} selectedField={selectedField} onSelect={showQuote} onEdit={handleEdit} /></div>}
               conflicts={
                 <div id="conflicts" className="scroll-mt-20">
                   <ConflictsPanel
@@ -519,23 +548,32 @@ function Workspace({ session }: { session: Session | null }) {
               }
               email={
                 <div id="email" className="scroll-mt-20">
-                  <ClarificationEmail key={analysisId} brief={view} asked={asked} onAsk={(ask) => setAsked((current) => [...current, ask])} />
+                  <ClarificationEmail
+                    key={analysisId}
+                    brief={view}
+                    asked={asked}
+                    onAsk={(ask) => {
+                      setAsked((current) => [...current, ask])
+                      tried('ask')
+                    }}
+                    samples={demo ? REWORDINGS : undefined}
+                  />
                 </div>
               }
               followUps={
                 <>
-                  <Collapsible key={`reply-${analysisId}`} title="Client's reply" hint="When they answer your questions, paste it here." defaultOpen={replies.length > 0}>
+                  <Collapsible id="reply" key={`reply-${analysisId}`} title="Client's reply" hint="When they answer your questions, paste it here." defaultOpen={replies.length > 0}>
                     {replyPanel(view)}
                   </Collapsible>
                   {savedMode && (
-                    <Collapsible key={`scope-${analysisId}`} title="New request from the client" hint="Check a later message against what was agreed." defaultOpen={scopeChecksOf(edits).length > 0}>
+                    <Collapsible id="scope" key={`scope-${analysisId}`} title="New request from the client" hint="Check a later message against what was agreed." defaultOpen={scopeChecksOf(edits).length > 0}>
                       {scopePanel(view)}
                     </Collapsible>
                   )}
                 </>
               }
               history={<HistoryPanel timeline={timeline} onRemoveAsk={(id) => setAsked((current) => current.filter((a) => a.id !== id))} />}
-              exportBar={<ExportBar view={view} sourceText={sourceText} layouts={layouts} author={author} />}
+              exportBar={<div id="export" className="scroll-mt-20"><ExportBar view={view} sourceText={sourceText} layouts={layouts} author={author} /></div>}
             />
           </>
         )}

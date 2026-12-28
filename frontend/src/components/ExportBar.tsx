@@ -7,6 +7,7 @@ import { TemplateError } from '../lib/mustache.ts'
 import { buildPdfData } from '../lib/pdfData.ts'
 import { renderLayout } from '../lib/pdfRender'
 import { printHtml } from '../lib/printHtml'
+import { tried } from '../lib/tried'
 
 interface Props {
   view: ViewBrief
@@ -40,6 +41,7 @@ export function ExportBar({ view, sourceText, layouts, author }: Props) {
     try {
       const { document: page } = renderLayout(layout.html, buildPdfData(doc, author), doc.title)
       printHtml(page, stem)
+      tried('pdf')
     } catch (e) {
       if (!(e instanceof TemplateError)) throw e
       console.error('Layout cannot be used', layout.name, e.message)

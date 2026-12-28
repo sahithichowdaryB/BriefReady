@@ -5,16 +5,21 @@ import { useCopy } from '../lib/useCopy'
 import { refineEmail } from '../lib/api'
 import { dayOf } from '../lib/replies'
 import type { Ask } from '../types/brief'
+import type { SampleText } from '../lib/samples'
+import { tried } from '../lib/tried'
 import { RecordAsk } from './RecordAsk'
+import { SampleChips } from './SampleChips'
 
 interface Props {
   brief: EmailSource
   /** The days already recorded, and how to record another. */
   asked: Ask[]
   onAsk: (ask: Ask) => void
+  /** Ready-made ways to reword it, for the demo. */
+  samples?: SampleText[]
 }
 
-export function ClarificationEmail({ brief, asked, onAsk }: Props) {
+export function ClarificationEmail({ brief, asked, onAsk, samples }: Props) {
   const [recording, setRecording] = useState(false)
   const draft = buildEmail(brief)
   // null until the freelancer types in the box: until then the text follows the brief.
@@ -43,6 +48,7 @@ export function ClarificationEmail({ brief, asked, onAsk }: Props) {
       setBefore(body)
       setTyped(revised)
       setInstruction('')
+      tried('refine')
     } catch (err) {
       setRefineError(err instanceof Error ? err.message : 'Could not rewrite the email')
     } finally {
@@ -88,6 +94,11 @@ export function ClarificationEmail({ brief, asked, onAsk }: Props) {
           className="input resize-y p-4 leading-relaxed"
         />
       </label>
+      {samples && (
+        <div className="mt-3">
+          <SampleChips name="Ways to change the email" samples={samples} current={instruction} onPick={setInstruction} disabled={refining} />
+        </div>
+      )}
       <form onSubmit={refine} className="mt-3 flex flex-wrap items-center gap-2">
         <label className="min-w-0 flex-1">
           <span className="sr-only">How should the email change?</span>

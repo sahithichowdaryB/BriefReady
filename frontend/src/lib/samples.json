@@ -8,17 +8,161 @@
     {
       "id": "clear",
       "label": "A clear request",
-      "text": "Hi,\n\nI run Greenleaf Bakery and we need a website for the shop. It should have a home page, our menu, opening hours and a contact page with a map. The main goal is to get more people ordering celebration cakes, so there should be an enquiry form for cake orders.\n\nWe already have a logo and our colours are dark green and cream. I will write all the text and send the photos by 15 January. We need it live by 1 March, and our budget is £2,500. Please host it for us and use our domain, which we already own. We would like you to do small monthly updates after launch. It is finished when the site is live and the enquiry form reaches our inbox.\n\nThanks,\nPriya"
+      "text": "Hi,\n\nI run Greenleaf Bakery and we need a website for the shop. It should have a home page, our menu, opening hours and a contact page with a map. The main goal is to get more people ordering celebration cakes, so there should be an enquiry form for cake orders.\n\nWe already have a logo and our colours are dark green and cream. I will write all the text and send the photos by 15 January. We need it live by 1 March, and our budget is £2,500. Please host it for us and use our domain, which we already own. It is finished when the site is live and the enquiry form reaches our inbox.\n\nThanks,\nPriya"
     },
     {
       "id": "vague",
       "label": "A vague request",
       "text": "Hello,\n\nWe have this member database for our club and we want to upgrade it. It should be simple and clean, something modern. We'd like it soon, ideally ASAP, and not too expensive. Members details, payments etc. How do you do it and what's the cost?\n\nRegards,\nSam"
+    },
+    {
+      "id": "rush",
+      "label": "A rushed message with contact details",
+      "text": "Hi,\n\nThis is Noor from Tidewater Candles. We need a new online shop for our 40 candles, each in two sizes. Customers should pay by card, and we only post within the UK.\n\nIt has to be live in 3 weeks, because we have a big market that weekend. I can send you the photos by next Friday.\n\nYou can reach me at noor@tidewater-candles.example or on 07700 900123.\n\nThanks,\nNoor",
+      "redacted": "Hi,\n\nThis is Noor from Tidewater Candles. We need a new online shop for our 40 candles, each in two sizes. Customers should pay by card, and we only post within the UK.\n\nIt has to be live in 3 weeks, because we have a big market that weekend. I can send you the photos by next Friday.\n\nYou can reach me at [EMAIL] or on [PHONE].\n\nThanks,\nNoor"
     }
   ],
   "seed": {
     "id": "seed",
     "label": "Northside Cycle Repairs",
     "text": "Hi,\n\nNorthside Cycle Repairs here. We want customers to be able to book a repair slot online instead of phoning us. Right now we keep bookings in a paper diary. There are two mechanics, and we would like each to see their own jobs for the day. We have not settled on a budget yet. It would be good to have it before spring.\n\nCheers,\nTom"
+  },
+  "followUps": {
+    "conflict": {
+      "replies": [
+        {
+          "label": "A reply that settles a lot",
+          "text": "Hi,\n\nSorry for the mix-up. Nobody needs to log in: please leave out the member booking. It should be a single landing page.\n\nI will write the class list and prices myself and send them by 3 January. We already have a logo, and our colours are sage green and white. The job is finished when the page is live and shows the full timetable.\n\nMaya"
+        },
+        {
+          "label": "A vague reply",
+          "text": "Hi,\n\nThanks for the questions. I'm still not sure about the log in, maybe we'll want it later. Someone here will probably send you the class list at some point.\n\nMaya"
+        }
+      ],
+      "messages": [
+        {
+          "label": "Asks for extras",
+          "text": "Hi,\n\nOne more thing. Could you also add a blog and a page in Spanish? And we now need it live by 3 January instead.\n\nMaya"
+        },
+        {
+          "label": "Stays within the brief",
+          "text": "Hi,\n\nJust checking we are still on track to have the timetable and prices live by 10 January.\n\nMaya"
+        }
+      ]
+    },
+    "clear": {
+      "replies": [
+        {
+          "label": "A reply that settles it",
+          "text": "Hi,\n\nAfter launch, please look after the site for us. Once a month I will email you the new menu and photos, and you make the changes.\n\nPriya"
+        },
+        {
+          "label": "A vague reply",
+          "text": "Hi,\n\nI haven't really thought about the updates yet. Let's see how it goes after launch.\n\nPriya"
+        }
+      ],
+      "messages": [
+        {
+          "label": "Asks for extras",
+          "text": "Hi,\n\nCould customers also pay for their cakes online when they order? And we would now like it live by 14 February instead of 1 March.\n\nPriya"
+        },
+        {
+          "label": "Stays within the brief",
+          "text": "Hi,\n\nI'm working on the text now and you will have it with the photos by 15 January, as agreed.\n\nPriya"
+        }
+      ]
+    },
+    "vague": {
+      "replies": [
+        {
+          "label": "A reply that settles a lot",
+          "text": "Hi,\n\nWe want to replace the old database with a new web application. We have about 350 members. The treasurer needs to see payments, and the secretary edits member details.\n\nWe need it by 30 April and our budget is £4,000. I will send you the member list as a spreadsheet next week. Please arrange the hosting for us.\n\nSam"
+        },
+        {
+          "label": "A vague reply",
+          "text": "Hi,\n\nNot sure about the budget yet, we need to ask the committee. We'd just like it to be easier to use.\n\nSam"
+        }
+      ],
+      "messages": [
+        {
+          "label": "Asks for extras",
+          "text": "Hi,\n\nCould you also build us a phone app, and send a newsletter to all the members every month?\n\nSam"
+        },
+        {
+          "label": "Stays within the brief",
+          "text": "Hi,\n\nJust to say the member database is still the one we use every day.\n\nSam"
+        }
+      ]
+    },
+    "rush": {
+      "replies": [
+        {
+          "label": "A reply that settles a lot",
+          "text": "Hi,\n\nOur budget is £3,500. I will write the product descriptions and send them with the photos. We would like to use Shopify. Delivery is £3.95 on every order. I will add new products and pack the orders myself. It is finished when a customer can buy a candle and pay by card.\n\nNoor"
+        },
+        {
+          "label": "A vague reply",
+          "text": "Hi,\n\nWe haven't settled the budget. A friend mentioned Shopify, but I don't know if that's right for us.\n\nNoor"
+        }
+      ],
+      "messages": [
+        {
+          "label": "Asks for extras",
+          "text": "Hi,\n\nCould we also sell to customers in France and Germany, and add a loyalty points scheme?\n\nNoor"
+        },
+        {
+          "label": "Stays within the brief",
+          "text": "Hi,\n\nQuick note: it is still 40 candles in two sizes, and card payments only.\n\nNoor"
+        }
+      ]
+    },
+    "seed": {
+      "replies": [
+        {
+          "label": "A reply that settles a lot",
+          "text": "Hi,\n\nWe need it live by 15 March 2027. Our budget is £6,000. We get about 20 repairs a day. I will send you the list of repair types and prices by the end of January.\n\nWe don't have a domain or hosting, so please arrange both. It is finished when customers can book a slot and both mechanics can see their jobs for the day. After launch, please look after updates for us.\n\nTom"
+        },
+        {
+          "label": "A vague reply",
+          "text": "Hi,\n\nBefore spring would be nice, but there's no real date. We're still talking about the budget.\n\nTom"
+        }
+      ],
+      "messages": [
+        {
+          "label": "Asks for extras",
+          "text": "Hi,\n\nCould it also send customers a text message when their bike is ready, and let them buy spare parts online?\n\nTom"
+        },
+        {
+          "label": "Stays within the brief",
+          "text": "Hi,\n\nTo confirm, there are still two mechanics and each should see their own jobs for the day.\n\nTom"
+        }
+      ]
+    },
+    "other": {
+      "replies": [
+        {
+          "label": "A reply that settles a lot",
+          "text": "Hi,\n\nThanks for your questions. Our budget is £4,000 and we need it live by 30 April 2027. I will write all the text and send the photos by 31 March. We already own a domain, but please arrange the hosting.\n\nIt is finished when it is live and I have checked every part of it. After launch, we would like you to look after the updates.\n\nKind regards"
+        },
+        {
+          "label": "A vague reply",
+          "text": "Hi,\n\nWe're not sure about the budget yet, and there's no fixed date. Someone here will probably send the text.\n\nKind regards"
+        }
+      ],
+      "messages": [
+        {
+          "label": "Asks for extras",
+          "text": "Hi,\n\nCould you also build us a phone app, and translate everything into French and German?\n\nKind regards"
+        },
+        {
+          "label": "Stays within the brief",
+          "text": "Hi,\n\nThanks for the summary. That all looks right to me, nothing to add.\n\nKind regards"
+        }
+      ]
+    }
+  },
+  "recording": {
+    "file": "/samples/client-call.opus",
+    "transcript": "Hello, I run a small bakery and need a website for it. It has to be live by 14th March 2027 because we are launching a new menu that week. I haven't decided yet what the pages should see and I'm not sure who will write the text or take the photos."
   }
 }

@@ -2,7 +2,7 @@
 
 **Paste a client's own words and get a brief that separates what they confirmed from what they never said, without inventing the difference.**
 
-**Live app:** _to be added: paste the deployed address here_
+**Live app:** http://13.53.136.63/
 
 ![A brief in BriefReady: the client's request with highlighted quotes on the left, the draft brief with Confirmed and Unclear labels on the right](docs/screenshot.png)
 
@@ -11,14 +11,29 @@
 No account and nothing to type.
 
 1. Press **Try the demo**. You get a private workspace of your own.
-2. A sample that contradicts itself is already filled in (there are also a clear one and a vague one).
+2. A sample that contradicts itself is already filled in (there are also a clear one, a vague one and a rushed one with contact details to hide).
 3. Press **Analyse**. A live analysis usually takes 5 to 15 seconds.
 4. Click an item in the draft brief: its source words light up in the request. Green is Confirmed, yellow is Unclear.
 5. Scroll to the conflict ("no one logs in" against "members log in") and the risk (a fixed date with undecided content).
 6. Read the drafted email, press **Record that I asked** beside **Copy email**, then **Record**. The status becomes **Waiting for reply**.
 7. Open **Saved briefs**: your brief is there with the same status, next to a ready-made example brief.
 
-If live analysis is unavailable, an unchanged sample shows a result prepared earlier, under a banner that says so.
+### Try every feature
+
+Each brief opens with a **Things to try** list. Its buttons take you to a feature, and **Try a sample** fills the box there, so you never need text of your own. Items are ticked once you have used them.
+
+| Feature | Sample to use |
+|---|---|
+| Voice input | **Try a sample recording**: a made-up client call, transcribed live |
+| Reword the email | **Shorter**, **Friendlier** or **More formal**, then **Refine** |
+| Client's reply | A reply that settles a lot, or a vague one that should settle nothing |
+| New request from the client | A message asking for extras, or one that stays within the brief and should not be flagged |
+| Hidden contact details and "in 3 weeks" turned into a date | **A rushed message with contact details** |
+| Save as PDF, Saved briefs, Templates | Nothing needed |
+
+Trying everything uses about 6 of the 30 AI requests each session has per day.
+
+If live analysis is unavailable, an unchanged sample shows a result prepared earlier, under a banner that says so. The sample recording falls back to an earlier transcript in the same way.
 
 ## Results
 
