@@ -1,5 +1,6 @@
 import type { BriefStatus, Progress } from '../lib/status'
 import { Button } from '../widgets'
+import { BrickBurst } from './Bricks'
 import { StatusChip } from './StatusChip'
 import { dateOf } from '../lib/replies'
 
@@ -23,7 +24,8 @@ export function BriefBar({ title, progress, status, savedAt, onNew, dirty, savin
   const percent = progress.total === 0 ? 0 : Math.round((progress.settled / progress.total) * 100)
   return (
     <section data-tour="brief-bar" aria-label="This brief" className="card page-in relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4 overflow-hidden px-5 py-4">
-      <div aria-hidden="true" className="bar-fill absolute inset-x-0 top-0 h-1" />
+      <div aria-hidden="true" className="bar-fill absolute inset-x-0 top-0 h-1.5" />
+      {status.kind === 'settled' && <BrickBurst />}
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words">{title}</h1>
@@ -42,8 +44,8 @@ export function BriefBar({ title, progress, status, savedAt, onNew, dirty, savin
           <p className="text-right text-xs font-medium text-neutral-600">
             {progress.settled} of {progress.total} settled
           </p>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-200" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Decisions settled">
-            <div className="bar-fill h-full rounded-full transition-all duration-700" style={{ width: `${percent}%` }} />
+          <div className="mt-1.5 h-4 overflow-hidden rounded-md border-2 border-ink bg-neutral-200" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Decisions settled">
+            <div className="bar-fill h-full transition-all duration-700" style={{ width: `${percent}%` }} />
           </div>
         </div>
         {dirty && (

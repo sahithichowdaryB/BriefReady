@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { getBusy, subscribeBusy } from '../lib/busy'
+import { Brick } from './Bricks'
 import { LoadingFacts } from './LoadingFacts'
 
 /** Short waits finish before this, so a quick save never flashes a whole screen. */
@@ -17,23 +18,13 @@ const PLACE: Record<Area, string> = {
   window: 'fixed inset-0 z-50',
 }
 
-/** Rings spreading out from a beating centre, with a dot circling them. Pure CSS, so it never stalls. */
+/** Three bricks that jump in turn. Pure CSS, so it never stalls. */
 function Loader() {
   return (
-    <div className="relative size-28" aria-hidden="true">
-      {[0, 0.8, 1.6].map((delay) => (
-        <span
-          key={delay}
-          className="loader-ring absolute inset-0 rounded-full border-2 border-accent"
-          style={{ animation: `loader-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) ${delay}s infinite` }}
-        />
+    <div className="flex h-28 items-end gap-1" aria-hidden="true">
+      {(['green', 'yellow', 'blue'] as const).map((tone, i) => (
+        <Brick key={tone} tone={tone} size={56} className="loader-brick" style={{ animation: `loader-brick 1.5s ease-in-out ${i * 0.2}s infinite` }} />
       ))}
-      <span className="loader-orbit absolute inset-2" style={{ animation: 'loader-orbit 1.6s linear infinite' }}>
-        <span className="absolute top-0 left-1/2 size-3 -translate-x-1/2 rounded-full bg-aqua shadow-[0_0_14px_rgb(34_211_238/0.9)]" />
-      </span>
-      <span className="absolute inset-0 flex items-center justify-center">
-        <span className="loader-core size-6 rounded-full bg-gradient-to-br from-accent to-aqua shadow-[0_0_24px_rgb(109_94_252/0.55)]" style={{ animation: 'loader-core 1.2s ease-in-out infinite' }} />
-      </span>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { forgetTried } from '../lib/tried'
 import { Button } from '../widgets'
 import { useBusy } from '../lib/useBusy'
 import { supabase } from '../lib/supabase'
+import { Brick, LooseBricks } from './Bricks'
 import { LabelBadge } from './LabelBadge'
 import { Logo } from './Logo'
 
@@ -86,32 +87,35 @@ export function AuthPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
       <aside className="on-dark relative hidden flex-col justify-between overflow-hidden bg-neutral-950 p-12 text-white lg:flex">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="aurora absolute -top-32 -left-24 size-[28rem] rounded-full bg-accent/40 blur-3xl" />
-          <div className="aurora absolute -right-28 bottom-0 size-[26rem] rounded-full bg-aqua/20 blur-3xl [animation-delay:-8s]" />
-        </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:44px_44px]"
+          className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:radial-gradient(circle,#fff_9px,transparent_9.7px)] [background-size:36px_36px]"
         />
+        <LooseBricks />
+        {/* The three labels as a pile, each brick dropping onto the last. Only where there is room beside the text. */}
+        <div aria-hidden="true" className="pointer-events-none absolute right-10 bottom-24 hidden flex-col xl:flex">
+          <Brick tone="green" size={104} symbol="✓" className="brick-drop z-30 -mb-[52px]" style={{ animationDelay: '0.9s' }} />
+          <Brick tone="yellow" size={104} symbol="?" className="brick-drop z-20 -mb-[52px]" style={{ animationDelay: '0.5s' }} />
+          <Brick tone="grey" size={104} symbol="–" className="brick-drop z-10" style={{ animationDelay: '0.1s' }} />
+        </div>
 
         <Logo tone="light" size={36} className="relative" />
 
         <div className="relative max-w-md">
           <h2 className="text-4xl leading-tight font-semibold tracking-tight text-balance">
             Know exactly what the client said.
-            <span className="block bg-gradient-to-r from-accent via-violet-300 to-aqua bg-clip-text text-transparent">And what they never did.</span>
+            <span className="block bg-gradient-to-r from-[#ffc52e] to-aqua bg-clip-text text-transparent">And what they never did.</span>
           </h2>
-          <p className="mt-5 text-neutral-400">
+          <p className="mt-5 text-neutral-300">
             Paste a client's request. BriefReady labels every requirement and traces it back to their own words, so a
             guess never becomes part of the brief.
           </p>
 
           <ul className="stagger mt-10 space-y-4">
             {POINTS.map((p) => (
-              <li key={p.label} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur-sm">
+              <li key={p.label} className="flex items-center gap-4 rounded-2xl border-2 border-white/20 bg-neutral-950 px-4 py-3">
                 <LabelBadge label={p.label} onDark />
                 <span className="text-sm text-neutral-300">{p.text}</span>
               </li>
@@ -119,11 +123,11 @@ export function AuthPage() {
           </ul>
         </div>
 
-        <p className="relative text-xs text-neutral-500">Built for freelancers and small studios.</p>
+        <p className="relative text-xs text-neutral-400">Built for freelancers and small studios.</p>
       </aside>
 
-      <main className="flex flex-col justify-center bg-[radial-gradient(800px_400px_at_100%_0%,rgb(109_94_252/0.08),transparent_60%)] px-6 py-12 sm:px-16">
-        <div className="page-in mx-auto w-full max-w-sm">
+      <main className="flex flex-col justify-center px-5 py-12 sm:px-12">
+        <div className="card page-in mx-auto w-full max-w-md p-6 sm:p-8">
           <Logo size={34} className="mb-10 lg:hidden" />
 
           <h1 className="text-3xl font-semibold tracking-tight">Turn a client's message into a brief</h1>

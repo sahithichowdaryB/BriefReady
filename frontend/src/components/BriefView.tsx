@@ -118,19 +118,19 @@ export function BriefView({ brief, edits, selectedField, onSelect, onEdit }: Pro
             aria-valuemin={0}
             aria-valuemax={total}
             aria-label="Decisions settled"
-            className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-200"
+            className="mt-2 h-4 overflow-hidden rounded-md border-2 border-ink bg-neutral-200"
           >
-            <div className="bar-fill h-full rounded-full transition-all duration-700" style={{ width: `${percent}%` }} />
+            <div className="bar-fill h-full transition-all duration-700" style={{ width: `${percent}%` }} />
           </div>
         </div>
       </div>
 
-      <ul className="divide-y divide-neutral-100 border-t border-neutral-100">
+      <ul className="stagger divide-y divide-neutral-100 border-t border-neutral-100">
         {brief.items.map((item) => (
           <li key={item.field}>
             <div className="flex items-start">
               <RowButton onClick={() => onSelect(item.field)} selected={item.field === selectedField}>
-                <LabelBadge label={item.label} />
+                <LabelBadge key={item.label} label={item.label} />
                 <span className="leading-6">
                   <span className="font-semibold">{item.field_label}</span>
                   {item.summary && <span className="text-neutral-600"> · {item.summary}</span>}

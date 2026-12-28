@@ -23,7 +23,7 @@ export function BriefLayout({ source, draft, conflicts, questions, email, vague,
     <div className="mt-6 space-y-6">
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Stays in view beside a long brief, so a clicked item's words can be seen. */}
-        <div className="min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">{source}</div>
+        <div className="min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:pb-2">{source}</div>
         <div className="min-w-0">{draft}</div>
       </div>
       {conflicts}

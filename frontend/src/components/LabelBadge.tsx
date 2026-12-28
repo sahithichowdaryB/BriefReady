@@ -7,16 +7,16 @@ import { Icon } from './Icon'
  */
 const LABEL_STYLES: Record<Label, { light: string; dark: string }> = {
   confirmed: {
-    light: 'border border-emerald-200 bg-emerald-50 text-emerald-700',
-    dark: 'border border-emerald-400/30 bg-emerald-400/15 text-emerald-300',
+    light: 'border-2 border-emerald-600 bg-emerald-50 text-emerald-800',
+    dark: 'border-2 border-emerald-400/30 bg-emerald-400/15 text-emerald-300',
   },
   unclear: {
-    light: 'border border-amber-200 bg-amber-50 text-amber-700',
-    dark: 'border border-amber-400/30 bg-amber-400/15 text-amber-300',
+    light: 'border-2 border-amber-600 bg-amber-50 text-amber-800',
+    dark: 'border-2 border-amber-400/30 bg-amber-400/15 text-amber-300',
   },
   missing: {
-    light: 'border border-dashed border-slate-300 bg-slate-50 text-slate-500',
-    dark: 'border border-dashed border-slate-500 bg-transparent text-slate-300',
+    light: 'border-2 border-dashed border-slate-400 bg-slate-50 text-slate-600',
+    dark: 'border-2 border-dashed border-slate-500 bg-transparent text-slate-300',
   },
 }
 
@@ -30,7 +30,7 @@ export function LabelBadge({ label, onDark = false }: { label: Label; onDark?: b
   const style = LABEL_STYLES[label][onDark ? 'dark' : 'light']
   return (
     <span
-      className={`inline-flex min-w-[5.75rem] shrink-0 items-center justify-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${style}`}
+      className={`inline-flex min-w-[5.75rem] shrink-0 items-center justify-center gap-1 brick-pop rounded-md px-2.5 py-0.5 text-xs font-semibold capitalize ${style}`}
     >
       {label === 'confirmed' && <Icon name="check" className="size-3" />}
       {label === 'unclear' && <span aria-hidden="true">?</span>}

@@ -10,7 +10,7 @@ export type IconButtonLook = 'plain' | 'outlined' | 'on-dark'
 
 const LOOK: Record<IconButtonLook, string> = {
   plain: 'p-2 text-neutral-500 hover:bg-accent-soft hover:text-accent-deep disabled:opacity-30',
-  outlined: 'border border-neutral-200 bg-white p-2 shadow-sm hover:border-accent/50 hover:bg-accent-soft',
+  outlined: 'border-2 border-ink bg-white p-2 shadow-[0_3px_0_var(--color-ink)] hover:bg-accent-soft',
   'on-dark': 'p-1.5 text-neutral-400 hover:bg-white/10 hover:text-white',
 }
 
