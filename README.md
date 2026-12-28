@@ -3,7 +3,7 @@
 **Paste a client's own words and get a brief that separates what they confirmed from what they never said, without inventing the difference.**
 
 
-![A brief in BriefReady: the client's request with highlighted quotes on the left, the draft brief with Confirmed and Unclear labels on the right](docs/screenshot.png)
+![A brief in BriefReady: the client's request with highlighted quotes on the left, the draft brief with Confirmed and Unclear labels on the right](docs/briefready-app.png)
 
 ## 60-second judge guide
 
