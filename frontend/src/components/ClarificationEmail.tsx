@@ -60,7 +60,7 @@ export function ClarificationEmail({ brief, asked, onAsk, samples }: Props) {
   const mailto = `mailto:?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(body)}`
 
   return (
-    <section data-tour="email" aria-label="Email to the client" className="card p-5">
+    <section data-tour="email" aria-label="Email to the client" className="card flex h-full flex-col p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="eyebrow">Email to the client</h2>
         <div className="flex flex-wrap gap-2">
@@ -85,13 +85,13 @@ export function ClarificationEmail({ brief, asked, onAsk, samples }: Props) {
         <span className="text-neutral-500">Subject: </span>
         {draft.subject}
       </p>
-      <label>
+      <label className="flex flex-1 flex-col">
         <span className="sr-only">Email text</span>
         <textarea
           value={body}
           onChange={(e) => setTyped(e.target.value)}
           rows={14}
-          className="input resize-y p-4 leading-relaxed"
+          className="input flex-1 resize-y p-4 leading-relaxed"
         />
       </label>
       {samples && (

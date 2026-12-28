@@ -6,6 +6,8 @@ interface Props {
   conflicts?: ReactNode
   questions: ReactNode
   email: ReactNode
+  /** Vague words, as wide as the page: beside the email they left a hole under it. */
+  vague?: ReactNode
   /** The client's reply, and a later request from them. */
   followUps: ReactNode
   history: ReactNode
@@ -16,7 +18,7 @@ interface Props {
  * The order of a brief's page, in one place (the product tour uses it too): what the client wrote beside
  * what it settles, then what to ask and send, then what happened since, and taking it away.
  */
-export function BriefLayout({ source, draft, conflicts, questions, email, followUps, history, exportBar }: Props) {
+export function BriefLayout({ source, draft, conflicts, questions, email, vague, followUps, history, exportBar }: Props) {
   return (
     <div className="mt-6 space-y-6">
       <div className="grid gap-6 lg:grid-cols-2">
@@ -25,11 +27,13 @@ export function BriefLayout({ source, draft, conflicts, questions, email, follow
         <div className="min-w-0">{draft}</div>
       </div>
       {conflicts}
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <div className="min-w-0 space-y-6">{questions}</div>
+      {/* Two cards of one height, whichever has more in it. */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="min-w-0">{questions}</div>
         <div className="min-w-0">{email}</div>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-2">{followUps}</div>
+      {vague}
+      {followUps}
       {history}
       {exportBar}
     </div>

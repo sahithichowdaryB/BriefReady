@@ -99,14 +99,12 @@ export function ScopePanel({ templateId, agreed, labelOf, checks, onKeep, onRemo
   }
 
   return (
-    <section aria-label="Scope check" className="card p-5">
-      <h2 className="eyebrow">New request from the client</h2>
-
+    <div>
       {agreed.length === 0 ? (
         <p className="mt-3 text-sm text-neutral-500">Nothing is confirmed yet, so there is no agreement to compare a new message with. Apply a client's reply first, or confirm an item yourself with Edit.</p>
       ) : (
         <form onSubmit={run} className="mt-3">
-          <p className="text-sm text-neutral-600">
+          <p className="max-w-3xl text-sm text-neutral-600">
             Did the client ask for more after the brief was agreed? Paste their new message. BriefReady compares it with the
             {agreed.length === 1 ? ' 1 confirmed item' : ` ${agreed.length} confirmed items`} and shows what goes beyond them, in their own words. It only flags; you decide what to do.
           </p>
@@ -220,6 +218,6 @@ export function ScopePanel({ templateId, agreed, labelOf, checks, onKeep, onRemo
           </ol>
         </div>
       )}
-    </section>
+    </div>
   )
 }

@@ -17,6 +17,9 @@ interface Props {
   onSentOn: (day: string) => void
 }
 
+/** What the client wrote. A date's term is a kind of day ("a day of the week"), not their words, so it shows those. */
+const wordsOf = (t: ViewVague) => (t.category === 'date' ? [...new Set(t.spans.map((s) => s.quote.trim()))] : [t.term]).map((w) => `“${w}”`).join(', ')
+
 /** What each of the client's relative-day phrases would mean, as a guide to check with them: never an answer. */
 function DateSuggestions({ term, sentOn }: { term: ViewVague; sentOn: string }) {
   const quotes = [...new Set(term.spans.map((s) => s.quote.trim()))]
@@ -81,11 +84,11 @@ export function VagueTermsPanel({ terms, items, selectedId, onSelect, onDismiss,
       {active.length === 0 ? (
         <p className="mt-3 text-sm text-neutral-500">You marked everything found as fine as it is.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-neutral-100">
+        <ul className="mt-4 grid gap-3 md:grid-cols-2">
           {active.map((t) => (
-            <li key={t.id} className={`py-3 ${t.id === selectedId ? 'bg-neutral-50' : ''}`}>
+            <li key={t.id} className={`flex flex-col rounded-xl border p-4 ${t.id === selectedId ? 'border-accent bg-accent-soft/40' : 'border-neutral-200'}`}>
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <span className="font-semibold">“{t.term}”</span>
+                <span className="font-semibold">{wordsOf(t)}</span>
                 <span className="text-[10px] font-semibold tracking-wider text-neutral-500 uppercase">
                   {CATEGORY_LABEL[t.category]}
                 </span>
@@ -98,7 +101,7 @@ export function VagueTermsPanel({ terms, items, selectedId, onSelect, onDismiss,
                     (t.covered_by ? `Already asked about, under “${labelOf(t.covered_by)}”.` : 'Nothing to ask about this one.'))}
               </p>
               {t.category === 'date' && <DateSuggestions term={t} sentOn={sentOn} />}
-              <div className="mt-2 flex gap-2">
+              <div className="mt-auto flex gap-2 pt-3">
                 <Button size="sm" onClick={() => show(t)}>
                   Show in request
                 </Button>
@@ -119,7 +122,7 @@ export function VagueTermsPanel({ terms, items, selectedId, onSelect, onDismiss,
           <ul className="mt-2 space-y-1">
             {dismissed.map((t) => (
               <li key={t.id} className="flex items-center justify-between gap-3 text-neutral-600">
-                <span>“{t.term}”</span>
+                <span>{wordsOf(t)}</span>
                 <Button variant="link" size="sm" onClick={() => onRestore(t.id)}>
                   Restore
                 </Button>

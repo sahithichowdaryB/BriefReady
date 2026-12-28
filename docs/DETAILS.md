@@ -4,7 +4,7 @@ Feature by feature. Start with the [README](../README.md).
 
 ## Using a brief
 
-**The brief page.** At the top, the client's request is on the left and the draft brief on the right; click an item and its source words are highlighted in the request (a legend explains the green and yellow highlights). Below come conflicts and risks, then the questions and the email, then the **Client's reply** and **New request from the client** sections (closed until needed), the history and the export. On a phone these stack in the same order.
+**The brief page.** At the top, the client's request is on the left and the draft brief on the right; click an item and its source words are highlighted in the request (a legend explains the green and yellow highlights). Below come conflicts and risks, then the questions and the email side by side, then any vague wording, then the **Client's reply** and **New request from the client** sections (closed until needed), the history and the export. On a phone these stack in the same order.
 
 **Saved by default.** Every analysis is saved the moment it is made: the page becomes the saved brief (its address is `/brief/<id>`) and it is already in **Saved briefs**. Later changes (your edits, a pasted reply, a recorded ask) are saved automatically. If a save fails, the change stays on screen and a **Save changes** button (or **Save brief**, for a first save) lets you try again. Analysing again always makes a new brief; delete the ones you do not want from the list. Two briefs never get the same title, and a fallback result is marked `(sample)`.
 

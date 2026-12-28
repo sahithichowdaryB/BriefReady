@@ -36,7 +36,7 @@ export function QuestionList({
   }
 
   return (
-    <section data-tour="questions" className="card p-5">
+    <section data-tour="questions" className="card h-full p-5">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="eyebrow">Questions to send</h2>
         <Button size="sm" onClick={copy} disabled={!all.length}>

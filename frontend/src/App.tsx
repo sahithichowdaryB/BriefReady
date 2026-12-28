@@ -227,6 +227,7 @@ function Workspace({ session }: { session: Session | null }) {
   // Where the client's reply is pasted. The main thing to do on a saved brief, so it sits at the top of the right column there.
   const replyPanel = (v: ViewBrief) => (
     <ReplyPanel
+      inCard
       templateId={v.template_id}
       openFields={openFieldsOf(v.items)}
       labelOf={(field) => v.items.find((i) => i.field === field)?.field_label ?? field}
@@ -531,23 +532,21 @@ function Workspace({ session }: { session: Session | null }) {
                   />
                 </div>
               }
-              questions={
-                <>
-                  <QuestionList items={view.items} conflicts={view.contradictions} vague={view.vagueTerms} />
-                  <VagueTermsPanel
-                    terms={view.vagueTerms}
-                    items={view.items}
-                    selectedId={selectedVague}
-                    onSelect={setSelectedVague}
-                    onDismiss={(id) => handleEdit(vagueKey(id), { dismissed: true })}
-                    onRestore={(id) => handleEdit(vagueKey(id), null)}
-                    sentOn={sentOn}
-                    onSentOn={(day) => handleEdit(sentOnKey, { day })}
-                  />
-                </>
+              questions={<QuestionList items={view.items} conflicts={view.contradictions} vague={view.vagueTerms} />}
+              vague={
+                <VagueTermsPanel
+                  terms={view.vagueTerms}
+                  items={view.items}
+                  selectedId={selectedVague}
+                  onSelect={setSelectedVague}
+                  onDismiss={(id) => handleEdit(vagueKey(id), { dismissed: true })}
+                  onRestore={(id) => handleEdit(vagueKey(id), null)}
+                  sentOn={sentOn}
+                  onSentOn={(day) => handleEdit(sentOnKey, { day })}
+                />
               }
               email={
-                <div id="email" className="scroll-mt-20">
+                <div id="email" className="h-full scroll-mt-20">
                   <ClarificationEmail
                     key={analysisId}
                     brief={view}

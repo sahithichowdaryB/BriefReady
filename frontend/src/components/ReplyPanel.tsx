@@ -25,6 +25,8 @@ interface Props {
   findAnswers?: typeof reconcile
   /** Made-up replies to try, for the demo. */
   samples?: SampleText[]
+  /** Inside a card that already has a title. */
+  inCard?: boolean
 }
 
 const MARK: Record<'confirmed' | 'unclear', string> = {
@@ -63,7 +65,7 @@ interface Pending {
  * Paste the client's reply to your questions. BriefReady finds which open decisions it answers and
  * proposes them, each with the client's own words; you choose which to apply. Nothing changes until you do.
  */
-export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, onRemove, onChangeDate, initialText = '', findAnswers = reconcile, samples }: Props) {
+export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, onRemove, onChangeDate, initialText = '', findAnswers = reconcile, samples, inCard = false }: Props) {
   const [text, setText] = useState(initialText)
   const [loading, setLoading] = useState(false)
   // The product tour supplies its own answer finder and has its own way of showing that it is working.
@@ -120,14 +122,14 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
     })
 
   return (
-    <section aria-label="Client's reply" className="card p-5">
-      <h2 className="eyebrow">Client's reply</h2>
+    <div className={inCard ? '' : 'card p-5'}>
+      {!inCard && <h2 className="eyebrow">Client's reply</h2>}
 
       {openFields.length === 0 && !pending ? (
         <p className="mt-3 text-sm text-neutral-500">Every decision is settled, so there is nothing left for a reply to answer.</p>
       ) : (
         <form onSubmit={find} className="mt-3">
-          <p className="text-sm text-neutral-600">
+          <p className="max-w-3xl text-sm text-neutral-600">
             When the client answers your questions, paste their reply. BriefReady finds which unsettled decisions it answers
             and shows you their exact words. Nothing changes until you apply it.
           </p>
@@ -276,6 +278,6 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
           </ol>
         </div>
       )}
-    </section>
+    </div>
   )
 }
