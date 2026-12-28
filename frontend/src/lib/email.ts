@@ -14,19 +14,36 @@ export type EmailSource = Omit<AnalyzeResponse, 'contradictions' | 'vague_terms'
   vagueTerms?: (VagueTerm & { dismissed?: boolean })[]
 }
 
-/** Build the clarification email: only the questions that still need an answer. */
-export function buildEmail(brief: EmailSource): EmailDraft | null {
-  const conflicts = (brief.contradictions ?? []).filter((c) => !c.dismissed && c.question).map((c) => c.question as string)
-  const open = brief.items.filter((i) => i.question)
-  const vague = (brief.vagueTerms ?? []).filter((v) => !v.dismissed && v.question).map((v) => v.question as string)
-  if (!open.length && !conflicts.length && !vague.length) return null
+export interface OpenQuestion {
+  /** The decision's field, or the conflict or vague word it is about. */
+  id: string
+  question: string
+  critical: boolean
+}
 
-  // A conflict holds up a quote more than anything else, so it is asked first.
-  const critical = [...conflicts, ...open.filter((i) => i.priority === 'critical').map((i) => i.question as string)]
-  // Vague wording comes after the real gaps: it sharpens the brief rather than holding up the quote.
-  const rest = [...open.filter((i) => i.priority !== 'critical').map((i) => i.question as string), ...vague]
-  // The short name; briefs saved before there was one use the project type.
-  const topic = (brief.topic || brief.project_type).trim().replace(/[.\s]+$/, '')
+/** Everything that still needs an answer, in the order it is asked. */
+export function questionsOf(brief: EmailSource): OpenQuestion[] {
+  const ask = (id: string, question: string | null, critical: boolean) => (question ? [{ id, question, critical }] : [])
+  return [
+    // A conflict holds up a quote more than anything else, so it is asked first.
+    ...(brief.contradictions ?? []).filter((c) => !c.dismissed).flatMap((c) => ask(`conflict:${c.id}`, c.question, true)),
+    ...brief.items.filter((i) => i.priority === 'critical').flatMap((i) => ask(i.field, i.question, true)),
+    ...brief.items.filter((i) => i.priority !== 'critical').flatMap((i) => ask(i.field, i.question, false)),
+    // Vague wording comes after the real gaps: it sharpens the brief rather than holding up the quote.
+    ...(brief.vagueTerms ?? []).filter((v) => !v.dismissed).flatMap((v) => ask(`vague:${v.id}`, v.question, false)),
+  ]
+}
+
+/** What the project is called when writing to the client. Briefs saved before there was a short name use the project type. */
+export const topicOf = (brief: Pick<EmailSource, 'topic' | 'project_type'>) => (brief.topic || brief.project_type).trim().replace(/[.\s]+$/, '')
+
+/** Build the clarification email: only the questions that still need an answer, and the client link if there is one. */
+export function buildEmail(brief: EmailSource, link: string | null = null): EmailDraft | null {
+  const questions = questionsOf(brief)
+  if (!questions.length) return null
+  const critical = questions.filter((q) => q.critical).map((q) => q.question)
+  const rest = questions.filter((q) => !q.critical).map((q) => q.question)
+  const topic = topicOf(brief)
 
   const lines = [
     brief.client_name ? `Hi ${brief.client_name},` : 'Hi,',
@@ -46,6 +63,7 @@ export function buildEmail(brief: EmailSource): EmailDraft | null {
       numbered(rest, critical.length + 1),
     )
   }
+  if (link) lines.push('', 'You can reply to this email, or answer on this page (no account needed):', link)
   lines.push('', 'Thanks, and I look forward to hearing from you.', '', '[Your name]')
 
   return { subject: `Quick questions about your ${topic}`, body: lines.join('\n') }

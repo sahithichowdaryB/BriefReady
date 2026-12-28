@@ -14,6 +14,7 @@ NEEDED = {
     "briefs?select=id": "supabase/schema.sql",
     "briefs?select=replies": "supabase/briefs_replies.sql",
     "briefs?select=asked": "supabase/briefs_asked.sql",
+    "client_links?select=id": "supabase/client_links.sql",
     "templates?select=id": "supabase/templates.sql",
     "pdf_templates?select=id": "supabase/pdf_templates.sql",
     "fun_facts?select=id": "supabase/fun_facts.sql",

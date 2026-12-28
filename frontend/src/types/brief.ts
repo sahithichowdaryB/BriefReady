@@ -83,6 +83,32 @@ export interface Reply {
   received_on?: string
   text: string
   answers: ReplyAnswer[]
+  /** The client link these answers came through. Absent on a reply that was pasted. */
+  link_id?: string
+}
+
+/** One question as a client link asks it. The id is the decision's, or the conflict's or vague word's. */
+export interface LinkQuestion {
+  id: string
+  question: string
+}
+
+/** A page where the client answers a brief's questions without an account (a row of client_links). */
+export interface ClientLink {
+  id: string
+  brief_id: string
+  token: string
+  topic: string
+  questions: LinkQuestion[]
+  created_at: string
+  expires_at: string
+  /** Set when it was turned off or replaced. */
+  closed_at: string | null
+  /** The client's answers by question id. Written once, never edited. */
+  answers: Record<string, string> | null
+  answered_at: string | null
+  /** Set while the user has the answers put aside without applying them. */
+  handled_at: string | null
 }
 
 /** An answer as one item sees it, with the reply it came from. */

@@ -53,6 +53,32 @@ try {
   const still = await a.db.from('briefs').select('title').eq('id', id).single()
   check(still.data?.title === 'RLS check', "A's brief is unchanged")
 
+  // The client link: what a client with no account can and cannot do.
+  const guest = newClient()
+  const ask = (who, questions = [{ id: 'budget', question: 'What is your budget?' }]) =>
+    who.db.rpc('create_client_link', { p_brief: id, p_topic: 'website', p_questions: questions })
+  const link = await ask(a)
+  check(!link.error, 'A can make a client link (supabase/client_links.sql has been run)', link.error?.message)
+  if (!link.error) {
+    const token = link.data.token
+    check(!!(await ask(b)).error, "B cannot make a link for A's brief")
+    const peek = await b.db.from('client_links').select('id')
+    check(!peek.error && peek.data.length === 0, "B cannot see A's links")
+    check(!(await guest.from('client_links').select('id')).data?.length, 'a signed-out caller cannot list links')
+    const forge = await a.db.from('client_links').update({ answers: { budget: 'forged' } }).eq('id', link.data.id)
+    check(!!forge.error, "nobody can write an answer in the client's name")
+    const opened = await guest.rpc('client_link', { p_token: token })
+    check(opened.data?.state === 'open' && !('brief_id' in opened.data), 'the client can read the questions, and only those', opened.error?.message)
+    const wrong = await guest.rpc('client_link', { p_token: 'f'.repeat(64) })
+    check(wrong.data?.state === 'unknown', 'a wrong link shows nothing')
+    const sent = await guest.rpc('answer_client_link', { p_token: token, p_answers: { budget: 'About 900 euros' } })
+    check(sent.data?.state === 'saved', 'the client can answer', sent.error?.message)
+    const again = await guest.rpc('answer_client_link', { p_token: token, p_answers: { budget: 'Changed' } })
+    check(again.data?.state === 'answered', 'a link takes answers once')
+    const got = await a.db.from('client_links').select('answers').eq('id', link.data.id).single()
+    check(got.data?.answers?.budget === 'About 900 euros', 'A receives the answers', got.error?.message)
+  }
+
   for (const who of [a, b]) await who.db.rpc('ensure_my_templates')
   const owned = await a.db.from('templates').select('id, user_id')
   check(!owned.error && owned.data.length > 0 && owned.data.every((t) => t.user_id === a.id), 'A sees only their own templates', owned.error?.message)

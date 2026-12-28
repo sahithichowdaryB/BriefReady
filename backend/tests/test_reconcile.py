@@ -123,6 +123,36 @@ def test_nothing_open_means_no_model_call():
     assert called == []
 
 
+LINK_REPLY = "You asked: Do you have a budget of about 3000 euros?\nYes, that is fine\n\nYou asked: Who writes the texts?\nMy sister"
+OURS = ["You asked: Do you have a budget of about 3000 euros?", "You asked: Who writes the texts?"]
+
+
+def run_link(model_says, open_fields):
+    async def fake_parse(system, user, schema):
+        return Extraction(requirements=model_says)
+
+    rec.parse = fake_parse
+    return asyncio.run(rec.reconcile(LINK_REPLY, TEMPLATE, open_fields, 90, OURS))
+
+
+def test_our_own_question_never_counts_as_the_clients_words():
+    says = [req("budget", "confirmed", "a budget of about 3000 euros"), req("budget", "confirmed", "budget of about 3000 euros?\nYes, that is fine")]
+    assert run_link(says, [open_("budget")]) == []
+
+
+def test_an_answer_under_our_question_keeps_its_place_in_the_text():
+    says = [req("budget", "confirmed", "a budget of about 3000 euros"), req("budget", "confirmed", "Yes, that is fine")]
+    [a] = run_link(says, [open_("budget")])  # the quote of our question falls away, the client's own stays
+    [e] = a.evidence
+    assert LINK_REPLY[e.start : e.end] == e.quote == "Yes, that is fine"
+
+
+def test_masking_keeps_every_position():
+    masked = rec.mask_lines(LINK_REPLY, OURS)
+    assert len(masked) == len(LINK_REPLY) and "budget" not in masked and masked.endswith("My sister")
+    assert rec.mask_lines(LINK_REPLY, []) == LINK_REPLY
+
+
 # --- the endpoint -----------------------------------------------------------------------------------------
 
 client = TestClient(app)

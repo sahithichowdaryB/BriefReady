@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '../widgets'
 import { useBusy } from '../lib/useBusy'
 import { reconcile } from '../lib/api'
@@ -10,6 +10,31 @@ import type { SampleText } from '../lib/samples'
 import { LabelBadge } from './LabelBadge'
 import { SampleChips } from './SampleChips'
 
+/** Answers the client gave through a link, not dealt with yet. */
+export interface Incoming {
+  linkId: string
+  /** The day they answered (YYYY-MM-DD). */
+  day: string
+  answers: { question: string; answer: string | null }[]
+  /** The same as one reply text, and which of its lines are our questions. */
+  text: string
+  ours: string[]
+}
+
+/** Each question with what the client answered. */
+function LinkAnswers({ answers }: { answers: Incoming['answers'] }) {
+  return (
+    <dl className="mt-3 space-y-3 text-sm">
+      {answers.map((a, n) => (
+        <div key={n}>
+          <dt className="text-neutral-600">{a.question}</dt>
+          <dd className={`mt-0.5 break-words whitespace-pre-wrap ${a.answer ? 'font-medium' : 'text-neutral-500 italic'}`}>{a.answer ?? 'Left blank'}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 interface Props {
   templateId: string
   openFields: OpenField[]
@@ -17,6 +42,12 @@ interface Props {
   replies: Reply[]
   onApply: (reply: Reply) => void
   onRemove: (id: string) => void
+  /** Answers that came in through a client link. */
+  incoming?: Incoming | null
+  /** Answers from a link that were put aside without applying them. */
+  aside?: Incoming[]
+  /** Put answers aside, or (false) bring them back. */
+  onAside?: (linkId: string, aside: boolean) => Promise<void>
   /** The user corrected the day a reply was received. */
   onChangeDate: (id: string, day: string) => void
   /** Text to start with, for the product tour. */
@@ -59,13 +90,15 @@ interface Pending {
   /** The redacted reply that was sent: the answers' offsets index into this text. */
   text: string
   answers: ReplyAnswer[]
+  /** The client link it came through, if it was not pasted. */
+  linkId?: string
 }
 
 /**
  * Paste the client's reply to your questions. BriefReady finds which open decisions it answers and
  * proposes them, each with the client's own words; you choose which to apply. Nothing changes until you do.
  */
-export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, onRemove, onChangeDate, initialText = '', findAnswers = reconcile, samples, inCard = false }: Props) {
+export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, onRemove, incoming = null, aside = [], onAside, onChangeDate, initialText = '', findAnswers = reconcile, samples, inCard = false }: Props) {
   const [text, setText] = useState(initialText)
   const [loading, setLoading] = useState(false)
   // The product tour supplies its own answer finder and has its own way of showing that it is working.
@@ -76,18 +109,30 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
   // The day the client wrote the reply: today unless they replied earlier.
   const [received, setReceived] = useState(() => todayDay())
 
+  // Whether the last press was on the answers from a link, rather than on the paste box.
+  const [fromLink, setFromLink] = useState(false)
+  const outcomeRef = useRef<HTMLDivElement>(null)
+  const real = findAnswers === reconcile
+  useEffect(() => {
+    // The product tour does its own scrolling.
+    if (!real || (!pending && !error)) return
+    outcomeRef.current?.focus({ preventScroll: true })
+    outcomeRef.current?.scrollIntoView({ block: 'start' })
+  }, [pending, error, real])
+
   const stateOf = (field: string) => openFields.find((o) => o.field === field)?.label ?? 'missing'
 
-  const find = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!text.trim()) return
+  const find = async (from: Incoming | null) => {
+    if (loading || !(from ? from.text : text).trim()) return
+    setFromLink(from !== null)
     setLoading(true)
     setError(null)
     setPending(null)
     try {
-      const { text: redacted } = redact(text)
-      const answers = await findAnswers(redacted, templateId, openFields)
-      setPending({ text: redacted, answers })
+      const { text: redacted } = redact(from ? from.text : text)
+      const answers = await findAnswers(redacted, templateId, openFields, from?.ours)
+      setPending({ text: redacted, answers, linkId: from?.linkId })
+      if (from) setReceived(from.day)
       setPicked(new Set(answers.map((a) => a.field)))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.')
@@ -100,18 +145,33 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
     if (!pending) return
     const answers = pending.answers.filter((a) => picked.has(a.field)).map((a) => ({ ...a, from: stateOf(a.field) }))
     if (answers.length === 0 || !isValidReceivedDay(received)) return
-    onApply({ id: randomHex(8), at: new Date().toISOString(), received_on: received, text: pending.text, answers })
+    onApply({ id: randomHex(8), at: new Date().toISOString(), received_on: received, text: pending.text, answers, ...(pending.linkId ? { link_id: pending.linkId } : {}) })
+    if (!pending.linkId) setText('')
     setPending(null)
-    setText('')
     setReceived(todayDay())
   }
 
   // Discarding throws the answers away along with the reply they were found in.
+  // Answers from a link stay listed until they are applied or put aside.
   const discard = () => {
+    if (!pending?.linkId) setText('')
     setPending(null)
-    setText('')
     setError(null)
     setReceived(todayDay())
+  }
+
+  const setAside = async (linkId: string, away: boolean) => {
+    setFromLink(true)
+    setLoading(true)
+    setError(null)
+    try {
+      await onAside?.(linkId, away)
+      setPending(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const toggle = (field: string) =>
@@ -121,43 +181,9 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
       return next
     })
 
-  return (
-    <div className={inCard ? '' : 'card p-5'}>
-      {!inCard && <h2 className="eyebrow">Client's reply</h2>}
-
-      {openFields.length === 0 && !pending ? (
-        <p className="mt-3 text-sm text-neutral-500">Every decision is settled, so there is nothing left for a reply to answer.</p>
-      ) : (
-        <form onSubmit={find} className="mt-3">
-          <p className="max-w-3xl text-sm text-neutral-600">
-            When the client answers your questions, paste their reply. BriefReady finds which unsettled decisions it answers
-            and shows you their exact words. Nothing changes until you apply it.
-          </p>
-          {samples && (
-            <div className="mt-3">
-              <SampleChips name="Sample replies" samples={samples} current={text} onPick={setText} disabled={loading} />
-            </div>
-          )}
-          <label className="mt-3 block">
-            <span className="sr-only">The client's reply</span>
-            <textarea
-              data-tour="reply-box"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              rows={5}
-              placeholder="Paste the client's reply here."
-              className="input resize-y border-dashed p-3 leading-relaxed"
-            />
-          </label>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Button type="submit" variant="primary" disabled={loading || !text.trim()} data-tour="find-answers">
-              {loading ? 'Reading…' : 'Find answers'}
-            </Button>
-            <span className="text-xs text-neutral-500">Emails, phone numbers and links are removed first.</span>
-          </div>
-        </form>
-      )}
-
+  // What came of the last press: shown under the button that was pressed, and scrolled to.
+  const outcome = (error || pending) && (
+    <div ref={outcomeRef} tabIndex={-1} className="scroll-mt-24 outline-none">
       {error && (
         <p role="alert" className="mt-4 border-l-2 border-ink bg-neutral-100 px-3 py-2 text-sm">
           {error}
@@ -168,8 +194,12 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
         <div className="mt-5 rounded-xl border border-neutral-300 p-4" aria-label="Answers found">
           {pending.answers.length === 0 ? (
             <>
-              <p className="text-sm font-medium">This reply does not answer any unsettled decision.</p>
-              <p className="mt-1 text-sm text-neutral-500">Nothing was changed. If you expected answers, check you pasted the whole reply.</p>
+              <p className="text-sm font-medium">{pending.linkId ? 'None of these answers settles an open decision.' : 'This reply does not answer any unsettled decision.'}</p>
+              <p className="mt-1 text-sm text-neutral-500">
+                {pending.linkId
+                  ? 'Nothing was changed. They may be too short or vague to settle anything. If you know what the client meant, press Edit on that decision in the draft brief and set it yourself.'
+                  : 'Nothing was changed. If you expected answers, check you pasted the whole reply.'}
+              </p>
               <Button size="sm" className="mt-3" onClick={() => setPending(null)}>
                 Close
               </Button>
@@ -233,6 +263,96 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
               </div>
             </>
           )}
+        </div>
+      )}
+    </div>
+  )
+
+  return (
+    <div className={inCard ? '' : 'card p-5'}>
+      {!inCard && <h2 className="eyebrow">Client's reply</h2>}
+
+      {incoming && (
+        <section aria-label="Answers from your client link" className="mt-3 rounded-xl border-2 border-accent bg-accent-soft p-4">
+          <h3 className="text-sm font-semibold">Your client answered through the link on {dayOf(incoming.day)}</h3>
+          <p className="mt-1 text-xs text-neutral-600">
+            {openFields.length > 0
+              ? 'To settle decisions with these answers, press Match to open decisions, then apply the ones you want.'
+              : 'Every decision is already settled, so there is nothing to apply. Put them aside once you have read them.'}
+          </p>
+          <LinkAnswers answers={incoming.answers} />
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {openFields.length > 0 && (
+              <Button variant="primary" size="sm" onClick={() => void find(incoming)} disabled={loading}>
+                {loading ? 'Reading…' : 'Match to open decisions'}
+              </Button>
+            )}
+            <Button size="sm" onClick={() => void setAside(incoming.linkId, true)} disabled={loading}>
+              Put aside without applying
+            </Button>
+          </div>
+        </section>
+      )}
+
+      {fromLink && outcome}
+
+      {openFields.length === 0 && !pending ? (
+        <p className="mt-3 text-sm text-neutral-500">Every decision is settled, so there is nothing left for a reply to answer.</p>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void find(null)
+          }}
+          className="mt-3"
+        >
+          <p className="max-w-3xl text-sm text-neutral-600">
+            When the client answers your questions, paste their reply. BriefReady finds which unsettled decisions it answers
+            and shows you their exact words. Nothing changes until you apply it.
+          </p>
+          {samples && (
+            <div className="mt-3">
+              <SampleChips name="Sample replies" samples={samples} current={text} onPick={setText} disabled={loading} />
+            </div>
+          )}
+          <label className="mt-3 block">
+            <span className="sr-only">The client's reply</span>
+            <textarea
+              data-tour="reply-box"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={5}
+              placeholder="Paste the client's reply here."
+              className="input resize-y border-dashed p-3 leading-relaxed"
+            />
+          </label>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button type="submit" variant="primary" disabled={loading || !text.trim()} data-tour="find-answers">
+              {loading ? 'Reading…' : 'Find answers'}
+            </Button>
+            <span className="text-xs text-neutral-500">Emails, phone numbers and links are removed first.</span>
+          </div>
+        </form>
+      )}
+
+      {!fromLink && outcome}
+
+      {aside.length > 0 && (
+        <div className="mt-6 border-t border-neutral-100 pt-4">
+          <h3 className="eyebrow mb-3">Put aside, not applied</h3>
+          <ul className="space-y-4">
+            {aside.map((a) => (
+              <li key={a.linkId} className="rounded-xl border border-neutral-200 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <p className="text-sm font-medium">Answers through your link, {dayOf(a.day)}</p>
+                  <Button size="sm" onClick={() => void setAside(a.linkId, false)} disabled={loading}>
+                    Use these answers
+                  </Button>
+                </div>
+                <LinkAnswers answers={a.answers} />
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

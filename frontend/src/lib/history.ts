@@ -75,7 +75,7 @@ export function buildTimeline({ analysis, current, replies, asks, edits }: Histo
       id: `reply:${reply.id}`,
       at: dayToIso(receivedOn(reply)),
       kind: 'replied',
-      title: 'Client replied',
+      title: reply.link_id ? 'Client replied through your link' : 'Client replied',
       lines: reply.answers.map((a) => `${labelOf(a.field)}: ${a.from ? `${capital(a.from)} → ` : ''}${capital(a.label)}`),
       quotes: reply.answers.flatMap((a) => (a.evidence[0] ? [a.evidence[0].quote] : [])),
       recordedAt: reply.at,

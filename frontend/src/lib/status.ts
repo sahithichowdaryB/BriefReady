@@ -30,11 +30,15 @@ export interface BriefStatus {
 
 const latest = (days: string[]) => days.reduce((a, b) => (b > a ? b : a), '')
 
-export function statusOf({ settled, total }: Progress, asked: Ask[], replies: Reply[]): BriefStatus {
+/** `waitingDay` is the day the client answered through a link, while those answers have not been applied or put aside. */
+export function statusOf({ settled, total }: Progress, asked: Ask[], replies: Reply[], waitingDay: string | null = null): BriefStatus {
   if (total > 0 && settled >= total) {
     return { kind: 'settled', label: 'All settled', detail: `All ${total} decisions are settled.` }
   }
   const open = `${total - settled} unsettled`
+  if (waitingDay) {
+    return { kind: 'replied', label: 'Reply received', detail: `Client answered your link ${dayOf(waitingDay)}. Their answers are ready to apply. ${open}.` }
+  }
   const lastAsk = latest(asked.map((a) => a.sent_on))
   const lastReply = latest(replies.map(receivedOn))
 
@@ -56,9 +60,9 @@ export function tally(statuses: (StatusKind | null)[]): Record<StatusKind, numbe
 }
 
 /** How many decisions are settled once the client's replies and your edits are counted, and the status that follows. */
-export function summarise(analysis: AnalyzeResponse, edits: Edits, replies: Reply[], asked: Ask[]) {
+export function summarise(analysis: AnalyzeResponse, edits: Edits, replies: Reply[], asked: Ask[], waitingDay: string | null = null) {
   // Templates only supply the wording of added questions, which does not change what is settled.
   const view = applyEdits(applyDates(applyReplies(analysis, replies), sentOnOf(analysis, edits)), edits, [])
   const progress: Progress = { settled: view.completeness.settled, total: view.completeness.total }
-  return { progress, status: statusOf(progress, asked, replies) }
+  return { progress, status: statusOf(progress, asked, replies, waitingDay) }
 }

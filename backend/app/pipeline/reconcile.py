@@ -8,10 +8,14 @@ is dropped, exactly as in the first analysis.
 """
 
 from app.pipeline.llm import parse
+from app.pipeline.spans import find_span
 from app.pipeline.text import join_sentences
 from app.pipeline.validate import validate
 from app.schemas.brief import AnswerProposal, OpenField, Template
 from app.schemas.llm import Extraction
+
+# Stands in for our own lines while quotes are checked, one for one so that positions still match.
+MASK = "\ufffc"
 
 SYSTEM = """You read a client's reply to questions a freelance web developer sent them, and say which open decisions the reply answers.
 
@@ -22,7 +26,8 @@ Rules:
 - Use label "confirmed" when the words settle the decision.
 - Use label "unclear" when the reply touches a decision but still leaves it open, and say what is still unsettled in "ambiguity".
 - Use only the field ids listed. If the reply does not mention a decision, leave it out entirely.
-- A decision the reply mentions twice gets one answer per quote."""
+- A decision the reply mentions twice gets one answer per quote.
+- A line starting "You asked:" is the freelancer's own question. The lines under it are the client's answer to it. Never quote a "You asked:" line."""
 
 
 def describe(template: Template, open_fields: list[OpenField]) -> tuple[Template, str]:
@@ -39,8 +44,17 @@ def describe(template: Template, open_fields: list[OpenField]) -> tuple[Template
     return template.model_copy(update={"fields": fields}), "\n".join(lines)
 
 
+def mask_lines(text: str, ours: list[str]) -> str:
+    """The text with our own lines blanked out, every character still in its place."""
+    known = {line.strip() for line in ours if line.strip()}
+    return "".join(
+        MASK * len(line.rstrip("\n")) + line[len(line.rstrip("\n")) :] if line.strip() in known else line
+        for line in text.splitlines(keepends=True)
+    )
+
+
 async def reconcile(
-    text: str, template: Template, open_fields: list[OpenField], threshold: float
+    text: str, template: Template, open_fields: list[OpenField], threshold: float, our_lines: list[str] | None = None
 ) -> list[AnswerProposal]:
     subset, listing = describe(template, open_fields)
     if not subset.fields:
@@ -50,7 +64,10 @@ async def reconcile(
     extraction = await parse(SYSTEM, user, Extraction)
 
     # Same check as the first analysis, against the reply. Unknown fields and invented quotes fall away.
-    verified = validate(extraction.requirements, text, subset, threshold)
+    # Our own questions are masked first, so they can never pass as something the client wrote.
+    source = mask_lines(text, our_lines or [])
+    theirs = [r for r in extraction.requirements if (span := find_span(r.quote, source, threshold)) and MASK not in span.quote]
+    verified = validate(theirs, source, subset, threshold)
     return [
         AnswerProposal(
             field=f.id,

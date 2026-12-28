@@ -1,7 +1,7 @@
 """Public API schemas: what the backend sends to and receives from the frontend."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -141,6 +141,11 @@ class ReconcileRequest(BaseModel):
     text: str = Field(min_length=1, description="The client's reply, already redacted in the browser")
     template_id: str
     open_fields: list[OpenField] = Field(min_length=1, max_length=MAX_TEMPLATE_FIELDS)
+    our_lines: list[Annotated[str, Field(max_length=1000)]] = Field(
+        default_factory=list,
+        max_length=40,
+        description="Lines of the text that are our own questions (answers from a client link), never the client's words",
+    )
 
 
 class AnswerProposal(BaseModel):

@@ -3,6 +3,7 @@ import { Button } from '../widgets'
 import { buildEmail, type EmailSource } from '../lib/email'
 import { useCopy } from '../lib/useCopy'
 import { refineEmail } from '../lib/api'
+import { hideLink, showLink } from '../lib/clientLink'
 import { dayOf } from '../lib/replies'
 import type { Ask } from '../types/brief'
 import type { SampleText } from '../lib/samples'
@@ -15,13 +16,15 @@ interface Props {
   /** The days already recorded, and how to record another. */
   asked: Ask[]
   onAsk: (ask: Ask) => void
+  /** The address of the open client link, if there is one. */
+  link?: string | null
   /** Ready-made ways to reword it, for the demo. */
   samples?: SampleText[]
 }
 
-export function ClarificationEmail({ brief, asked, onAsk, samples }: Props) {
+export function ClarificationEmail({ brief, asked, onAsk, link = null, samples }: Props) {
   const [recording, setRecording] = useState(false)
-  const draft = buildEmail(brief)
+  const draft = buildEmail(brief, link)
   // null until the freelancer types in the box: until then the text follows the brief.
   const [typed, setTyped] = useState<string | null>(null)
   const { copy: copyToClipboard, label } = useCopy()
@@ -44,7 +47,8 @@ export function ClarificationEmail({ brief, asked, onAsk, samples }: Props) {
     setRefining(true)
     setRefineError(null)
     try {
-      const revised = await refineEmail(body, instruction.trim())
+      const sent = hideLink(body, link)
+      const revised = showLink(await refineEmail(sent, instruction.trim()), link, sent !== body)
       setBefore(body)
       setTyped(revised)
       setInstruction('')

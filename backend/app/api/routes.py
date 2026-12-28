@@ -143,7 +143,7 @@ async def reconcile_reply(body: ReconcileRequest, request: Request, login: Login
 
     _use_one_analysis(login, request)
     answers = await _with_model(
-        reconcile(body.text, template, open_fields, get_settings().span_match_threshold),
+        reconcile(body.text, template, open_fields, get_settings().span_match_threshold, body.our_lines),
         "The model could not read this reply",
     )
     return ReconcileResponse(answers=answers)
