@@ -48,6 +48,15 @@ export const SAMPLE_EXPORT: BriefExport = {
     },
   ],
   notAsked: [],
+  extras: [
+    {
+      on: '5 January 2027',
+      kind: 'Beyond the agreement',
+      summary: 'Wants a mobile app as well.',
+      alters: null,
+      quotes: ['could we also have an app for phones'],
+    },
+  ],
   vague: [
     {
       term: 'clean',

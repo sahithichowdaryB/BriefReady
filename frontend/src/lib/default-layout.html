@@ -121,6 +121,21 @@
     {{/hasNotAsked}}
   </section>
 
+  {{#hasExtras}}
+  <section>
+    <h2>Requested after the brief was agreed</h2>
+    <p class="note">These are not part of the confirmed requirements above.</p>
+    <ul class="vague">
+      {{#extras}}
+      <li>
+        <p><strong>{{summary}}</strong> <span class="status">({{kindLabel}}{{#alters}}: {{alters}}{{/alters}})</span></p>
+        {{#quotes}}<p class="quote">Client wrote on {{on}}: “{{.}}”</p>{{/quotes}}
+      </li>
+      {{/extras}}
+    </ul>
+  </section>
+  {{/hasExtras}}
+
   {{#hasVague}}
   <section>
     <h2>Vague wording to clarify</h2>

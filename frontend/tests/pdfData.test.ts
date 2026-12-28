@@ -112,3 +112,25 @@ test('supabase/pdf_templates.sql holds the same layout as the file', () => {
 test('a layout that would end the SQL quote is refused', () => {
   assert.throws(() => renderSeed('<p>$html$</p>'), /must not contain/)
 })
+
+test('later requests from kept scope checks are printed apart from what is confirmed, with the date and the client’s words', () => {
+  const agreed = view([item('Budget', 'confirmed', { summary: 'Up to 3000', evidence: [quote('up to 3000')] })])
+  const flag = (kind: string, summary: string, words: string, related_field: string | null) => ({ kind, summary, evidence: [quote(words)], related_field })
+  const check = (flags: unknown[]) => [{ id: 'a', at: '2027-01-06T10:00:00Z', received_on: '2027-01-05', text: 'x', flags }] as any
+  const page = (scopeChecks?: any) => render(DEFAULT, buildPdfData(buildExport(agreed, '', { includeSource: false, date: when, scopeChecks }), null))
+
+  const html = page(check([
+    flag('outside', 'Wants a phone app', 'could we also have an app', null),
+    flag('changes', 'Budget is now 2000', 'we can only do 2000', agreed.items[0].field),
+  ]))
+  const confirmed = html.slice(html.indexOf('Confirmed requirements'), html.indexOf('Still to settle'))
+  const extras = html.slice(html.indexOf('Requested after the brief was agreed'))
+  assert.ok(!confirmed.includes('phone app') && !confirmed.includes('2000'))
+  assert.match(extras, /Wants a phone app<\/strong> <span class="status">\(Beyond the agreement\)/)
+  assert.match(extras, /\(Changes something agreed: Budget\)/)
+  assert.match(extras, /Client wrote on 5 January 2027: “could we also have an app”/)
+
+  // Nothing kept, or a kept check that flagged nothing: no empty section.
+  assert.ok(!page().includes('Requested after'))
+  assert.ok(!page(check([])).includes('Requested after'))
+})

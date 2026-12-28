@@ -572,7 +572,7 @@ function Workspace({ session }: { session: Session | null }) {
                 </>
               }
               history={<HistoryPanel timeline={timeline} onRemoveAsk={(id) => setAsked((current) => current.filter((a) => a.id !== id))} />}
-              exportBar={<div id="export" className="scroll-mt-20"><ExportBar view={view} sourceText={sourceText} layouts={layouts} author={author} /></div>}
+              exportBar={<div id="export" className="scroll-mt-20"><ExportBar view={view} sourceText={sourceText} scopeChecks={scopeChecksOf(edits)} layouts={layouts} author={author} /></div>}
             />
           </>
         )}

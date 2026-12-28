@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Button, Dropdown } from '../widgets'
 import type { ViewBrief } from '../lib/edits'
+import type { ScopeCheck } from '../types/brief'
 import { buildExport, fileStem } from '../lib/export'
 import { DEFAULT_LAYOUT_ID, type Layout } from '../lib/layouts'
 import { TemplateError } from '../lib/mustache.ts'
@@ -13,6 +14,8 @@ interface Props {
   view: ViewBrief
   /** The client's request as analysed (already redacted). */
   sourceText: string
+  /** The later messages the user checked and kept: what they ask for goes in the PDF, apart from what was agreed. */
+  scopeChecks: ScopeCheck[]
   layouts: Layout[]
   /** The signed-in user's name, for layouts that print "prepared by". */
   author: string | null
@@ -21,7 +24,7 @@ interface Props {
 const REMEMBERED = 'briefready.layout'
 
 /** Take the brief out of the app as a PDF. Needs no account. */
-export function ExportBar({ view, sourceText, layouts, author }: Props) {
+export function ExportBar({ view, sourceText, scopeChecks, layouts, author }: Props) {
   const [includeSource, setIncludeSource] = useState(false)
   const [today] = useState(() => new Date())
   const [chosen, setChosen] = useState(() => localStorage.getItem(REMEMBERED) ?? DEFAULT_LAYOUT_ID)
@@ -31,8 +34,8 @@ export function ExportBar({ view, sourceText, layouts, author }: Props) {
   const layout = layouts.find((l) => l.id === chosen) ?? layouts.find((l) => l.id === DEFAULT_LAYOUT_ID) ?? layouts[0]
 
   const doc = useMemo(
-    () => buildExport(view, sourceText, { includeSource, date: today }),
-    [view, sourceText, includeSource, today],
+    () => buildExport(view, sourceText, { includeSource, date: today, scopeChecks }),
+    [view, sourceText, includeSource, today, scopeChecks],
   )
   const stem = fileStem(doc, today)
 

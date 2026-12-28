@@ -84,7 +84,7 @@ function DemoBrief({ stage, loading, onBrief }: { stage: Stage; loading: boolean
           />
         }
         history={<HistoryPanel timeline={timeline} onRemoveAsk={noop} />}
-        exportBar={<ExportBar view={view} sourceText={SAMPLE_REQUEST} layouts={[BUNDLED_LAYOUT]} author={null} />}
+        exportBar={<ExportBar scopeChecks={[]} view={view} sourceText={SAMPLE_REQUEST} layouts={[BUNDLED_LAYOUT]} author={null} />}
       />
     </div>
   )
