@@ -130,7 +130,7 @@ def test_groq_detects_the_language_when_none_is_set():
 
 @pytest.mark.parametrize(
     "status, words",
-    [(429, "busy"), (401, "not set up"), (500, "could not be transcribed")],
+    [(429, "busy"), (401, "not available"), (500, "could not be transcribed")],
 )
 def test_groq_failures_become_plain_messages(status, words):
     t = groq(lambda request: httpx.Response(status, text="nope"))

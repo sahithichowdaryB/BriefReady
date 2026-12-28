@@ -1,4 +1,5 @@
-import type { Label, Priority } from '../types/brief'
+import { kindOf } from './problems.ts'
+import type { Label, Priority, ScopeCheck } from '../types/brief'
 import type { ViewBrief, ViewItem } from './edits'
 import { dayOf } from './replies.ts'
 import { CATEGORY_LABEL } from './vague.ts'
@@ -26,6 +27,7 @@ export interface ExportItem {
 
 /** Two statements of the client's that cannot both stand. */
 export interface ExportConflict {
+  kind: 'Conflict' | 'Risk'
   summary: string
   /** The two statements, in the order they appear. */
   quotes: string[]
@@ -42,6 +44,18 @@ export interface ExportVague {
   question: string | null
   /** The decision whose question already asks about it, if any. */
   coveredBy: string | null
+}
+
+/** Something the client asked for after the brief was agreed, from a scope check the user kept. */
+export interface ExportExtra {
+  /** The day the client wrote the message. */
+  on: string
+  kind: 'Beyond the agreement' | 'Changes something agreed'
+  summary: string
+  /** The agreed decision it alters, if it alters one. */
+  alters: string | null
+  /** The client's own words in that message. */
+  quotes: string[]
 }
 
 /** The brief as a document: the one description the PDF is made from. */
@@ -61,6 +75,8 @@ export interface BriefExport {
   helpful: ExportItem[]
   /** Open items the user chose not to ask about. */
   notAsked: ExportItem[]
+  /** Later requests from the scope checks the user kept. Never part of what is confirmed. */
+  extras: ExportExtra[]
   /** Vague words the user has not marked as fine. */
   vague: ExportVague[]
   /** The client's (redacted) request, when the user chose to include it. */
@@ -93,7 +109,7 @@ function toExportItem(item: ViewItem): ExportItem {
 export function buildExport(
   brief: ViewBrief,
   sourceText: string,
-  options: { includeSource: boolean; date: Date },
+  options: { includeSource: boolean; date: Date; scopeChecks?: ScopeCheck[] },
 ): BriefExport {
   const items = brief.items.map(toExportItem)
   const open = items.filter((i) => i.status !== 'confirmed')
@@ -111,6 +127,7 @@ export function buildExport(
     conflicts: (brief.contradictions ?? [])
       .filter((c) => !c.dismissed)
       .map((c) => ({
+        kind: kindOf(c) === 'risk' ? ('Risk' as const) : ('Conflict' as const),
         summary: collapse(c.summary),
         quotes: c.evidence.map((ev) => collapse(ev.quote)),
         question: c.question ? collapse(c.question) : null,
@@ -119,6 +136,15 @@ export function buildExport(
     needed: open.filter((i) => i.question && i.priority === 'critical'),
     helpful: open.filter((i) => i.question && i.priority !== 'critical'),
     notAsked: open.filter((i) => !i.question),
+    extras: (options.scopeChecks ?? []).flatMap((check) =>
+      check.flags.map((f) => ({
+        on: dayOf(check.received_on),
+        kind: f.kind === 'changes' ? ('Changes something agreed' as const) : ('Beyond the agreement' as const),
+        summary: collapse(f.summary),
+        alters: f.kind === 'changes' && f.related_field ? (brief.items.find((i) => i.field === f.related_field)?.field_label ?? null) : null,
+        quotes: [...new Set(f.evidence.map((ev) => collapse(ev.quote)).filter(Boolean))],
+      })),
+    ),
     vague: (brief.vagueTerms ?? [])
       .filter((v) => !v.dismissed && !v.resolved)
       .map((v) => ({

@@ -69,7 +69,7 @@ export function TemplatesPage({ templates, editable, problem, loading, onChanged
     <div className="page-in">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="page-title">Templates</h2>
+          <h1 className="page-title">Templates</h1>
         </div>
         {editable && (
           <div className="flex flex-wrap gap-2">
@@ -104,7 +104,7 @@ export function TemplatesPage({ templates, editable, problem, loading, onChanged
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-semibold">{t.name}</h3>
+                  <h2 className="font-semibold">{t.name}</h2>
                   {!t.canDelete && editable && (
                     <span className="rounded-md border border-neutral-300 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-neutral-500 uppercase">
                       Always kept
@@ -151,7 +151,7 @@ export function TemplatesPage({ templates, editable, problem, loading, onChanged
             <ol className="mt-4 divide-y divide-neutral-100 border-t border-neutral-100">
               {t.fields.map((f, n) => (
                 <li key={f.id} className="flex items-start gap-3 py-3 text-sm">
-                  <span className="w-5 shrink-0 pt-0.5 text-xs text-neutral-400 tabular-nums">{n + 1}</span>
+                  <span className="w-5 shrink-0 pt-0.5 text-xs text-neutral-500 tabular-nums">{n + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className="font-medium">{f.label}</span>
                     <span className="mt-0.5 block text-xs leading-5 text-neutral-500">{f.description}</span>

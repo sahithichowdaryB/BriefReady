@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button, Dropdown, RowButton } from '../widgets'
 import type { Edits, ItemEdit, ViewBrief, ViewItem } from '../lib/edits'
 import { dateOf, dayOf } from '../lib/replies'
+import { titleFor } from '../lib/briefs'
 import type { Label } from '../types/brief'
 import { LabelBadge } from './LabelBadge'
 
@@ -98,7 +99,7 @@ export function BriefView({ brief, edits, selectedField, onSelect, onEdit }: Pro
         <div className="min-w-0">
           <h2 className="eyebrow">Draft brief</h2>
           <p className="mt-2 text-sm leading-6">
-            <span className="font-semibold">{brief.project_type.charAt(0).toUpperCase() + brief.project_type.slice(1)}</span>:{' '}
+            <span className="font-semibold">{titleFor(brief)}</span>:{' '}
             {brief.objective}
           </p>
           <p className="mt-1 text-xs text-neutral-500">

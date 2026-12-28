@@ -65,7 +65,7 @@ test('a conflict edit does not touch the items or the settled count', () => {
 test('a conflict is asked first, in the group that holds up the quote', () => {
   const view = applyEdits(analysis([conflict('a')], [item('Budget', { priority: 'critical' }), item('Hosting', { priority: 'optional' })]), {}, [])
   const body = buildEmail(view)!.body
-  assert.match(body, /Before I can put a quote together[\s\S]*1\. Which one should we plan for\?\n2\. Budget\?/)
+  assert.match(body, /Before I put a quote together[\s\S]*1\. Which one should we plan for\?\n2\. Budget\?/)
   assert.match(body, /It would also help to know:\n\n3\. Hosting\?/)
 })
 
@@ -90,7 +90,7 @@ const exported = (view: any) => buildExport(view, 'text', { includeSource: false
 
 test('the export lists active conflicts, with both quotes and the question', () => {
   const doc = exported(applyEdits(analysis([conflict('a')]), {}, []))
-  assert.deepEqual(doc.conflicts, [{ summary: 'They cannot both hold.', quotes: ['no one needs to log in', 'members will log in'], question: 'Which one should we plan for?' }])
+  assert.deepEqual(doc.conflicts, [{ kind: 'Conflict', summary: 'They cannot both hold.', quotes: ['no one needs to log in', 'members will log in'], question: 'Which one should we plan for?' }])
 })
 
 test('the export leaves out dismissed conflicts', () => {
@@ -103,7 +103,7 @@ const DEFAULT = readFileSync(LAYOUT_FILE, 'utf8')
 
 test('the built-in PDF layout shows conflicts with both quotes, and is silent without them', () => {
   const withOne = render(DEFAULT, buildPdfData(exported(applyEdits(analysis([conflict('a')]), {}, [])), null))
-  assert.match(withOne, /<h2>Conflicts to resolve<\/h2>/)
+  assert.match(withOne, /<h2>Conflicts and risks to resolve<\/h2>/)
   assert.match(withOne, /Client wrote: “no one needs to log in”/)
   assert.match(withOne, /Client wrote: “members will log in”/)
   assert.match(withOne, /Ask: Which one should we plan for\?/)

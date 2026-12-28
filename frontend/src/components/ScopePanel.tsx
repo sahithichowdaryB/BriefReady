@@ -7,6 +7,9 @@ import { flagLine } from '../lib/scope'
 import { randomHex } from '../lib/random'
 import { redact } from '../lib/redact'
 import type { AgreedItem, ScopeCheck, ScopeFlag } from '../types/brief'
+import type { SampleText } from '../lib/samples'
+import { tried } from '../lib/tried'
+import { SampleChips } from './SampleChips'
 
 interface Props {
   templateId: string
@@ -16,6 +19,8 @@ interface Props {
   checks: ScopeCheck[]
   onKeep: (check: ScopeCheck) => void
   onRemove: (id: string) => void
+  /** Made-up messages to try, for the demo. */
+  samples?: SampleText[]
 }
 
 const KIND: Record<ScopeFlag['kind'], string> = {
@@ -51,7 +56,7 @@ function Flags({ flags, labelOf }: { flags: ScopeFlag[]; labelOf: (field: string
  * shows what it asks for beyond that, with the client's own words. It only flags: you decide what to do, and
  * nothing is kept unless you keep the check.
  */
-export function ScopePanel({ templateId, agreed, labelOf, checks, onKeep, onRemove }: Props) {
+export function ScopePanel({ templateId, agreed, labelOf, checks, onKeep, onRemove, samples }: Props) {
   const [text, setText] = useState('')
   const [loading, setLoading] = useState(false)
   useBusy(loading, 'Checking the message against the brief…', true)
@@ -69,6 +74,7 @@ export function ScopePanel({ templateId, agreed, labelOf, checks, onKeep, onRemo
     try {
       const { text: redacted } = redact(text)
       setPending({ text: redacted, flags: await checkScope(redacted, templateId, agreed) })
+      tried('scope')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.')
     } finally {
@@ -93,17 +99,20 @@ export function ScopePanel({ templateId, agreed, labelOf, checks, onKeep, onRemo
   }
 
   return (
-    <section aria-label="Scope check" className="card p-5">
-      <h2 className="eyebrow">New request from the client</h2>
-
+    <div>
       {agreed.length === 0 ? (
-        <p className="mt-3 text-sm text-neutral-500">Nothing is confirmed yet, so there is no agreement to compare a new message with.</p>
+        <p className="mt-3 text-sm text-neutral-500">Nothing is confirmed yet, so there is no agreement to compare a new message with. Apply a client's reply first, or confirm an item yourself with Edit.</p>
       ) : (
         <form onSubmit={run} className="mt-3">
-          <p className="text-sm text-neutral-600">
+          <p className="max-w-3xl text-sm text-neutral-600">
             Did the client ask for more after the brief was agreed? Paste their new message. BriefReady compares it with the
             {agreed.length === 1 ? ' 1 confirmed item' : ` ${agreed.length} confirmed items`} and shows what goes beyond them, in their own words. It only flags; you decide what to do.
           </p>
+          {samples && (
+            <div className="mt-3">
+              <SampleChips name="Sample messages" samples={samples} current={text} onPick={setText} disabled={loading} />
+            </div>
+          )}
           <label className="mt-3 block">
             <span className="sr-only">The client's new message</span>
             <textarea
@@ -209,6 +218,6 @@ export function ScopePanel({ templateId, agreed, labelOf, checks, onKeep, onRemo
           </ol>
         </div>
       )}
-    </section>
+    </div>
   )
 }

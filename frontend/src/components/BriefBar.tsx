@@ -1,6 +1,7 @@
 import type { BriefStatus, Progress } from '../lib/status'
 import { Button } from '../widgets'
 import { StatusChip } from './StatusChip'
+import { dateOf } from '../lib/replies'
 
 interface Props {
   title: string
@@ -25,18 +26,18 @@ export function BriefBar({ title, progress, status, savedAt, onNew, dirty, savin
       <div aria-hidden="true" className="bar-fill absolute inset-x-0 top-0 h-1" />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="truncate text-2xl font-semibold tracking-tight">{title}</h2>
+          <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words">{title}</h1>
           <StatusChip kind={status.kind} label={status.label} />
         </div>
         <p className="mt-1 text-sm text-neutral-500">{status.detail}</p>
-        {savedAt && <p className="mt-0.5 text-xs text-neutral-400">Last saved {new Date(savedAt).toLocaleString()}</p>}
+        {savedAt && <p className="mt-0.5 text-xs text-neutral-500">Last saved {dateOf(savedAt)}</p>}
         {message && (
           <p id="save-message" role="alert" className="mt-3 rounded-lg border border-ink bg-neutral-100 px-3 py-2 text-sm font-medium">
             {message}
           </p>
         )}
       </div>
-      <div className="flex shrink-0 items-center gap-5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <div className="w-40">
           <p className="text-right text-xs font-medium text-neutral-600">
             {progress.settled} of {progress.total} settled

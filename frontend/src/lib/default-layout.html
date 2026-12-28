@@ -37,11 +37,11 @@
 
   {{#hasContradictions}}
   <section>
-    <h2>Conflicts to resolve</h2>
+    <h2>Conflicts and risks to resolve</h2>
     <ol class="open">
       {{#contradictions}}
       <li>
-        <p><strong>{{summary}}</strong></p>
+        <p><strong>{{kindLabel}}: {{summary}}</strong></p>
         <p class="quote">Client wrote: “{{quoteA}}”</p>
         <p class="quote">Client wrote: “{{quoteB}}”</p>
         {{#question}}<p class="note">Ask: {{question}}</p>{{/question}}
@@ -120,6 +120,21 @@
     </ol>
     {{/hasNotAsked}}
   </section>
+
+  {{#hasExtras}}
+  <section>
+    <h2>Requested after the brief was agreed</h2>
+    <p class="note">These are not part of the confirmed requirements above.</p>
+    <ul class="vague">
+      {{#extras}}
+      <li>
+        <p><strong>{{summary}}</strong> <span class="status">({{kindLabel}}{{#alters}}: {{alters}}{{/alters}})</span></p>
+        {{#quotes}}<p class="quote">Client wrote on {{on}}: “{{.}}”</p>{{/quotes}}
+      </li>
+      {{/extras}}
+    </ul>
+  </section>
+  {{/hasExtras}}
 
   {{#hasVague}}
   <section>

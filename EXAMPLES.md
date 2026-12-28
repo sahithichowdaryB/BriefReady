@@ -1,6 +1,6 @@
 # Examples to test BriefReady with
 
-Copy a request into the **Paste the client's request** box and press **Brief**. Each example says what it is meant to exercise and what you should see.
+Copy a request into the **Paste the client's request** box and press **Analyse**. Each example says what it is meant to exercise and what you should see.
 
 **How sure can the expectations be?** Two kinds of result:
 
@@ -46,9 +46,9 @@ Then look at **History** (under the brief): the analysis, and the reply with its
 
 ---
 
-## 2. A deadline that cannot hold (rule-based conflict)
+## 2. A deadline at risk (rule-based)
 
-Tests: contradiction detection by rule. A date is set, but the content it depends on is undecided.
+Tests: risk detection by rule. A date is set, but the content it depends on is undecided.
 
 ```text
 Hello,
@@ -61,7 +61,7 @@ Regards,
 Tom
 ```
 
-Expect: a conflict card with both quotes: the deadline ("live by 14 March") and the undecided content. It comes with a question to the client. This one is rule-based, so it should appear whenever extraction finds the deadline and finds the content as unclear. Dismiss it with "Not a conflict" and it disappears from the brief and from the PDF.
+Expect: a **risk** (not a conflict) with both quotes: the deadline ("live by 14 March") and the undecided content. It comes with a question to the client. This one is rule-based, so it should appear whenever extraction finds the deadline and finds the content as unclear. Dismiss it with "Not a risk" and it disappears from the brief and from the PDF.
 
 ---
 
@@ -165,9 +165,9 @@ Paste example 1, then choose **General project** (or a template you created in *
 
 ## 9. A message thread with a client reply: online shop (E-commerce store template)
 
-Tests: a thread of several messages, the **E-commerce store** template (11 decisions), a rule-based conflict, a judged conflict, redaction of an email and a phone number, then the Reconcile step with a reply that answers some decisions and leaves others open.
+Tests: a thread of several messages, the **E-commerce store** template (11 decisions), a rule-based risk, a judged conflict, redaction of an email and a phone number, then the Reconcile step with a reply that answers some decisions and leaves others open.
 
-**Step 1.** Paste this thread and press **Brief**:
+**Step 1.** Paste this thread and press **Analyse**:
 
 ```text
 From: Hannah Doyle
@@ -202,13 +202,13 @@ Expect something like:
 - **Confirmed:** project type (a brand new online shop, "no online shop at the moment"), product catalogue ("about 60 products", three sizes), payments (card and PayPal), day-to-day running (Hannah adds products, Jamie packs orders).
 - **Unclear:** shipping (UK only, but free postage or flat rate is undecided), who supplies content ("I haven't decided yet who will take the product photos"), shop platform ("a friend told me to use Shopify, but I don't really know what that involves"), budget ("the budget is tight", no amount).
 - **Missing:** definition of done.
-- **Conflicts:** a deadline next to undecided content (this one comes from a rule, so it should appear whenever the deadline and the content are both found), and possibly "keep it simple, nothing fancy" against the subscription box, vouchers and loyalty points (the model judges this one).
+- **Conflicts and risks:** a risk from a deadline next to undecided content (this one comes from a rule, so it should appear whenever the deadline and the content are both found), and possibly a conflict between "keep it simple, nothing fancy" against the subscription box, vouchers and loyalty points (the model judges this one).
 - **Vague words flagged (always):** *not sure, clean, modern, simple, ideally*.
 - **Redaction:** the email address and phone number in the signature are removed from the request shown.
 
-**Step 2.** The brief is already saved. Press **Record that I asked** in the History card (pick a date a few days ago), then **Save changes**.
+**Step 2.** The brief is already saved. Press **Record that I asked** beside **Copy email**, pick a date a few days ago and press **Record**. It is saved automatically.
 
-**Step 3.** Paste this into the **Client's reply** card, press **Find answers**, and tick what you want to apply:
+**Step 3.** Open **Client's reply**, paste this into it, press **Find answers**, and tick what you want to apply:
 
 ```text
 Hi Sam,
@@ -265,7 +265,7 @@ Expect (the date rules are code, so these are always the same). Say today is Tue
 - **Flagged as "A date to pin down":** "day after tomorrow" and "by Friday", underlined in the client's request. ("on Thursday" is not flagged: a day named with "on" is too often a day that has already passed.)
 - **Message sent on** starts as today. The **Vague wording** card shows "day after tomorrow → Thursday 24 December 2026" and "by Friday → Friday 25 December 2026", says they were worked out from the day the message was sent, and asks the client nothing.
 - **Deadline:** **Confirmed**, with a summary like "Live the day after tomorrow, which is Thursday 24 December 2026 (counted from the message date, Tuesday 22 December 2026)". It counts as settled, and "Which date is that?" is not in the questions to send.
-- Change **Message sent on** to an earlier day: the Deadline's summary, the suggestions and the settled count all follow. Press **Save changes**, then reopen the brief: the day you chose is still there.
+- Change **Message sent on** to an earlier day: the Deadline's summary, the suggestions and the settled count all follow. Reload the page: the day you chose is still there.
 - Replace the sentence with "live by 14 March, before Mother's Day": the date is a real one, so nothing about the Deadline is changed, and only "by Friday" is flagged.
 - Try "Live next week would be great, and photos by next Friday": these can mean more than one day, so they stay open. The card asks "Which date is that?" and shows the possible days ("next Friday" gives both readings).
 
@@ -278,12 +278,12 @@ Expect (the date rules are code, so these are always the same). Say today is Tue
 | Click an item, then its quote | The matching words are highlighted in the request. |
 | **Edit** an item: change status or wording | "Edited by you" on it; the questions and the email update. |
 | Confirm an item with no client quote | Marked "Added by you. The client's request does not say this." |
-| Brief a request, then refresh the page | The brief reopens from its address (`/brief/<id>`): it was saved automatically. Edits made after that are kept once you press **Save changes**. |
-| **Record that I asked** (History card), pick a past date and a few questions | An "Asked" entry on that date, and in each decision's own History. |
+| Analyse a request, then refresh the page | The brief reopens from its address (`/brief/<id>`): it was saved automatically. Edits made after that are saved automatically too. |
+| **Record that I asked** (beside **Copy email**), pick a past date and a few questions | An "Asked" entry on that date, and in each decision's own History. |
 | Apply a reply, then **Remove reply** | Everything goes back exactly as before. |
 | **Save as PDF**, with and without "Include the client's request" | The print dialog with only the brief. |
 | **Templates**: add, edit, delete one | The built-in **General project** template cannot be deleted. |
-| Brief more than 30 times in a day | A message saying the daily limit has been reached. |
+| Analyse more than 30 times in a day | A message saying the daily limit has been reached. |
 | Wait while an analysis runs | A full-page loading screen with a freelancer fun fact. |
 
 ## If something looks wrong

@@ -118,7 +118,7 @@ export function TemplateEditor({ initial, copyOf, onSave, onCancel }: Props) {
         {fields.map((f, i) => (
           <li key={f.key} className="card p-4">
             <div className="flex flex-wrap items-start gap-3">
-              <span className="w-6 pt-2 text-xs text-neutral-400 tabular-nums">{i + 1}</span>
+              <span className="w-6 pt-2 text-xs text-neutral-500 tabular-nums">{i + 1}</span>
               <label className="min-w-48 flex-1 text-sm">
                 <span className="sr-only">Decision {i + 1} name</span>
                 <input

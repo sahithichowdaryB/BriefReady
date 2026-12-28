@@ -11,6 +11,7 @@ export const SAMPLE_EXPORT: BriefExport = {
   total: 11,
   conflicts: [
     {
+      kind: 'Conflict',
       summary: 'A deadline is set, but the content it depends on is still undecided.',
       quotes: ['ready before our AGM on 14 March', 'I will sort out the text myself, but it might take me a while'],
       question: 'When can the content be ready, and does the date still hold?',
@@ -47,6 +48,15 @@ export const SAMPLE_EXPORT: BriefExport = {
     },
   ],
   notAsked: [],
+  extras: [
+    {
+      on: '5 January 2027',
+      kind: 'Beyond the agreement',
+      summary: 'Wants a mobile app as well.',
+      alters: null,
+      quotes: ['could we also have an app for phones'],
+    },
+  ],
   vague: [
     {
       term: 'clean',

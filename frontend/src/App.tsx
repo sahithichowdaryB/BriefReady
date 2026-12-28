@@ -1,8 +1,11 @@
 import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AppShell } from './components/AppShell'
-import { AuthPage, type AuthMode } from './components/AuthPage'
+import { Button } from './widgets'
+import { AuthPage } from './components/AuthPage'
 import { BriefBar } from './components/BriefBar'
+import { BriefLayout } from './components/BriefLayout'
+import { Collapsible } from './components/Collapsible'
 import { BriefView } from './components/BriefView'
 import { ClarificationEmail } from './components/ClarificationEmail'
 import { ConflictsPanel } from './components/ConflictsPanel'
@@ -24,15 +27,20 @@ import { SourceText } from './components/SourceText'
 import { SupportPage } from './components/SupportPage'
 import { TemplatesPage } from './components/TemplatesPage'
 import { VagueTermsPanel } from './components/VagueTermsPanel'
-import { analyze } from './lib/api'
-import { loadBrief, saveBrief, titleFor, updateBrief, type NotStored, type SavedBrief } from './lib/briefs'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { analyze, ApiError } from './lib/api'
+import { loadBrief, saveBrief, seedWorkspace, titleFor, updateBrief, type NotStored, type SavedBrief } from './lib/briefs'
 import { applyAsks } from './lib/asks'
 import { useBusy } from './lib/useBusy'
 import { applyDates, sentOnOf } from './lib/dates'
 import { applyEdits, conflictKey, sentOnKey, vagueKey, type Edits, type ItemEdit, type ViewBrief } from './lib/edits'
 import { buildTimeline } from './lib/history'
 import { fetchLayouts, type Layout } from './lib/layouts'
+import { countProblems } from './lib/problems'
 import { redact } from './lib/redact'
+import { followUpsFor, preparedResult, REWORDINGS, sampleFor, SAMPLES } from './lib/samples'
+import { tried, type Feature } from './lib/tried'
+import { ThingsToTry } from './components/ThingsToTry'
 import { applyReplies, openFieldsOf } from './lib/replies'
 import { agreedOf, scopeChecksOf, scopeKey } from './lib/scope'
 import { statusOf } from './lib/status'
@@ -47,6 +55,7 @@ import type { AnalyzeResponse, Ask, Reply, ScopeCheck } from './types/brief'
 interface SavedState {
   id: string
   userId: string
+  title: string
   edits: string
   replies: string
   asked: string
@@ -54,16 +63,15 @@ interface SavedState {
   at: string
 }
 
-const NOT_STORED: Record<NotStored, { what: string; file: string }> = {
-  replies: { what: 'the client replies', file: 'supabase/briefs_replies.sql' },
-  asked: { what: 'the days you recorded asking', file: 'supabase/briefs_asked.sql' },
+const NOT_STORED: Record<NotStored, string> = {
+  replies: 'the client replies',
+  asked: 'the days you recorded asking',
 }
 
-/** The brief itself was saved; this says what was left out and what to run so it can be kept next time. */
+/** The brief itself was saved; this says what was left out. The server log names the fix. */
 function partialSaveMessage(notStored: NotStored[]): string {
-  const what = notStored.map((n) => NOT_STORED[n].what).join(' and ')
-  const files = notStored.map((n) => NOT_STORED[n].file).join(' and ')
-  return `The brief is saved, but ${what} could not be stored yet. Run ${files} in your Supabase SQL Editor, then press Save changes.`
+  console.warn('Not stored (the database is out of date):', notStored.join(', '))
+  return `The brief is saved, but ${notStored.map((n) => NOT_STORED[n]).join(' and ')} could not be stored just now. It will be lost if you reload the page.`
 }
 
 /** A save message that matters must not sit out of sight at the top of a long page. */
@@ -77,6 +85,10 @@ function Workspace({ session }: { session: Session | null }) {
   // Saved briefs need an account: without one, those addresses show the home page.
   const page: Page = requestedPage === 'saved' && !session ? 'brief' : requestedPage
   const routeBriefId = session ? addressBriefId : null
+
+  const demo = session?.user.is_anonymous === true
+  // In the first render, not an effect: the Saved briefs page asks for its list before a parent effect would run.
+  useState(() => session && seedWorkspace(session.user))
 
   // A new account is walked through the app once, on a sample. It can be replayed from the profile menu.
   const [tourOpen, setTourOpen] = useState(session?.user.user_metadata?.show_tour === true)
@@ -103,16 +115,21 @@ function Workspace({ session }: { session: Session | null }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [failedId, setFailedId] = useState<string | null>(null)
+  const [fallbackReason, setFallbackReason] = useState<string | null>(null)
 
   const userId = session?.user.id
   const fullName = session?.user.user_metadata?.full_name
   const author = typeof fullName === 'string' && fullName.trim() ? fullName.trim() : null
   const [saved, setSaved] = useState<SavedState | null>(null)
-  const [saving, setSaving] = useState(false)
+  const [saving, setSaving] = useState<false | 'auto' | 'manual'>(false)
+  // The changes a save last failed on: they wait for "Save changes" instead of being retried for ever.
+  const [stuck, setStuck] = useState<string | null>(null)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
 
   // A brief saved by one account never counts as saved for another (or for nobody).
   const savedId = saved && saved.userId === userId ? saved.id : null
+  // A brief just made here still belongs to New brief in the menu, until it is opened from Saved briefs.
+  const [freshId, setFreshId] = useState<string | null>(null)
   const unsaved =
     savedId !== null &&
     (JSON.stringify(edits) !== saved?.edits ||
@@ -121,8 +138,8 @@ function Workspace({ session }: { session: Session | null }) {
 
   // The address and the brief on screen must agree: /brief/<id> shows that saved brief, / shows a new one.
   const opening = routeBriefId !== null && routeBriefId !== savedId && failedId !== routeBriefId
-  useBusy(loading, 'Analysing your request…', true)
-  useBusy(saving, 'Saving your brief…')
+  useBusy(loading, 'Analysing your request. This usually takes 5 to 20 seconds.', true)
+  useBusy(saving === 'manual', 'Saving your brief…')
   useBusy(opening, 'Opening your saved brief…', true)
   const showBrief = routeBriefId === null ? savedId === null : routeBriefId === savedId
 
@@ -138,7 +155,7 @@ function Workspace({ session }: { session: Session | null }) {
   useEffect(() => {
     fetchTemplates()
       .then(showTemplates)
-      .catch(() => setError('Could not reach the BriefReady API.'))
+      .catch(() => setError('BriefReady cannot reach its server just now. Reload the page to try again.'))
       .finally(() => setTemplatesLoaded(true))
   }, [showTemplates])
 
@@ -151,6 +168,7 @@ function Workspace({ session }: { session: Session | null }) {
     setSaved({
       id: loaded.id,
       userId: owner,
+      title: loaded.title,
       edits: JSON.stringify(loaded.edits),
       replies: JSON.stringify(loaded.replies),
       asked: JSON.stringify(loaded.asked),
@@ -173,7 +191,7 @@ function Workspace({ session }: { session: Session | null }) {
       .catch((e) => {
         if (!current) return
         setFailedId(routeBriefId)
-        setError(e instanceof Error ? e.message : 'Could not open this brief.')
+        setError(e instanceof Error ? e.message : 'This brief could not be opened.')
         navigate('brief', null, true)
       })
     return () => {
@@ -203,16 +221,22 @@ function Workspace({ session }: { session: Session | null }) {
 
   // A saved brief is worked on, not started: the paste box gives way to a bar that says where it stands.
   const savedMode = view !== null && showBrief && savedId !== null
-  const liveStatus = view ? statusOf(view.completeness, asked, replies) : null
+  // From what is stored, not what is on screen: the page and Saved briefs can never disagree.
+  const liveStatus = view && saved ? statusOf(view.completeness, JSON.parse(saved.asked) as Ask[], JSON.parse(saved.replies) as Reply[]) : null
 
   // Where the client's reply is pasted. The main thing to do on a saved brief, so it sits at the top of the right column there.
   const replyPanel = (v: ViewBrief) => (
     <ReplyPanel
+      inCard
       templateId={v.template_id}
       openFields={openFieldsOf(v.items)}
       labelOf={(field) => v.items.find((i) => i.field === field)?.field_label ?? field}
       replies={replies}
-      onApply={(reply) => setReplies((current) => [...current, reply])}
+      onApply={(reply) => {
+        setReplies((current) => [...current, reply])
+        tried('reply')
+      }}
+      samples={demo ? followUpsFor(sourceText).replies : undefined}
       onRemove={(id) => setReplies((current) => current.filter((r) => r.id !== id))}
       onChangeDate={(id, day) => setReplies((current) => current.map((r) => (r.id === id ? { ...r, received_on: day } : r)))}
     />
@@ -227,8 +251,33 @@ function Workspace({ session }: { session: Session | null }) {
       checks={scopeChecksOf(edits)}
       onKeep={(check: ScopeCheck) => handleEdit(scopeKey(check.id), { scope: check })}
       onRemove={(id) => handleEdit(scopeKey(id), null)}
+      samples={demo ? followUpsFor(sourceText).messages : undefined}
     />
   )
+
+  // A brief item's words, highlighted and brought into view (on a phone they are above the list).
+  const showQuote = (field: string) => {
+    setSelectedField(field)
+    tried('quote')
+    document.querySelector(`mark[data-fields~="${CSS.escape(field)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+
+  // The demo's "Things to try": go to the feature, opening its section if it is folded away.
+  const goTo = (feature: Feature) => {
+    if (feature === 'saved' || feature === 'templates') {
+      tried(feature)
+      navigate(feature, null)
+      return
+    }
+    if (feature === 'analyse' || feature === 'voice') {
+      if (savedId !== null) startNew()
+      setTimeout(() => document.getElementById(feature === 'voice' ? 'sample-recording' : 'analyse')?.focus())
+      return
+    }
+    const place = document.getElementById({ quote: 'draft', refine: 'email', ask: 'email', reply: 'reply', scope: 'scope', pdf: 'export' }[feature])
+    if (feature === 'reply' || feature === 'scope') place?.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')?.click()
+    place?.scrollIntoView({ block: 'start' })
+  }
 
   const handleEdit = (field: string, edit: ItemEdit | null) =>
     setEdits((current) => {
@@ -255,31 +304,40 @@ function Workspace({ session }: { session: Session | null }) {
     navigate('brief', null)
   }
 
-  const handleSave = async () => {
-    if (!brief || !userId) return
-    setSaving(true)
+  const changes = JSON.stringify([savedId, edits, replies, asked])
+
+  const handleSave = async (how: 'auto' | 'manual' = 'manual') => {
+    if (!brief || !userId || saving) return
+    setSaving(how)
     setSaveMessage(null)
     try {
       let id = savedId
+      let title = saved?.title ?? ''
       let notStored: NotStored[]
       const kept = { edits, replies, asked }
       if (id) ({ notStored } = await updateBrief(id, kept, { replies: (saved?.replies ?? '[]') !== '[]', asked: (saved?.asked ?? '[]') !== '[]' }))
-      else ({ id, notStored } = await saveBrief(brief, sourceText, kept))
-      // What the database could not keep stays marked as unsaved, so "Save changes" is still there for it.
-      setSaved({
+      else ({ id, title, notStored } = await saveBrief(brief, sourceText, kept))
+      const stored: SavedState = {
         id,
         userId,
+        title,
+        // What the database could not keep stays marked as unsaved, so "Save changes" is still there for it.
         edits: JSON.stringify(edits),
         replies: notStored.includes('replies') ? (saved?.replies ?? '[]') : JSON.stringify(replies),
         asked: notStored.includes('asked') ? (saved?.asked ?? '[]') : JSON.stringify(asked),
         at: new Date().toISOString(),
-      })
-      navigate('brief', id, true) // the address now names this brief, so a refresh keeps it
+      }
+      // Another brief may have been opened while this one was saving: leave that one alone.
+      setSaved((now) => (now === null || now.id === stored.id ? stored : now))
+      if (!savedId) setFreshId(id)
+      if (!savedId) navigate('brief', id, true) // the address now names this brief, so a refresh keeps it
       if (notStored.length > 0) {
+        setStuck(changes)
         setSaveMessage(partialSaveMessage(notStored))
         showSaveMessage()
       }
     } catch (e) {
+      setStuck(changes)
       setSaveMessage(e instanceof Error ? e.message : 'Could not save.')
       showSaveMessage()
     } finally {
@@ -287,19 +345,39 @@ function Workspace({ session }: { session: Session | null }) {
     }
   }
 
+  // Changes to a saved brief are stored as they are made, so a reload never loses them.
+  useEffect(() => {
+    if (!savedId || !unsaved || saving || stuck === changes) return
+    const timer = setTimeout(() => void handleSave('auto'), 400)
+    return () => clearTimeout(timer)
+    // handleSave is new on every render; `changes` is what says there is something to save.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [changes, savedId, unsaved, saving, stuck])
+
+  useEffect(() => {
+    if (!unsaved) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [unsaved])
+
   // The address does the opening (see the effect above), so the list only has to go there.
-  const handleOpen = (id: string) => navigate('brief', id)
+  const handleOpen = (id: string) => {
+    setFreshId(null)
+    navigate('brief', id)
+  }
 
   // Every analysis is kept as soon as it is made: there is no Save button to remember. If keeping it fails
   // (no connection, say), the analysis is still shown, with the reason and a Save brief button to try again.
   const keepAnalysis = async (analysis: AnalyzeResponse, text: string) => {
     if (!supabase || !userId) return
     try {
-      const { id } = await saveBrief(analysis, text, { edits: {}, replies: [], asked: [] })
-      setSaved({ id, userId, edits: '{}', replies: '[]', asked: '[]', at: new Date().toISOString() })
+      const { id, title } = await saveBrief(analysis, text, { edits: {}, replies: [], asked: [] })
+      setSaved({ id, userId, title, edits: '{}', replies: '[]', asked: '[]', at: new Date().toISOString() })
+      setFreshId(id)
       navigate('brief', id, true) // the address now names this brief, so a refresh keeps it
     } catch (e) {
-      setSaveMessage(`The request was analysed but could not be saved: ${e instanceof Error ? e.message : 'unknown error'}. Press Save brief to try again.`)
+      setSaveMessage(`The request was analysed. ${e instanceof Error ? e.message : 'It could not be saved.'} Press Save brief to try again.`)
     }
   }
 
@@ -309,11 +387,12 @@ function Workspace({ session }: { session: Session | null }) {
     const { text } = redact(raw)
     setLoading(true)
     setError(null)
+    setFallbackReason(null)
     setSelectedField(null)
     setSelectedConflict(null)
     setSelectedVague(null)
-    try {
-      const analysis = await analyze(text, templateId)
+
+    const show = async (analysis: AnalyzeResponse) => {
       setBrief(analysis)
       setAnalysisId((n) => n + 1) // a new analysis starts a fresh email draft
       setEdits({}) // and drops edits made to the previous one
@@ -322,10 +401,22 @@ function Workspace({ session }: { session: Session | null }) {
       setSourceText(text) // evidence offsets index into the redacted text
       setSaved(null)
       setSaveMessage(null)
+      window.scrollTo({ top: 0 }) // the result starts at the top of the page
       navigate('brief', null) // so its address is no longer the saved brief it replaced
       await keepAnalysis(analysis, text)
+    }
+
+    try {
+      await show(await analyze(text, templateId))
+      tried('analyse')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.')
+      const message = e instanceof Error ? e.message : 'Something went wrong.'
+      // An unchanged sample has a result made earlier: show that, clearly labelled, rather than nothing.
+      const sample = sampleFor(text)
+      if (sample && !(e instanceof ApiError && e.status === 401)) {
+        setFallbackReason(message)
+        await show({ ...preparedResult(sample.id), prepared: 'fallback' })
+      } else setError(message)
     } finally {
       setLoading(false)
     }
@@ -333,11 +424,11 @@ function Workspace({ session }: { session: Session | null }) {
 
   return (
     <AppShell
-      // A saved brief belongs to Saved briefs, so that is what the menu shows while one is open.
-      page={page === 'brief' && routeBriefId !== null ? 'saved' : page}
+      // A brief opened from the list belongs to Saved briefs, so that is what the menu shows while it is open.
+      page={page === 'brief' && routeBriefId !== null && routeBriefId !== freshId ? 'saved' : page}
       session={session}
       onTour={() => setTourOpen(true)}
-      // The Brief page is only for new requests: with a saved brief open, it closes that brief (asking first
+      // The New brief page is only for new requests: with a saved brief open, it closes that brief (asking first
       // if it has unsaved changes) and gives you an empty box. A new analysis you have not saved yet stays put.
       onNavigate={(next) => (next === 'brief' && savedId !== null ? startNew() : navigate(next, null))}
     >
@@ -345,25 +436,47 @@ function Workspace({ session }: { session: Session | null }) {
       <div className={page === 'brief' ? 'page-in' : 'hidden'}>
         {/* Hidden, not removed, when a saved brief is open, so a half-pasted request is not lost. */}
         <div className={savedMode ? 'hidden' : ''}>
-          <h2 className="page-title mb-8">Brief</h2>
+          <h1 className="page-title mb-8">New brief</h1>
 
-          <HowItWorks />
+          <PasteInput key={newKey} templates={templates} loading={loading} onAnalyse={handleAnalyse} samples={demo ? SAMPLES : undefined} voice />
 
-          <PasteInput key={newKey} templates={templates} loading={loading} onAnalyse={handleAnalyse} voice />
+          {demo && <ThingsToTry hasBrief={false} onGo={goTo} />}
+
+          <div className="mt-6">
+            <HowItWorks />
+          </div>
         </div>
 
         {savedMode && view && liveStatus && (
           <BriefBar
-            title={titleFor(view)}
+            title={saved?.title ?? titleFor(view)}
             progress={view.completeness}
             status={liveStatus}
             savedAt={saved?.at ?? null}
             onNew={startNew}
-            dirty={unsaved}
-            saving={saving}
+            dirty={unsaved && stuck === changes}
+            saving={saving !== false}
             message={unsaved ? saveMessage : null}
-            onSave={handleSave}
+            onSave={() => void handleSave()}
           />
+        )}
+
+        {view && showBrief && brief?.prepared && (
+          /* Amber only when it stands in for a live analysis; the example brief is not a warning. */
+          <div role="note" className={`mt-4 rounded-xl px-4 py-3 text-sm ${brief.prepared === 'fallback' ? 'border-2 border-amber-500 bg-amber-50 text-amber-950' : 'border border-neutral-300 bg-white text-neutral-700'}`}>
+            {brief.prepared === 'fallback' ? (
+              <>
+                <strong>Prepared sample result, not a live analysis.</strong> {fallbackReason} What you see was made earlier from the same sample request.{' '}
+                <Button variant="link-strong" onClick={() => void handleAnalyse(sourceText, '')}>
+                  Try live again
+                </Button>
+              </>
+            ) : (
+              <>
+                <strong>Example brief.</strong> It was added to your demo workspace so there is something to open. The client and the message are made up.
+              </>
+            )}
+          </div>
         )}
 
         {error && (
@@ -374,23 +487,26 @@ function Workspace({ session }: { session: Session | null }) {
 
         {view && showBrief && (
           <>
-            <div className="mt-6">
-              <ConflictsPanel
-                conflicts={view.contradictions}
-                selectedId={selectedConflict}
-                onSelect={setSelectedConflict}
-                onDismiss={(id) => handleEdit(conflictKey(id), { dismissed: true })}
-                onRestore={(id) => handleEdit(conflictKey(id), null)}
-              />
-            </div>
-            <div className="mt-6 flex flex-col gap-4">
-              {supabase && savedId === null && saveMessage !== null && (
-                <SaveBar saved={savedId !== null} dirty={unsaved} saving={saving} message={saveMessage} onSave={handleSave} />
+            {demo && savedMode && <ThingsToTry hasBrief onGo={goTo} />}
+            <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm empty:hidden">
+              {view.contradictions.some((c) => !c.dismissed) && (
+                <Button variant="link-strong" onClick={() => document.getElementById('conflicts')?.scrollIntoView({ block: 'start' })}>
+                  See the {countProblems(view.contradictions.filter((c) => !c.dismissed))} in this request
+                </Button>
               )}
-              <ExportBar view={view} sourceText={sourceText} layouts={layouts} author={author} />
-            </div>
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              <div className="stagger space-y-6">
+              {view.items.some((i) => i.label !== 'confirmed') && (
+                <Button variant="link-strong" onClick={() => document.getElementById('email')?.scrollIntoView({ block: 'start' })}>
+                  Jump to the email to the client
+                </Button>
+              )}
+            </p>
+            {supabase && savedId === null && saveMessage !== null && (
+              <div className="mt-4">
+                <SaveBar saved={false} dirty={unsaved} saving={saving !== false} message={saveMessage} onSave={() => void handleSave()} />
+              </div>
+            )}
+            <BriefLayout
+              source={
                 <SourceText
                   text={sourceText}
                   items={view.items}
@@ -403,20 +519,21 @@ function Workspace({ session }: { session: Session | null }) {
                   onSelectConflict={setSelectedConflict}
                   onSelectVague={setSelectedVague}
                 />
-                <QuestionList items={view.items} conflicts={view.contradictions} vague={view.vagueTerms} />
-                <ClarificationEmail key={analysisId} brief={view} />
-                {!savedMode && replyPanel(view)}
-              </div>
-              <div className="stagger space-y-6">
-                {savedMode && replyPanel(view)}
-                {savedMode && scopePanel(view)}
-                <BriefView
-                  brief={view}
-                  edits={edits}
-                  selectedField={selectedField}
-                  onSelect={setSelectedField}
-                  onEdit={handleEdit}
-                />
+              }
+              draft={<div id="draft" className="scroll-mt-20"><BriefView brief={view} edits={edits} selectedField={selectedField} onSelect={showQuote} onEdit={handleEdit} /></div>}
+              conflicts={
+                <div id="conflicts" className="scroll-mt-20">
+                  <ConflictsPanel
+                    conflicts={view.contradictions}
+                    selectedId={selectedConflict}
+                    onSelect={setSelectedConflict}
+                    onDismiss={(id) => handleEdit(conflictKey(id), { dismissed: true })}
+                    onRestore={(id) => handleEdit(conflictKey(id), null)}
+                  />
+                </div>
+              }
+              questions={<QuestionList items={view.items} conflicts={view.contradictions} vague={view.vagueTerms} />}
+              vague={
                 <VagueTermsPanel
                   terms={view.vagueTerms}
                   items={view.items}
@@ -427,24 +544,42 @@ function Workspace({ session }: { session: Session | null }) {
                   sentOn={sentOn}
                   onSentOn={(day) => handleEdit(sentOnKey, { day })}
                 />
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <HistoryPanel
-                timeline={timeline}
-                askable={view.items.filter((i) => i.question).map((i) => ({ field: i.field, label: i.field_label }))}
-                onAsk={(ask) => setAsked((current) => [...current, ask])}
-                onRemoveAsk={(id) => setAsked((current) => current.filter((a) => a.id !== id))}
-              />
-            </div>
+              }
+              email={
+                <div id="email" className="h-full scroll-mt-20">
+                  <ClarificationEmail
+                    key={analysisId}
+                    brief={view}
+                    asked={asked}
+                    onAsk={(ask) => {
+                      setAsked((current) => [...current, ask])
+                      tried('ask')
+                    }}
+                    samples={demo ? REWORDINGS : undefined}
+                  />
+                </div>
+              }
+              followUps={
+                <>
+                  <Collapsible id="reply" key={`reply-${analysisId}`} title="Client's reply" hint="When they answer your questions, paste it here." defaultOpen={replies.length > 0}>
+                    {replyPanel(view)}
+                  </Collapsible>
+                  {savedMode && (
+                    <Collapsible id="scope" key={`scope-${analysisId}`} title="New request from the client" hint="Check a later message against what was agreed." defaultOpen={scopeChecksOf(edits).length > 0}>
+                      {scopePanel(view)}
+                    </Collapsible>
+                  )}
+                </>
+              }
+              history={<HistoryPanel timeline={timeline} onRemoveAsk={(id) => setAsked((current) => current.filter((a) => a.id !== id))} />}
+              exportBar={<div id="export" className="scroll-mt-20"><ExportBar view={view} sourceText={sourceText} scopeChecks={scopeChecksOf(edits)} layouts={layouts} author={author} /></div>}
+            />
           </>
         )}
       </div>
 
       {page === 'saved' && session && (
         <SavedBriefs
-          currentId={savedId}
           onOpen={handleOpen}
           onDeleted={(id) => {
             if (id === savedId) {
@@ -474,8 +609,15 @@ function Workspace({ session }: { session: Session | null }) {
 }
 
 export default function App() {
+  return (
+    <ErrorBoundary>
+      <Root />
+    </ErrorBoundary>
+  )
+}
+
+function Root() {
   const { session, ready, recovering, finishRecovery } = useSession()
-  const [authMode, setAuthMode] = useState<AuthMode>('login')
   const [resetDone, setResetDone] = useState(false)
 
   // Without Supabase configured there is no login: the app just opens.
@@ -494,14 +636,15 @@ export default function App() {
   if (!session) {
     return (
       <>
-        <AuthPage mode={authMode} onModeChange={setAuthMode} />
+        <AuthPage />
         <BusyScreen area="window" />
       </>
     )
   }
 
   // Someone who opened a reset link, or chose "Change password", picks a new password first.
-  if (!resetDone && (recovering || window.location.pathname === '/reset-password')) {
+  // A demo visitor has no password to change.
+  if (!resetDone && !session.user.is_anonymous && (recovering || window.location.pathname === '/reset-password')) {
     return (
       <>
         <ResetPasswordPage

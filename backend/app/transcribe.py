@@ -136,7 +136,7 @@ class GroqTranscriber:
             return Progress("failed", detail="Voice input is busy right now. Wait a minute and try again.")
         if response.status_code in (401, 403):
             log.error("The transcription API key was refused (status %s)", response.status_code)
-            return Progress("failed", detail="Voice input is not set up correctly on this server.")
+            return Progress("failed", detail="Voice input is not available right now. Paste the text instead.")
         if response.status_code != 200:
             log.error("Transcription failed with status %s: %s", response.status_code, response.text[:300])
             return Progress("failed", detail="The recording could not be transcribed. Check that it is a supported audio file.")

@@ -350,4 +350,88 @@ Siobhan""",
         missing=["budget", "deadline", "maintenance"],
         clean=True,
     ),
+    Case(
+        id="pages-listed",
+        title="Separate pages named, but never the words 'multi-page'",
+        text="""Hello, we are a dental practice and we need a website. Please give us a home page, a page about our team, a treatments page and a contact page.
+
+Thanks,
+Omar""",
+        template="marketing_website",
+        settled={"project_type": ["treatments page", "contact page", "home page"], "core_features": ["treatments"]},
+        missing=["budget", "deadline", "hosting"],
+        clean=True,
+    ),
+    Case(
+        id="content-listed-not-pages",
+        title="Things to show, with no word on whether they are separate pages",
+        text="""Hello, we are a dance school and we need a website showing our class timetable, our prices, some photos and how to find us.
+
+Thanks,
+Lena""",
+        template="marketing_website",
+        open=["project_type"],
+        missing=["budget", "deadline", "hosting"],
+        clean=True,
+    ),
+    Case(
+        id="one-page-with-sections",
+        title="One page holding several sections",
+        text="""Hi, I'm a photographer and I want a single landing page with an about section, a gallery section and a contact section.
+
+Rosa""",
+        template="marketing_website",
+        settled={"project_type": ["single landing page"]},
+        missing=["budget", "deadline", "hosting"],
+        clean=True,
+    ),
+    Case(
+        id="reuse-old-material",
+        title="A rebuild that reuses what the old site already has",
+        text="""Morning! Our florist's site needs rebuilding from scratch. We'll reuse the text and photos from the current one.
+
+Kit""",
+        template="marketing_website",
+        settled={"content_supplier": ["reuse the text and photos"]},
+        missing=["budget", "deadline"],
+    ),
+    Case(
+        id="content-maybe-reused",
+        title="Old content that may or may not be reused",
+        text="""Hello, we'd like our garden centre website redone. We might reuse some of the old text, but we're not sure yet.
+
+Dee""",
+        template="marketing_website",
+        settled={"project_type": ["redone"]},
+        open=["content_supplier"],
+        missing=["budget", "deadline"],
+    ),
+    Case(
+        id="website-kind-unsaid",
+        title="A website wanted, with only its mood described",
+        text="""Hi, could you make us a website that feels warm and welcoming? We're a small nursery.
+
+Asha""",
+        template="marketing_website",
+        touched=["project_type"],
+        missing=["budget", "deadline"],
+    ),
+    Case(
+        id="salon-site-with-booking",
+        title="A business website where booking is one wish on it",
+        text="""Hi, we'd like a new website for our hair salon, showing our styles and prices. It would be nice if people could book from it too.
+
+Marco""",
+        template="marketing_website",
+        missing=["budget", "deadline"],
+    ),
+    Case(
+        id="court-booking-system",
+        title="A system with accounts and staff duties: an application, not a brochure site",
+        text="""Our tennis club needs a system where members log in and book courts, and staff manage the bookings and see who has paid.
+
+Jo""",
+        template="web_application",
+        missing=["budget", "deadline"],
+    ),
 ]

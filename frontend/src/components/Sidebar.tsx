@@ -14,7 +14,7 @@ interface Props {
 }
 
 const NAV: { id: Page; label: string; icon: IconName; needsAccount?: boolean }[] = [
-  { id: 'brief', label: 'Brief', icon: 'workspace' },
+  { id: 'brief', label: 'New brief', icon: 'workspace' },
   { id: 'saved', label: 'Saved briefs', icon: 'saved', needsAccount: true },
   { id: 'templates', label: 'Templates', icon: 'templates' },
 ]

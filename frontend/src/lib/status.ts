@@ -34,7 +34,7 @@ export function statusOf({ settled, total }: Progress, asked: Ask[], replies: Re
   if (total > 0 && settled >= total) {
     return { kind: 'settled', label: 'All settled', detail: `All ${total} decisions are settled.` }
   }
-  const open = `${total - settled} still open`
+  const open = `${total - settled} unsettled`
   const lastAsk = latest(asked.map((a) => a.sent_on))
   const lastReply = latest(replies.map(receivedOn))
 
@@ -45,7 +45,7 @@ export function statusOf({ settled, total }: Progress, asked: Ask[], replies: Re
   if (lastAsk) {
     return { kind: 'waiting', label: 'Waiting for reply', detail: `You asked ${dayOf(lastAsk)}. ${open}.` }
   }
-  return { kind: 'new', label: 'Not asked yet', detail: `${open}. Record when you ask the client, in the History card.` }
+  return { kind: 'new', label: 'Not asked yet', detail: `${open}. Once you send the questions, press Record that I asked.` }
 }
 
 /** How many briefs are in each state, for the tiles above the list. A brief that could not be read counts only in the total. */

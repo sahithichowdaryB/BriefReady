@@ -8,6 +8,7 @@ from app.main import app
 from app.pipeline import contradictions as c
 from app.pipeline import run
 from app.pipeline.llm import LLMError
+from app.pipeline.spans import find_span
 from app.pipeline.validate import VerifiedField
 from app.schemas.brief import Evidence
 from app.schemas.llm import Extraction, Identification, ModelConflict, ModelConflicts
@@ -235,3 +236,50 @@ def test_a_response_without_conflicts_has_an_empty_list(monkeypatch):
     monkeypatch.setattr(run, "identify", fake_identify)
     monkeypatch.setattr(run, "extract", fake_extract)
     assert client.post("/api/analyze", json={"text": "hello"}).json()["contradictions"] == []
+
+
+def test_a_deadline_on_undecided_content_is_a_risk_not_a_conflict():
+    text = "Live by Friday. We have not decided the content."
+    verified = {
+        "deadline": VerifiedField("deadline", "confirmed", evidence=[find_span("Live by Friday", text, 90)]),
+        "content_supplier": VerifiedField("content_supplier", "unclear", evidence=[find_span("not decided the content", text, 90)]),
+    }
+    assert c.rule_conflicts(verified)[0].kind == "risk"
+
+
+def test_one_problem_said_three_ways_in_a_sentence_is_reported_once():
+    text = "Keep it simple: nobody needs to log in, it is just information. Members will log in to book."
+    proposed = [
+        ModelConflict(quote_a=a, quote_b="Members will log in to book", explanation="They disagree.")
+        for a in ("Keep it simple", "nobody needs to log in", "it is just information")
+    ]
+    assert len(c.verified_conflicts(proposed, text, 90, {}, [])) == 1
+
+
+def test_a_risk_needs_the_client_to_say_something_is_undecided():
+    text = "Monthly updates after launch. Done when it is live. We haven't chosen the photos. Live by May."
+    risk = lambda a, b: ModelConflict(kind="risk", quote_a=a, quote_b=b, explanation="One rests on the other.")
+    proposed = [risk("Monthly updates after launch", "Done when it is live"), risk("We haven't chosen the photos", "Live by May")]
+    assert [k.kind for k in c.verified_conflicts(proposed, text, 90, {}, [])] == ["risk"]
+
+
+def test_content_that_will_not_be_ready_in_time_can_be_a_risk():
+    text = "We need it live by 5 March. We will not have the photos until April."
+    proposed = [ModelConflict(kind="risk", quote_a="live by 5 March", quote_b="We will not have the photos until April", explanation="Late content.")]
+    assert len(c.verified_conflicts(proposed, text, 90, {}, [])) == 1
+
+
+def test_the_rule_quotes_the_words_that_leave_the_content_open():
+    text = "Live by Friday. I have a logo. I haven't written the text yet."
+    content = VerifiedField("content_supplier", "unclear", evidence=[find_span("I have a logo", text, 90), find_span("I haven't written the text yet", text, 90)])
+    verified = {"deadline": VerifiedField("deadline", "confirmed", evidence=[find_span("Live by Friday", text, 90)]), "content_supplier": content}
+    assert c.rule_conflicts(verified)[0].evidence[1].quote == "I haven't written the text yet"
+
+
+def test_the_rule_is_quiet_when_nothing_the_client_said_about_content_is_open():
+    text = "Live by Friday. I'll write the text myself."
+    verified = {
+        "deadline": VerifiedField("deadline", "confirmed", evidence=[find_span("Live by Friday", text, 90)]),
+        "content_supplier": VerifiedField("content_supplier", "unclear", evidence=[find_span("I'll write the text myself", text, 90)]),
+    }
+    assert c.rule_conflicts(verified) == []

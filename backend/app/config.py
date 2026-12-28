@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     llm_model: str = "claude-haiku-5-5"
     llm_fallback_model: str = "claude-sonnet-5-5"
     llm_max_tokens: int = 4096
+    # One model call may take this long (and is retried once); a whole request may take the second figure.
+    llm_timeout_seconds: float = 30.0
+    request_timeout_seconds: float = 75.0
 
     # Span verification: normalised exact match, else rapidfuzz partial_ratio >= this.
     span_match_threshold: float = 90.0
@@ -31,9 +34,13 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_publishable_key: str = ""
 
-    # Analyses one signed-in user may run per day (resets at midnight UTC). 0 means no cap.
-    # Only applies when login is on, since without login there is no one to count.
+    # Model calls one signed-in session may make per day (resets at midnight UTC). 0 means no cap.
     daily_analysis_limit: int = 30
+    # The same, for everyone behind one network address: anyone can start another demo session.
+    ip_daily_analysis_limit: int = 100
+    # Proxies in front of the API that each add to X-Forwarded-For. 1 is the bundled nginx; add one for
+    # each load balancer or CDN in front of it. 0 ignores the header and uses the connecting address.
+    trusted_proxy_hops: int = 1
 
     # Longest request accepted, in characters.
     max_input_chars: int = 50_000

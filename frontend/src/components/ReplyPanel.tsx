@@ -6,7 +6,9 @@ import { dateOf, dayOf, isValidReceivedDay, receivedOn, todayDay } from '../lib/
 import { randomHex } from '../lib/random'
 import { redact } from '../lib/redact'
 import type { Label, OpenField, Reply, ReplyAnswer } from '../types/brief'
+import type { SampleText } from '../lib/samples'
 import { LabelBadge } from './LabelBadge'
+import { SampleChips } from './SampleChips'
 
 interface Props {
   templateId: string
@@ -21,6 +23,10 @@ interface Props {
   initialText?: string
   /** What finds the answers in a reply. The real one asks the model; the product tour supplies a stand-in. */
   findAnswers?: typeof reconcile
+  /** Made-up replies to try, for the demo. */
+  samples?: SampleText[]
+  /** Inside a card that already has a title. */
+  inCard?: boolean
 }
 
 const MARK: Record<'confirmed' | 'unclear', string> = {
@@ -59,7 +65,7 @@ interface Pending {
  * Paste the client's reply to your questions. BriefReady finds which open decisions it answers and
  * proposes them, each with the client's own words; you choose which to apply. Nothing changes until you do.
  */
-export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, onRemove, onChangeDate, initialText = '', findAnswers = reconcile }: Props) {
+export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, onRemove, onChangeDate, initialText = '', findAnswers = reconcile, samples, inCard = false }: Props) {
   const [text, setText] = useState(initialText)
   const [loading, setLoading] = useState(false)
   // The product tour supplies its own answer finder and has its own way of showing that it is working.
@@ -116,17 +122,22 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
     })
 
   return (
-    <section aria-label="Client's reply" className="card p-5">
-      <h2 className="eyebrow">Client's reply</h2>
+    <div className={inCard ? '' : 'card p-5'}>
+      {!inCard && <h2 className="eyebrow">Client's reply</h2>}
 
       {openFields.length === 0 && !pending ? (
         <p className="mt-3 text-sm text-neutral-500">Every decision is settled, so there is nothing left for a reply to answer.</p>
       ) : (
         <form onSubmit={find} className="mt-3">
-          <p className="text-sm text-neutral-600">
-            When the client answers your questions, paste their reply. BriefReady finds which open decisions it settles
+          <p className="max-w-3xl text-sm text-neutral-600">
+            When the client answers your questions, paste their reply. BriefReady finds which unsettled decisions it answers
             and shows you their exact words. Nothing changes until you apply it.
           </p>
+          {samples && (
+            <div className="mt-3">
+              <SampleChips name="Sample replies" samples={samples} current={text} onPick={setText} disabled={loading} />
+            </div>
+          )}
           <label className="mt-3 block">
             <span className="sr-only">The client's reply</span>
             <textarea
@@ -157,7 +168,7 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
         <div className="mt-5 rounded-xl border border-neutral-300 p-4" aria-label="Answers found">
           {pending.answers.length === 0 ? (
             <>
-              <p className="text-sm font-medium">This reply does not answer any open decision.</p>
+              <p className="text-sm font-medium">This reply does not answer any unsettled decision.</p>
               <p className="mt-1 text-sm text-neutral-500">Nothing was changed. If you expected answers, check you pasted the whole reply.</p>
               <Button size="sm" className="mt-3" onClick={() => setPending(null)}>
                 Close
@@ -267,6 +278,6 @@ export function ReplyPanel({ templateId, openFields, labelOf, replies, onApply, 
           </ol>
         </div>
       )}
-    </section>
+    </div>
   )
 }

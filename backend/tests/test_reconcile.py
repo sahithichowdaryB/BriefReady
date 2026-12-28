@@ -176,8 +176,8 @@ def test_open_fields_the_template_lacks_mean_no_model_call(model):
 @pytest.mark.parametrize(
     ("error", "detail"),
     [
-        (LLMError("none"), "The model could not read this reply"),
-        (anthropic.APIConnectionError(request=None), "The analysis service is unavailable"),
+        (LLMError("none"), "The model could not read this reply. Please try again."),
+        (anthropic.APIConnectionError(request=None), "Live analysis is not available right now. Please try again later."),
     ],
 )
 def test_a_failing_model_is_a_502_not_a_crash(model, error, detail):

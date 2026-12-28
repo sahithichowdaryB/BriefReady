@@ -113,7 +113,7 @@ test('rewording and "don\'t ask" are noted, and an edit that changes nothing is 
 test('dismissing a conflict or a vague word is a dated entry; restoring leaves none', () => {
   const brief = analysis([item('budget', 'missing')], { contradictions: [{ id: 'model-1-9', summary: 'They cannot both hold.' }], vague_terms: [{ id: 'look-clean', term: 'clean' }] })
   const t = timeline({ analysis: brief, edits: { [conflictKey('model-1-9')]: { dismissed: true, at: '2026-12-27T10:00:00.000Z' }, [vagueKey('look-clean')]: { dismissed: true, at: '2026-12-27T11:00:00.000Z' } } })
-  assert.deepEqual(t.filter((e) => e.kind === 'dismissed').map((e) => [e.title, e.lines]), [['You marked a conflict as not a conflict', ['They cannot both hold.']], ['You marked “clean” as fine as it is', []]])
+  assert.deepEqual(t.filter((e) => e.kind === 'dismissed').map((e) => [e.title, e.lines]), [['You dismissed a conflict', ['They cannot both hold.']], ['You marked “clean” as fine as it is', []]])
 })
 
 test('edits made before dates were kept go last, marked as having no date', () => {

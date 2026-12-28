@@ -5,6 +5,7 @@ requirement whose quote fails verification falls through to Missing.
 """
 
 import asyncio
+import re
 from datetime import UTC, datetime
 
 from app.config import get_settings
@@ -21,6 +22,32 @@ from app.pipeline.wording import word_questions
 from app.schemas.brief import AnalyzeResponse, BriefItem, Completeness, ProvenanceEvent
 from app.schemas.brief import Template
 from app.templates import get_template
+
+
+MAX_TOPIC_WORDS = 5
+
+
+def short_topic(proposed: str, project_type: str, text: str) -> str:
+    """A name of five words at most. A capitalised word the client never wrote would be an invented
+    name, so then the start of the project type is used instead."""
+    words = proposed.strip().strip(".\"'").split()
+    said = text.lower()
+    missing = [w[0].isupper() and w.lower().strip(",'’") not in said for w in words]
+    # A second word with a capital makes the opening a name; otherwise the first is just sentence case.
+    named = len(words) > 1 and words[1][0].isupper()
+    invented = any(missing[1:]) or (named and bool(missing) and missing[0])
+    if words and len(words) <= MAX_TOPIC_WORDS and not invented:
+        first = words[0]
+        # A name also shows as a capital in the middle of one of the client's sentences.
+        if not named and not re.search(rf"[\w,] {re.escape(first)}\b", text):
+            words[0] = first[0].lower() + first[1:]
+        return " ".join(words)
+    fallback = project_type.strip().rstrip(".").split()[:MAX_TOPIC_WORDS]
+    while fallback and fallback[-1].lower() in ("and", "with", "for", "a", "the", "of", "to"):
+        fallback.pop()
+    if fallback:
+        fallback[0] = fallback[0][0].lower() + fallback[0][1:]
+    return " ".join(fallback).rstrip(",")
 
 
 async def analyze(
@@ -94,6 +121,7 @@ async def analyze(
 
     return AnalyzeResponse(
         project_type=identification.project_type,
+        topic=short_topic(identification.topic, identification.project_type, text),
         objective=identification.objective,
         template_id=template.id,
         template_name=template.name,

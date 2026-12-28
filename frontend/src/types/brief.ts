@@ -123,6 +123,8 @@ export interface BriefItem {
 export interface Contradiction {
   id: string
   source: 'rule' | 'model'
+  /** Absent on briefs saved before risks were told apart from conflicts. */
+  kind?: 'conflict' | 'risk'
   summary: string
   /** The two statements, in the order they appear. */
   evidence: Evidence[]
@@ -152,7 +154,11 @@ export interface Completeness {
 }
 
 export interface AnalyzeResponse {
+  /** Set when this was not a live analysis: a stand-in for one that failed, or the demo's example brief. */
+  prepared?: 'fallback' | 'example'
   project_type: string
+  /** A name of five words at most. Absent on briefs saved before it existed. */
+  topic?: string
   objective: string
   template_id: string
   template_name: string

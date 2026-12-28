@@ -25,7 +25,7 @@ class LLMError(RuntimeError):
 
 @lru_cache
 def get_client() -> anthropic.AsyncAnthropic:
-    return anthropic.AsyncAnthropic()
+    return anthropic.AsyncAnthropic(timeout=get_settings().llm_timeout_seconds, max_retries=1)
 
 
 async def _parse_once(model: str, system: str, user: str, schema: type[T]) -> T | None:

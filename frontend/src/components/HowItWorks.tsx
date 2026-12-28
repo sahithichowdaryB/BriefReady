@@ -2,7 +2,7 @@ import { Icon, type IconName } from './Icon'
 
 const STEPS: { icon: IconName; title: string; line: string }[] = [
   { icon: 'paste', title: 'Paste', line: "Drop in the client's message" },
-  { icon: 'sparkle', title: 'Brief', line: 'Every requirement, traced' },
+  { icon: 'sparkle', title: 'Analyse', line: 'Every requirement, traced' },
   { icon: 'send', title: 'Ask', line: 'Send the questions' },
   { icon: 'reply', title: 'Reconcile', line: 'Paste their reply' },
 ]
@@ -10,7 +10,7 @@ const STEPS: { icon: IconName; title: string; line: string }[] = [
 /** The whole flow at a glance, for the Analyse page before anything has been pasted. */
 export function HowItWorks() {
   return (
-    <ol aria-label="How it works" className="stagger mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <ol aria-label="How it works" className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {STEPS.map((step, i) => (
         <li
           key={step.title}

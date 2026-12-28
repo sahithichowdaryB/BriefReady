@@ -45,18 +45,29 @@ export function ProfileMenu({ session, onTour }: Props) {
   }, [open])
 
   const user = session.user
-  const name = displayName(user)
-  const since = new Date(user.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+  const demo = user.is_anonymous === true
+  const name = demo ? 'Demo visitor' : displayName(user)
+  const address = demo ? 'Private demo workspace' : user.email
+  const since = new Date(user.created_at).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+
+  const leave = () => {
+    // Signing out of a demo session cannot be undone: there is no password to come back with.
+    if (demo && !window.confirm('Leave the demo? You will not be able to get back to this workspace and its briefs.')) return
+    void supabase?.auth.signOut()
+  }
 
   const deleteAll = async () => {
     const ok = window.confirm(
-      'Delete your account and every saved brief? This cannot be undone.\n\nBriefs you have not saved are not affected.',
+      demo
+        ? 'Delete this demo workspace and every brief in it? This cannot be undone.'
+        : 'Delete your account and every saved brief? This cannot be undone.\n\nBriefs you have not saved are not affected.',
     )
     if (!ok) return
     try {
       await busyWhile('Deleting your data…', deleteMyData) // signs out, which brings back the login page
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'Could not delete your data.')
+      console.error('Delete my data failed:', err)
+      setMessage('Your data could not be deleted just now. Please try again.')
     }
   }
 
@@ -69,7 +80,7 @@ export function ProfileMenu({ session, onTour }: Props) {
         </span>
         <span className="hidden text-left leading-tight sm:block">
           <span className="block max-w-40 truncate text-sm font-medium">{name}</span>
-          <span className="block max-w-40 truncate text-xs text-neutral-500">{user.email}</span>
+          <span className="block max-w-40 truncate text-xs text-neutral-500">{address}</span>
         </span>
         <Icon name="chevron" className={`size-4 text-neutral-500 transition-transform duration-200 ${open ? 'rotate-180 text-accent' : ''}`} />
       </PillButton>
@@ -90,8 +101,8 @@ export function ProfileMenu({ session, onTour }: Props) {
             </span>
             <span className="relative min-w-0 leading-tight">
               <span className="block truncate font-semibold">{name}</span>
-              <span className="block truncate text-xs text-neutral-400">{user.email}</span>
-              <span className="mt-1 block text-xs text-neutral-400">Member since {since}</span>
+              <span className="block truncate text-xs text-neutral-400">{address}</span>
+              {!demo && <span className="mt-1 block text-xs text-neutral-400">Member since {since}</span>}
             </span>
           </div>
 
@@ -105,11 +116,13 @@ export function ProfileMenu({ session, onTour }: Props) {
             >
               Take the tour
             </MenuItem>
-            <MenuItem icon="key" onClick={() => window.location.assign('/reset-password')}>
-              Change password
-            </MenuItem>
-            <MenuItem icon="logout" onClick={() => supabase?.auth.signOut()}>
-              Log out
+            {!demo && (
+              <MenuItem icon="key" onClick={() => window.location.assign('/reset-password')}>
+                Change password
+              </MenuItem>
+            )}
+            <MenuItem icon="logout" onClick={leave}>
+              {demo ? 'Leave demo' : 'Log out'}
             </MenuItem>
             <div className="my-1.5 border-t border-neutral-200" />
             <MenuItem icon="trash" quiet onClick={deleteAll}>

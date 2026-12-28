@@ -131,7 +131,7 @@ export function Dropdown<T extends string>({ label, value, options, onChange, pl
           open ? 'border-accent shadow-[0_0_0_4px_rgb(109_94_252/0.14)]' : 'border-neutral-300'
         } ${small ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-sm'}`}
       >
-        <span className={`truncate ${current ? '' : 'text-neutral-400'}`}>{current ? current.label : placeholder}</span>
+        <span className={`truncate ${current ? '' : 'text-neutral-500'}`}>{current ? current.label : placeholder}</span>
         <Icon name="chevron" className={`size-4 shrink-0 text-neutral-500 transition-transform duration-200 ${open ? 'rotate-180 text-accent' : ''}`} />
       </button>
 

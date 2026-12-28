@@ -43,31 +43,68 @@ async def list_templates() -> list[Template]:
     return list(load_templates().values())
 
 
-def _use_one_analysis(login: Login | None) -> None:
-    """Count this call against the user's daily limit, or refuse it. Counted only once the request is known to be valid."""
-    if not login:
+def client_ip(request: Request) -> str:
+    """The caller's address. Only the entries our own proxies appended to X-Forwarded-For are believed:
+    anything to the left of them was written by the caller."""
+    hops = get_settings().trusted_proxy_hops
+    forwarded = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+    if hops > 0 and len(forwarded) >= hops:
+        return forwarded[-hops]
+    return request.client.host if request.client else "unknown"
+
+
+def _use_one_analysis(login: Login | None, request: Request) -> None:
+    """Count this call against the session's and the address's daily limits, or refuse it.
+    Counted only once the request is known to be valid."""
+    settings = get_settings()
+    wanted = [(f"ip:{client_ip(request)}", settings.ip_daily_analysis_limit)]
+    if login:
+        wanted.insert(0, (f"user:{login.user_id}", settings.daily_analysis_limit))
+    claims = limiter.claim_all(wanted)
+    refused = [c for c in claims if not c.allowed]
+    if not refused:
         return
-    claim = limiter.claim(login.user_id, get_settings().daily_analysis_limit)
-    if not claim.allowed:
-        raise HTTPException(
-            status_code=429,
-            detail=f"You have used all {claim.limit} analyses allowed today. The limit resets at midnight UTC.",
-            headers={"Retry-After": str(claim.retry_after)},
-        )
+    claim = refused[0]
+    who = "You have" if login and not claims[0].allowed else "Your network has"
+    raise HTTPException(
+        status_code=429,
+        detail=f"{who} used all {claim.limit} analyses allowed today. The limit resets at midnight UTC.",
+        headers={"Retry-After": str(claim.retry_after)},
+    )
+
+
+UNAVAILABLE = "Live analysis is not available right now. Please try again later."
 
 
 async def _with_model(call, failure: str):
-    """Run a model-backed step, turning each way it can fail into a plain HTTP answer."""
+    """Run a model-backed step, turning each way it can fail into a plain HTTP answer.
+
+    What went wrong is logged here; the caller is only told what they can do about it.
+    """
     try:
-        return await call
+        return await asyncio.wait_for(call, get_settings().request_timeout_seconds)
+    except (TimeoutError, anthropic.APITimeoutError) as exc:
+        log.warning("The model did not answer in time")
+        raise HTTPException(status_code=504, detail="This took too long. Please try again.") from exc
     except LLMError as exc:
-        raise HTTPException(status_code=502, detail=failure) from exc
-    except anthropic.AuthenticationError as exc:
-        log.error("Claude API credentials are missing or invalid")
-        raise HTTPException(status_code=503, detail="The analysis service is not configured") from exc
+        log.warning("Neither model returned a usable answer")
+        raise HTTPException(status_code=502, detail=f"{failure}. Please try again.") from exc
+    except anthropic.RateLimitError as exc:
+        log.error("Claude API rate limit or quota reached: %s", exc)
+        raise HTTPException(status_code=503, detail="Live analysis is busy right now. Please try again in a few minutes.") from exc
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as exc:
+        log.error("Claude API credentials are invalid or not allowed: %s", exc)
+        raise HTTPException(status_code=503, detail=UNAVAILABLE) from exc
     except anthropic.APIError as exc:
+        # A spent credit balance arrives here too, as a 400.
         log.exception("Claude API call failed")
-        raise HTTPException(status_code=502, detail="The analysis service is unavailable") from exc
+        raise HTTPException(status_code=502, detail=UNAVAILABLE) from exc
+    except (anthropic.AnthropicError, TypeError) as exc:
+        # With no API key at all the SDK raises its own credentials error, or a TypeError, before any request.
+        if isinstance(exc, TypeError) and "authentication" not in str(exc).lower():
+            raise
+        log.error("No Claude API credentials: set ANTHROPIC_API_KEY. %s", exc)
+        raise HTTPException(status_code=503, detail=UNAVAILABLE) from exc
 
 
 async def _templates(login: Login | None) -> dict[str, Template]:
@@ -78,19 +115,19 @@ async def _templates(login: Login | None) -> dict[str, Template]:
 
 
 @router.post("/analyze", response_model=AnalyzeResponse)
-async def analyze_request(body: AnalyzeRequest, login: Login | None = Depends(require_login)) -> AnalyzeResponse:
+async def analyze_request(body: AnalyzeRequest, request: Request, login: Login | None = Depends(require_login)) -> AnalyzeResponse:
     if len(body.text) > get_settings().max_input_chars:
         raise HTTPException(status_code=413, detail="Request text is too long")
     templates = await _templates(login)
     if body.template_id and body.template_id not in templates:
         raise HTTPException(status_code=404, detail="Unknown template")
 
-    _use_one_analysis(login)
+    _use_one_analysis(login, request)
     return await _with_model(analyze(body.text, templates, body.template_id), "The model could not analyse this request")
 
 
 @router.post("/reconcile", response_model=ReconcileResponse)
-async def reconcile_reply(body: ReconcileRequest, login: Login | None = Depends(require_login)) -> ReconcileResponse:
+async def reconcile_reply(body: ReconcileRequest, request: Request, login: Login | None = Depends(require_login)) -> ReconcileResponse:
     """Match a client's reply to the decisions still open. Proposes answers; changes nothing."""
     if len(body.text) > get_settings().max_input_chars:
         raise HTTPException(status_code=413, detail="The reply is too long")
@@ -104,7 +141,7 @@ async def reconcile_reply(body: ReconcileRequest, login: Login | None = Depends(
     if not open_fields:
         return ReconcileResponse(answers=[])  # nothing to match, so no model call and nothing counted
 
-    _use_one_analysis(login)
+    _use_one_analysis(login, request)
     answers = await _with_model(
         reconcile(body.text, template, open_fields, get_settings().span_match_threshold),
         "The model could not read this reply",
@@ -113,7 +150,7 @@ async def reconcile_reply(body: ReconcileRequest, login: Login | None = Depends(
 
 
 @router.post("/scope", response_model=ScopeResponse)
-async def scope_check(body: ScopeRequest, login: Login | None = Depends(require_login)) -> ScopeResponse:
+async def scope_check(body: ScopeRequest, request: Request, login: Login | None = Depends(require_login)) -> ScopeResponse:
     """Compare a later message from the client with the agreed items. Proposes flags; changes nothing."""
     if len(body.text) > get_settings().max_input_chars:
         raise HTTPException(status_code=413, detail="The message is too long")
@@ -127,7 +164,7 @@ async def scope_check(body: ScopeRequest, login: Login | None = Depends(require_
     if not agreed:
         return ScopeResponse(flags=[])  # nothing was agreed, so nothing to compare with and no model call
 
-    _use_one_analysis(login)
+    _use_one_analysis(login, request)
     flags = await _with_model(
         check_scope(body.text, template, agreed, get_settings().span_match_threshold),
         "The model could not read this message",
@@ -136,11 +173,11 @@ async def scope_check(body: ScopeRequest, login: Login | None = Depends(require_
 
 
 @router.post("/refine", response_model=RefineResponse)
-async def refine_email(body: RefineRequest, login: Login | None = Depends(require_login)) -> RefineResponse:
+async def refine_email(body: RefineRequest, request: Request, login: Login | None = Depends(require_login)) -> RefineResponse:
     """Reword the clarification email from one instruction. The questions in it must survive."""
     if len(body.email) > get_settings().max_input_chars:
         raise HTTPException(status_code=413, detail="The email is too long")
-    _use_one_analysis(login)
+    _use_one_analysis(login, request)
     try:
         revised = await _with_model(refine(body.email, body.instruction), "The model could not rewrite this email")
     except RefineRejected as exc:
@@ -181,7 +218,7 @@ async def start_transcription(
     if not audio:
         raise HTTPException(status_code=400, detail="No audio was received")
 
-    _use_one_analysis(login)  # transcribing costs money, so it counts against the day's limit
+    _use_one_analysis(login, request)  # transcribing costs money, so it counts against the day's limit
     owner = login.user_id if login else "anonymous"
     try:
         job_id = await asyncio.to_thread(voice.start, bytes(audio), extension, owner)

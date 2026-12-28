@@ -23,6 +23,7 @@ export interface PdfItem {
 
 /** A conflict, as a PDF layout sees it. */
 export interface PdfConflict {
+  kindLabel: string
   summary: string
   quoteA: string
   quoteB: string
@@ -40,6 +41,16 @@ export interface PdfVague {
   coveredBy: string
 }
 
+/** A request made after the brief was agreed, as a PDF layout sees it. */
+export interface PdfExtra {
+  on: string
+  kindLabel: string
+  summary: string
+  /** The agreed decision it alters (empty if none). */
+  alters: string
+  quotes: string[]
+}
+
 /** Everything a PDF layout can put on the page. Text is HTML-escaped when it is filled in. */
 export interface PdfData {
   title: string
@@ -54,12 +65,14 @@ export interface PdfData {
   sourceText: string
   contradictions: PdfConflict[]
   vagueTerms: PdfVague[]
+  extras: PdfExtra[]
   confirmed: PdfItem[]
   needed: PdfItem[]
   helpful: PdfItem[]
   notAsked: PdfItem[]
   hasContradictions: boolean
   hasVague: boolean
+  hasExtras: boolean
   hasNeeded: boolean
   hasHelpful: boolean
   hasNotAsked: boolean
@@ -100,6 +113,7 @@ export function buildPdfData(doc: BriefExport, author: string | null): PdfData {
     disclaimer: DISCLAIMER,
     sourceText: doc.sourceText ?? '',
     contradictions: doc.conflicts.map((c) => ({
+      kindLabel: c.kind,
       summary: c.summary,
       quoteA: c.quotes[0] ?? '',
       quoteB: c.quotes[1] ?? '',
@@ -112,12 +126,14 @@ export function buildPdfData(doc: BriefExport, author: string | null): PdfData {
       question: v.question ?? '',
       coveredBy: v.coveredBy ?? '',
     })),
+    extras: doc.extras.map((x) => ({ on: x.on, kindLabel: x.kind, summary: x.summary, alters: x.alters ?? '', quotes: x.quotes })),
     confirmed: doc.confirmed.map(toPdfItem),
     needed,
     helpful,
     notAsked,
     hasContradictions: doc.conflicts.length > 0,
     hasVague: doc.vague.length > 0,
+    hasExtras: doc.extras.length > 0,
     hasNeeded: needed.length > 0,
     hasHelpful: helpful.length > 0,
     hasNotAsked: notAsked.length > 0,
@@ -141,6 +157,8 @@ export const PLACEHOLDER_DOCS: { name: string; what: string; group: 'brief' | 'l
   { name: 'hasContradictions', what: 'True when there are conflicts to show', group: 'list' },
   { name: 'vagueTerms', what: 'List: vague words in the request. Use {{#vagueTerms}} … {{/vagueTerms}}', group: 'list' },
   { name: 'hasVague', what: 'True when there are vague words to show', group: 'list' },
+  { name: 'extras', what: 'List: what the client asked for after the brief was agreed, from the checks you kept. Use {{#extras}} … {{/extras}}', group: 'list' },
+  { name: 'hasExtras', what: 'True when there are later requests to show', group: 'list' },
   { name: 'confirmed', what: 'List: the Confirmed items. Use {{#confirmed}} … {{/confirmed}}', group: 'list' },
   { name: 'needed', what: 'List: open items to settle before quoting', group: 'list' },
   { name: 'helpful', what: 'List: open items that are helpful to know', group: 'list' },
@@ -155,7 +173,7 @@ export const PLACEHOLDER_DOCS: { name: string; what: string; group: 'brief' | 'l
   { name: 'summary', what: 'The summary on its own (may be empty)', group: 'item' },
   { name: 'quotes', what: "List: the client's own words. Use {{#quotes}}{{.}}{{/quotes}}", group: 'item' },
   { name: 'answers', what: "List: what the client said later, in replies. Use {{#answers}}{{on}} {{quote}}{{/answers}}", group: 'item' },
-  { name: 'on', what: 'Inside an answer: the date of the reply', group: 'item' },
+  { name: 'on', what: 'Inside an answer or a later request: the date the client wrote it', group: 'item' },
   { name: 'quote', what: "Inside an answer: the client's words", group: 'item' },
   { name: 'unsettled', what: 'What the client left open (open items)', group: 'item' },
   { name: 'question', what: 'The question to ask the client', group: 'item' },
@@ -163,6 +181,8 @@ export const PLACEHOLDER_DOCS: { name: string; what: string; group: 'brief' | 'l
   { name: 'kind', what: 'Inside a vague word: what it is about, for example "The look"', group: 'item' },
   { name: 'where', what: "Inside a vague word: the client's words where it appears", group: 'item' },
   { name: 'coveredBy', what: 'Inside a vague word: the decision whose question already asks about it', group: 'item' },
+  { name: 'kindLabel', what: 'Inside a conflict: "Conflict" or "Risk". Inside a later request: "Beyond the agreement" or "Changes something agreed"', group: 'item' },
+  { name: 'alters', what: 'Inside a later request: the agreed decision it changes (empty if none)', group: 'item' },
   { name: 'quoteA', what: 'Inside a conflict: the first statement, as the client wrote it', group: 'item' },
   { name: 'quoteB', what: 'Inside a conflict: the statement it conflicts with', group: 'item' },
   { name: 'addedByYou', what: 'True if you confirmed it with no quote from the client', group: 'item' },

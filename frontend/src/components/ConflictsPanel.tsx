@@ -1,5 +1,6 @@
 import { Button } from '../widgets'
 import type { ViewContradiction } from '../lib/edits'
+import { countProblems, kindOf } from '../lib/problems'
 
 interface Props {
   conflicts: ViewContradiction[]
@@ -13,7 +14,14 @@ interface Props {
 export function ConflictsPanel({ conflicts, selectedId, onSelect, onDismiss, onRestore }: Props) {
   const active = conflicts.filter((c) => !c.dismissed)
   const dismissed = conflicts.filter((c) => c.dismissed)
-  if (conflicts.length === 0) return null
+  if (conflicts.length === 0) {
+    return (
+      <p className="card border-l-4 border-l-emerald-600 px-5 py-3 text-sm text-emerald-900">
+        <span aria-hidden="true">✓ </span>No conflicts or risks found in this request.
+      </p>
+    )
+  }
+  const contradicting = active.some((c) => kindOf(c) === 'conflict')
 
   const show = (c: ViewContradiction) => {
     onSelect(c.id)
@@ -21,14 +29,15 @@ export function ConflictsPanel({ conflicts, selectedId, onSelect, onDismiss, onR
   }
 
   return (
-    <section aria-label="Conflicts" className="card border-l-4 border-l-rose-500 p-5">
+    <section
+      aria-label="Conflicts and risks"
+      className={`card border-l-4 p-5 ${contradicting ? 'border-l-rose-500' : active.length > 0 ? 'border-l-amber-500' : 'border-l-emerald-600'}`}
+    >
       {active.length > 0 && (
         <>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="eyebrow">
-              {active.length === 1 ? '1 conflict' : `${active.length} conflicts`} in the request
-            </h2>
-            <p className="text-xs text-neutral-500">Things the client wrote that cannot both stand. Settle them before you quote.</p>
+            <h2 className="eyebrow">{countProblems(active)} in the request</h2>
+            <p className="text-xs text-neutral-600">A conflict: two statements contradict. A risk: one depends on something undecided. Settle them before you quote.</p>
           </div>
 
           <ol className="mt-4 space-y-4">
@@ -42,7 +51,16 @@ export function ConflictsPanel({ conflicts, selectedId, onSelect, onDismiss, onR
                     {n + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">{c.summary}</p>
+                    <p className="font-medium">
+                      <span
+                        className={`mr-2 rounded-md border px-1.5 py-0.5 align-middle text-[10px] font-semibold tracking-wider uppercase ${
+                          kindOf(c) === 'conflict' ? 'border-rose-700 bg-rose-700 text-white' : 'border-amber-600 bg-amber-50 text-amber-900'
+                        }`}
+                      >
+                        {kindOf(c)}
+                      </span>
+                      {c.summary}
+                    </p>
                     <div className="mt-3 grid gap-2 md:grid-cols-2">
                       {c.evidence.map((e, i) => (
                         <blockquote key={e.start} className="border-l-2 border-neutral-400 pl-3 text-sm text-neutral-700 italic">
@@ -59,7 +77,7 @@ export function ConflictsPanel({ conflicts, selectedId, onSelect, onDismiss, onR
                         Show in request
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => onDismiss(c.id)}>
-                        Not a conflict
+                        Not a {kindOf(c)}
                       </Button>
                     </div>
                   </div>
@@ -71,15 +89,15 @@ export function ConflictsPanel({ conflicts, selectedId, onSelect, onDismiss, onR
       )}
 
       {active.length === 0 && (
-        <p className="text-sm text-neutral-500">
-          No conflicts left: you marked {dismissed.length === 1 ? 'the one' : `all ${dismissed.length}`} found as not a conflict.
+        <p className="text-sm text-emerald-900">
+          <span aria-hidden="true">✓ </span>Nothing left to resolve: you dismissed {dismissed.length === 1 ? 'the one' : `all ${dismissed.length}`} found.
         </p>
       )}
 
       {dismissed.length > 0 && (
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer text-xs font-medium text-neutral-500">
-            {dismissed.length} marked as not a conflict
+            {dismissed.length} dismissed
           </summary>
           <ul className="mt-2 space-y-2">
             {dismissed.map((c) => (

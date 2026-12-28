@@ -13,6 +13,7 @@ is dropped, so a conflict can never be an invention. This step never fails the a
 """
 
 import logging
+import re
 
 import anthropic
 
@@ -27,25 +28,53 @@ log = logging.getLogger(__name__)
 MAX_CONFLICTS = 5
 MAX_SENTENCE_CHARS = 300
 
-SYSTEM = """You review a client's request to a freelance web developer for statements that conflict with each other.
+SYSTEM = """You review a client's request to a freelance web developer for two kinds of problem.
 
-A conflict is two statements the client wrote that cannot both hold, or cannot both be planned for as written. Examples:
-- "it must be live by Friday" and "we haven't decided what the content is yet"
+kind "conflict": two statements that contradict each other, so they cannot both be true or both be planned. Examples:
 - "no one needs to log in" and "members will log in to update their details"
 - "just a simple one-page site" and "we also want an online shop with payments"
 - two different dates, amounts or numbers given for the same thing
 
+kind "risk": both statements can be true, but one depends on something the client says is not decided or not ready. One of the two quotes must be the words that say so. Work planned for after launch, or two things that simply both need doing, is not a risk. The dependency must be real: a launch date cannot be met without the content or the features, but it does not depend on the budget being agreed. Example:
+- "it must be live by Friday" and "we haven't decided what the content is yet"
+
 Rules:
-- Quote each of the two statements exactly, copied character for character from the request. Use short quotes: only the words that conflict.
-- Report only clear conflicts between two different statements. Missing information, vague wording and open questions are NOT conflicts: they are handled elsewhere.
+- Quote each of the two statements exactly, copied character for character from the request. Use short quotes: only the words concerned.
+- Report only clear problems between two different statements. Missing information, vague wording and open questions are NOT reported on their own: they are handled elsewhere.
+- Report each problem once. If several phrases say the same thing, quote the one that says it most directly.
 - Judge only from the client's own words. Do not decide whether a budget or deadline is realistic, and do not use outside knowledge.
-- Say why they conflict in one neutral sentence. Do not blame the client or give advice.
+- Say why in one neutral sentence. Do not blame the client or give advice.
 - Add a short, polite question to the client that would settle it, addressed to them as "you".
-- If nothing clearly conflicts, return an empty list. Most requests have no conflicts. Report at most five."""
+- If there is nothing clear, return an empty list. Most requests have none. Report at most five."""
 
 
 def _overlap(a: Evidence, b: Evidence) -> bool:
     return a.start < b.end and b.start < a.end
+
+
+def _same_sentence(text: str, a: Evidence, b: Evidence) -> bool:
+    first, second = sorted((a, b), key=lambda e: e.start)
+    return not any(mark in text[first.end : second.start] for mark in ".!?\n")
+
+
+def _repeats(text: str, a: Evidence, b: Evidence, known: Contradiction) -> bool:
+    """Whether (a, b) is a known problem said again: one statement is the same, and the other is the same
+    one too, or another phrase of the same sentence ("keep it simple: nobody needs to log in")."""
+    x, y = known.evidence[0], known.evidence[1]
+    for shared, other in ((a, b), (b, a)):
+        for same, counterpart in ((x, y), (y, x)):
+            if _overlap(shared, same) and (_overlap(other, counterpart) or _same_sentence(text, other, counterpart)):
+                return True
+    return False
+
+
+# The client saying something is open. A "risk" rests on that, so without it there is none.
+UNDECIDED = re.compile(
+    r"\b(not (yet|sure|decided|ready|settled|agreed|confirmed|finalised|finalized)|undecided|unsure|don['’]?t know|do not know|"
+    r"will not|won['’]t|cannot|can['’]t|until|"
+    r"(haven|hasn|isn|aren)['’]t|(have|has|is|are) not|still (deciding|working|thinking|waiting|not)|to be (decided|confirmed)|tbc|tbd|might|maybe|depends)\b",
+    re.IGNORECASE,
+)
 
 
 def _trim(quote: str, limit: int = 90) -> str:
@@ -57,11 +86,14 @@ def _fields_for(span: Evidence, verified: dict[str, VerifiedField]) -> list[str]
     return [fid for fid, entry in verified.items() if any(_overlap(span, e) for e in entry.evidence)]
 
 
-def _make(source: str, a: Evidence, b: Evidence, summary: str, question: str | None, fields: list[str]) -> Contradiction:
+def _make(
+    source: str, a: Evidence, b: Evidence, summary: str, question: str | None, fields: list[str], kind: str = "conflict"
+) -> Contradiction:
     first, second = sorted((a, b), key=lambda e: e.start)
     return Contradiction(
         id=f"{source}-{first.start}-{second.start}",
         source=source,  # type: ignore[arg-type]
+        kind=kind,  # type: ignore[arg-type]
         summary=summary,
         evidence=[first, second],
         fields=fields,
@@ -76,8 +108,10 @@ def rule_conflicts(verified: dict[str, VerifiedField]) -> list[Contradiction]:
     # A date is set, but the client has said the content for it is still open.
     deadline, content = verified.get("deadline"), verified.get("content_supplier")
     if deadline and deadline.evidence and content and content.label == "unclear" and content.evidence:
-        a, b = deadline.evidence[0], content.evidence[0]
-        if not _overlap(a, b):
+        a = deadline.evidence[0]
+        # The words that say it is open. Without any, there is no risk to show.
+        b = next((e for e in content.evidence if UNDECIDED.search(e.quote)), None)
+        if b and not _overlap(a, b):
             found.append(
                 _make(
                     "rule",
@@ -87,6 +121,7 @@ def rule_conflicts(verified: dict[str, VerifiedField]) -> list[Contradiction]:
                     f"You mentioned “{_trim(a.quote)}”, and also “{_trim(b.quote)}”. "
                     "When can the content be ready, and does the date still hold?",
                     ["deadline", "content_supplier"],
+                    kind="risk",
                 )
             )
     return found
@@ -124,17 +159,16 @@ def verified_conflicts(
         if question and len(question) > MAX_SENTENCE_CHARS:
             question = None
 
-        # The same pair of statements, already found by a rule or earlier in this list.
-        if any(
-            (_overlap(a, e0) or _overlap(a, e1)) and (_overlap(b, e0) or _overlap(b, e1))
-            for known in [*already, *kept]
-            for e0, e1 in [(known.evidence[0], known.evidence[1])]
-        ):
+        if item.kind == "risk" and not (UNDECIDED.search(a.quote) or UNDECIDED.search(b.quote)):
+            continue
+
+        # Already found by a rule or earlier in this list.
+        if any(_repeats(text, a, b, known) for known in [*already, *kept]):
             continue
 
         fields = sorted(set(_fields_for(a, verified)) | set(_fields_for(b, verified)))
         question = question or f"You wrote “{_trim(a.quote)}” and also “{_trim(b.quote)}”. Which should we plan around?"
-        kept.append(_make("model", a, b, summary, question, fields))
+        kept.append(_make("model", a, b, summary, question, fields, item.kind))
     return kept
 
 

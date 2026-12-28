@@ -10,19 +10,19 @@ test('nothing recorded yet: not asked', () => {
   const s = statusOf(p(2), [], [])
   assert.equal(s.kind, 'new')
   assert.equal(s.label, 'Not asked yet')
-  assert.match(s.detail, /9 still open/)
+  assert.match(s.detail, /9 unsettled/)
 })
 
 test('asked and no reply: waiting, with the day you asked', () => {
   const s = statusOf(p(2), [ask('2026-12-18')], [])
   assert.equal(s.kind, 'waiting')
-  assert.match(s.detail, /You asked 18 December 2026\. 9 still open/)
+  assert.match(s.detail, /You asked 18 December 2026\. 9 unsettled/)
 })
 
 test('a reply after the ask: reply received, with its day', () => {
   const s = statusOf(p(4), [ask('2026-12-18')], [reply('2026-12-20')])
   assert.equal(s.kind, 'replied')
-  assert.match(s.detail, /Client replied 20 December 2026\. 7 still open/)
+  assert.match(s.detail, /Client replied 20 December 2026\. 7 unsettled/)
 })
 
 test('asking again after a reply puts it back to waiting', () => {

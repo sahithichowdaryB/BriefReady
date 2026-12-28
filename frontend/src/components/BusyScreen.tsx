@@ -38,6 +38,20 @@ function Loader() {
   )
 }
 
+/** Seconds spent waiting so far, so a long wait is visibly still running. Not announced: it would never stop talking. */
+function Elapsed() {
+  const [seconds, setSeconds] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => setSeconds((s) => s + 1), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <p aria-hidden="true" className={`mt-1 text-xs text-neutral-500 tabular-nums ${seconds < 2 ? 'invisible' : ''}`}>
+      {seconds} seconds so far
+    </p>
+  )
+}
+
 function Screen({ label, area, instant }: { label: string; area: Area; instant: boolean }) {
   // Starts hidden every time something begins waiting (unless it must show at once), because this only exists while something is.
   const [late, setLate] = useState(false)
@@ -50,10 +64,10 @@ function Screen({ label, area, instant }: { label: string; area: Area; instant: 
   return (
     <div className={`${PLACE[area]} flex flex-col items-center justify-center bg-white px-6`} aria-busy="true">
       <Loader />
-      {/* Not shown, but read out to anyone using a screen reader. */}
-      <p role="status" aria-live="polite" className="sr-only">
+      <p role="status" aria-live="polite" className="mt-6 max-w-sm text-center text-sm font-medium text-neutral-700">
         {label}
       </p>
+      <Elapsed />
       <LoadingFacts />
     </div>
   )
