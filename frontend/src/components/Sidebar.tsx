@@ -1,5 +1,6 @@
 import { IconButton, NavItem } from '../widgets'
 import { type IconName } from './Icon'
+import { Brick } from './Bricks'
 import { Logo } from './Logo'
 
 export type Page = 'brief' | 'saved' | 'templates' | 'support'
@@ -26,14 +27,14 @@ export function Sidebar({ page, canSave, open, onNavigate, onClose }: Props) {
 
       <aside
         aria-label="Main menu"
-        className={`on-dark fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-gradient-to-b from-neutral-950 via-neutral-950 to-neutral-900 text-white transition-transform lg:visible lg:translate-x-0 ${
+        className={`on-dark fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r-[3px] border-ink bg-neutral-950 text-white transition-transform lg:visible lg:translate-x-0 ${
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="aurora absolute -top-28 -left-20 size-72 rounded-full bg-accent/35 blur-3xl" />
-          <div className="aurora absolute -right-24 bottom-10 size-72 rounded-full bg-aqua/15 blur-3xl [animation-delay:-8s]" />
-          <div className="absolute inset-0 opacity-[0.05] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:32px_32px]" />
+          <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(circle,#fff_9px,transparent_9.7px)] [background-size:36px_36px]" />
+          <Brick tone="yellow" size={40} className="brick-float absolute bottom-44 left-10" />
+          <Brick tone="red" size={30} className="brick-float absolute right-12 bottom-60" style={{ animationDelay: '-3s' }} />
         </div>
 
         <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5">
@@ -42,7 +43,7 @@ export function Sidebar({ page, canSave, open, onNavigate, onClose }: Props) {
         </div>
 
         <nav aria-label="Pages" className="relative flex-1 px-3 pt-6">
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {NAV.filter((item) => canSave || !item.needsAccount).map((item) => {
               const active = item.id === page
               return (

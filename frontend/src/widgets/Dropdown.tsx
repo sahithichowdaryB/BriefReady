@@ -127,8 +127,8 @@ export function Dropdown<T extends string>({ label, value, options, onChange, pl
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : show(selected >= 0 ? selected : 0))}
         onKeyDown={onKeyDown}
-        className={`flex w-full items-center justify-between gap-3 rounded-xl border bg-white text-left shadow-sm transition-all duration-200 hover:border-accent/50 disabled:cursor-not-allowed disabled:opacity-40 ${
-          open ? 'border-accent shadow-[0_0_0_4px_rgb(109_94_252/0.14)]' : 'border-neutral-300'
+        className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 bg-white text-left shadow-[0_3px_0_var(--color-ink)] transition-all duration-200 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40 ${
+          open ? 'border-accent ring-4 ring-accent/20' : 'border-ink'
         } ${small ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-sm'}`}
       >
         <span className={`truncate ${current ? '' : 'text-neutral-500'}`}>{current ? current.label : placeholder}</span>
@@ -141,7 +141,7 @@ export function Dropdown<T extends string>({ label, value, options, onChange, pl
           id={`${id}-list`}
           role="listbox"
           aria-label={label}
-          className={`dropdown-pop absolute left-0 z-40 max-h-64 w-max min-w-full max-w-xs overflow-auto rounded-xl border border-neutral-200/80 bg-white p-1 shadow-lift ${
+          className={`dropdown-pop absolute left-0 z-40 max-h-64 w-max min-w-full max-w-xs overflow-auto rounded-xl border-2 border-ink bg-white p-1 shadow-card ${
             up ? 'bottom-full mb-1 origin-bottom' : 'top-full mt-1 origin-top'
           }`}
         >

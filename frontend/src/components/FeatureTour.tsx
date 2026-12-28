@@ -266,7 +266,7 @@ export function FeatureTour({ session, onClose }: { session: Session | null; onC
                 <div className="aurora absolute -top-20 -left-12 size-56 rounded-full bg-accent/50 blur-3xl" />
                 <div className="aurora absolute -right-16 -bottom-20 size-56 rounded-full bg-aqua/30 blur-3xl [animation-delay:-7s]" />
               </div>
-              <span className="relative flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-aqua shadow-[0_10px_24px_-10px_rgb(109_94_252/0.9)]">
+              <span className="relative flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-accent shadow-[0_3px_0_var(--color-ink)]">
                 <Icon name="sparkle" className="size-6" />
               </span>
             </div>
@@ -286,8 +286,8 @@ export function FeatureTour({ session, onClose }: { session: Session | null; onC
               </p>
             )}
 
-            <div className="mt-4 h-1 overflow-hidden rounded-full bg-neutral-200" aria-hidden="true">
-              <div className="bar-fill h-full rounded-full transition-all duration-500" style={{ width: `${((at + 1) / STEPS.length) * 100}%` }} />
+            <div className="mt-4 h-2.5 overflow-hidden rounded-md border-2 border-ink bg-neutral-200" aria-hidden="true">
+              <div className="bar-fill h-full transition-all duration-500" style={{ width: `${((at + 1) / STEPS.length) * 100}%` }} />
             </div>
 
             <div className="mt-4 flex items-center justify-between gap-2">

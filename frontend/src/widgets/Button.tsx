@@ -5,7 +5,7 @@ import { Icon, type IconName } from '../components/Icon'
  * The one button of the app. Every clickable action uses this (or one of its siblings in this folder),
  * so a change to how buttons look is made here and nowhere else.
  *
- *   primary     the main action of a screen, solid black
+ *   primary     the main action of a screen, a green brick
  *   secondary   any other action, white with an outline
  *   ghost       a quiet action inside a list or card (Edit, History, Not a conflict)
  *   link        text that looks like a link, muted (Cancel, Back)
@@ -14,12 +14,14 @@ import { Icon, type IconName } from '../components/Icon'
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'link' | 'link-strong'
 export type ButtonSize = 'md' | 'sm'
 
-const BASE = 'inline-flex items-center justify-center gap-2 transition-all duration-200 ease-out-soft active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100'
-const SHAPE = 'rounded-lg font-medium'
+const BASE = 'font-display inline-flex items-center justify-center gap-2 transition-all duration-200 ease-out-soft disabled:cursor-not-allowed'
+const SHAPE = 'rounded-lg font-semibold tracking-wide'
+/** A key that sits proud of the page, rises under the pointer and is pushed flat when pressed. */
+const KEY = 'border-2 border-ink shadow-[0_4px_0_var(--color-ink)] not-disabled:hover:-translate-y-0.5 not-disabled:hover:shadow-[0_6px_0_var(--color-ink)] not-disabled:active:translate-y-1 not-disabled:active:shadow-none disabled:opacity-40'
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: `${SHAPE} sheen bg-ink text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(10_10_10/0.35)] hover:-translate-y-px hover:bg-neutral-800 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_20px_-8px_rgb(109_94_252/0.65)] disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:bg-ink disabled:hover:shadow-none`,
-  secondary: `${SHAPE} border border-neutral-300 bg-white text-ink shadow-sm hover:border-accent/50 hover:bg-accent-soft hover:text-accent-deep disabled:opacity-40`,
+  primary: `${SHAPE} ${KEY} sheen bg-play text-white not-disabled:hover:bg-play-deep`,
+  secondary: `${SHAPE} ${KEY} bg-white text-ink not-disabled:hover:bg-accent-soft not-disabled:hover:text-accent-deep`,
   ghost: `${SHAPE} text-neutral-500 hover:bg-accent-soft hover:text-accent-deep disabled:opacity-40`,
   link: 'font-medium text-neutral-500 underline decoration-neutral-300 underline-offset-4 hover:text-accent-deep hover:decoration-accent disabled:opacity-40',
   'link-strong': 'font-semibold text-ink underline decoration-neutral-300 underline-offset-4 hover:text-accent-deep hover:decoration-accent disabled:opacity-40',

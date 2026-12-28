@@ -6,7 +6,7 @@ import { Icon, type IconName } from './Icon'
 function Row({ icon, label, children, actions }: { icon: IconName; label: string; children: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <li className="card card-lift flex flex-wrap items-center gap-4 p-5">
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-aqua text-white shadow-[0_10px_20px_-10px_rgb(109_94_252/0.9)]">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border-2 border-ink bg-accent text-white shadow-[0_3px_0_var(--color-ink)]">
         <Icon name={icon} className="size-6" />
       </span>
       <div className="min-w-0 flex-1">

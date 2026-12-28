@@ -74,7 +74,7 @@ export function ProfileMenu({ session, onTour }: Props) {
   return (
     <div ref={root} className="relative">
       <PillButton onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} data-tour="profile">
-        <span className="relative flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-accent to-aqua text-xs font-semibold text-white shadow-[0_4px_12px_-4px_rgb(109_94_252/0.8)] ring-2 ring-white">
+        <span className="relative flex size-9 items-center justify-center rounded-lg border-2 border-ink bg-accent text-xs font-semibold text-white">
           {initials(name)}
           <span aria-hidden="true" className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-500" />
         </span>
@@ -96,7 +96,7 @@ export function ProfileMenu({ session, onTour }: Props) {
               <div className="aurora absolute -top-16 -left-10 size-40 rounded-full bg-accent/45 blur-2xl" />
               <div className="aurora absolute -right-10 -bottom-16 size-40 rounded-full bg-aqua/25 blur-2xl [animation-delay:-6s]" />
             </div>
-            <span className="relative flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-aqua text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgb(109_94_252/0.9)] ring-2 ring-white/25">
+            <span className="relative flex size-12 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-accent text-sm font-semibold text-white">
               {initials(name)}
             </span>
             <span className="relative min-w-0 leading-tight">

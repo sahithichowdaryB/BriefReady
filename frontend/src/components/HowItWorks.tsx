@@ -16,7 +16,7 @@ export function HowItWorks() {
           key={step.title}
           className="group card card-lift relative flex items-center gap-4 overflow-hidden px-4 py-4"
         >
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-aqua text-white shadow-[0_8px_18px_-8px_rgb(109_94_252/0.9)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-accent text-white shadow-[0_3px_0_var(--color-ink)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
             <Icon name={step.icon} className="size-5" />
           </span>
           <span className="min-w-0">

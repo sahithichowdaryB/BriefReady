@@ -43,7 +43,7 @@ export function AppShell({ page, session, onNavigate, onTour, children }: Props)
       />
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-neutral-200/70 bg-white/70 px-4 backdrop-blur-xl after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-gradient-to-r after:from-transparent after:via-accent/40 after:to-transparent sm:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b-[3px] border-ink bg-white px-4 sm:px-8">
           <div className="flex items-center gap-3">
             <IconButton icon="menu" look="outlined" large label="Open menu" className="lg:hidden" onClick={() => setMenuOpen(true)} />
           </div>
